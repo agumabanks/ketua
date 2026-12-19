@@ -355,6 +355,10 @@ Route::middleware(['checkLogin', 'admin'])->prefix('admin/users/{id}/discovery')
 });
 
 Route::middleware(['checkLogin','admin','throttle:10,1'])->group(function () {
+    // The provider controls live inside Payment Operations. Keep this URL as a
+    // friendly entry point instead of exposing a POST-only endpoint to browsers.
+    Route::get('payment-operations/providers', fn () => redirect()->route('payments.admin'))
+        ->name('payments.providers.page');
     Route::post('payment-operations/providers/check', [\App\Http\Controllers\PaymentRoutingController::class, 'check'])->name('payments.providers.check');
     Route::post('payment-operations/providers', [\App\Http\Controllers\PaymentRoutingController::class, 'update'])->name('payments.providers.update');
 });
