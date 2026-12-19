@@ -535,8 +535,10 @@ class SettingController extends Controller
       $data['system'] = [
          'support_banner' => \App\Services\SystemControl::get('support_banner', ''),
          'maintenance_mode' => \App\Services\SystemControl::enabled('maintenance_mode'),
+         'read_only_mode' => \App\Services\SystemControl::enabled('read_only_mode'),
          'new_registrations_enabled' => \App\Services\SystemControl::get('new_registrations_enabled', true),
          'new_topups_enabled' => \App\Services\SystemControl::get('new_topups_enabled', true),
+         'discovery_replay_enabled' => \App\Services\SystemControl::enabled('discovery_replay_enabled'),
       ];
 
       return response()->json([
