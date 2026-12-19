@@ -14,7 +14,7 @@ class Commerce {
   else throw new \DomainException('Invalid purchase');
   if(!isset($amount) || $amount<=0)throw new \DomainException('Price not configured');
   $subtotal=(int)$amount; $feeBps=0;
-  if ($kind==='topup' && $currency==='UGX' && ($v['payment_provider']??null)==='obpay') $feeBps=(int)config('payments.fees.obpay_service_bps',675);
+  if ($currency==='UGX' && (($kind==='topup' && ($v['payment_provider']??null)==='obpay') || $kind==='plan')) $feeBps=(int)config('payments.fees.obpay_service_bps',675);
   $fee=(int) intdiv($subtotal*$feeBps+5000,10000); $data['subtotal_minor']=$subtotal; $data['service_fee_minor']=$fee; $data['service_fee_bps']=$feeBps;
   return ['amount_minor'=>$subtotal+$fee,'subtotal_minor'=>$subtotal,'service_fee_minor'=>$fee,'service_fee_bps'=>$feeBps,'snapshot'=>json_encode($data)];
  }
