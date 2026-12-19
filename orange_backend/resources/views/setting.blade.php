@@ -48,6 +48,7 @@
                 ['label'=>'User accounts','help'=>'Access, reports and profile controls','href'=>Route::has('users') ? route('users') : url('/users'),'icon'=>'👥'],
                 ['label'=>'Plans and currencies','help'=>'Catalog, prices and supported money','href'=>route('planCatalog'),'icon'=>'◈'],
                 ['label'=>'Gifts and rewards','help'=>'Manage virtual economy items','href'=>route('gifts'),'icon'=>'🎁'],
+                ['label'=>'Activity audit','help'=>'Review who changed what and when','href'=>Route::has('adminActivityLog.index') ? route('adminActivityLog.index') : route('setting'),'icon'=>'🧾'],
             ];
         @endphp
         @foreach($kccActions as $action)

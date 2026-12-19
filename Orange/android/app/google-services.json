@@ -66,10 +66,62 @@
           }
         },
         {
+          "client_id": "334020715928-j3b83al8m9qpo8dru8nahef16pi5rbs1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sanyu.ketua",
+            "certificate_hash": "f6d2d99dcac3998b813290e7b324bac7da4f9ba1"
+          }
+        },
+        {
           "client_id": "334020715928-pdhih0nmu9rjomgf81ohvb5suk6l351u.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.sanyu.ketua",
+            "certificate_hash": "6e3b8f2f3d684a6339a6ca0c52732ca415f70aa5"
+          }
+        },
+        {
+          "client_id": "334020715928-918758gll7124dev267f03sbl15miusf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCugKYdWpO2atA6BB86uKVA6c4w-YH3Kcc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "334020715928-918758gll7124dev267f03sbl15miusf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "334020715928-cm313kmcbd261kv0vgbq0rs30idggioh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.sanyu.ketua"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:334020715928:android:d10ffbf98c9bab504ff7ed",
+        "android_client_info": {
+          "package_name": "com.sanyu.ketua.qa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "334020715928-lens7kul76aqiq16nkpq671ppirraii0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sanyu.ketua.qa",
             "certificate_hash": "6e3b8f2f3d684a6339a6ca0c52732ca415f70aa5"
           }
         },
