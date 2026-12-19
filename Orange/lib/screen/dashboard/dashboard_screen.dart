@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/ketua_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:ketua_ui/common/ketua_copy.dart';
 import 'package:ketua_ui/screen/like_profiles_screen/incoming_likes_screen.dart';
@@ -12,7 +13,6 @@ import 'package:ketua_ui/screen/profile_screen/profile_screen.dart';
 import 'package:ketua_ui/service/session_manager.dart';
 import 'package:ketua_ui/utils/asset_res.dart';
 import 'package:ketua_ui/utils/color_res.dart';
-import 'package:ketua_ui/utils/font_res.dart';
 import 'package:stacked/stacked.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -37,14 +37,19 @@ class DashboardScreen extends StatelessWidget {
                   onNotificationTap: model.onNotificationTap,
                   onSearchTap: model.onSearchTap,
                   onLivesBtnClick: model.onLivesBtnClick,
+                  liveAvailable: model.settingAppData?.liveEnabled == true,
                   isDating: model.settingAppData?.isDating,
                 ),
                 Expanded(
                   child: RetainedTabs(
-                    key: ValueKey("${SessionManager.instance.getUserID()}_$isDating$isSocialMedia"),
+                    key: ValueKey(
+                        "${SessionManager.instance.getUserID()}_$isDating$isSocialMedia"),
                     index: model.pageIndex,
                     count: isDating ? 5 : (isSocialMedia ? 3 : 2),
-                    pageBuilder: (index) => _getCurrentPage(isSocialMedia: isSocialMedia, isDating: isDating, index: index),
+                    pageBuilder: (index) => _getCurrentPage(
+                        isSocialMedia: isSocialMedia,
+                        isDating: isDating,
+                        index: index),
                   ),
                 ),
                 (SessionManager.instance.isDating && model.pageIndex == 1)
@@ -153,90 +158,63 @@ class BottomNavigationView extends StatelessWidget {
         ImageText(AssetRes.icProfile, S.current.profile),
       ];
     }
-    // Floating navigation bar: rounded, dark surface, elevated, inset from edges.
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: Container(
-          height: 66,
-          decoration: BoxDecoration(
-            color: ColorRes.surfaceDark,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: ColorRes.borderDark),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.35),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Row(
-            children: List.generate(navList.length, (index) {
-              final item = navList[index];
-              final isSelected = index == model.pageIndex;
-              final color =
-                  isSelected ? ColorRes.ketuaAccent : ColorRes.textSecondaryDark;
-              final icon = isDating ? <IconData>[Icons.local_fire_department_outlined, Icons.explore_outlined,
-                Icons.favorite_outline_rounded, Icons.chat_bubble_outline_rounded, Icons.person_outline_rounded][index] : null;
-              return Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(20),
-                  onTap: () => model.onBottomBarTap(index),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? ColorRes.ketuaAccent.withOpacity(0.12)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Badge(isLabelVisible: isDating && index == 2 && model.incomingLikes > 0,
-                          label: Text(model.incomingLikes > 99 ? '99+' : '${model.incomingLikes}'),
-                          child: icon == null ? Image.asset(item.image, width: 24, height: 24, color: color)
-                            : Icon(icon, size: 24, color: color)),
-                        const SizedBox(height: 4),
-                        Text(
-                          item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: color,
-                            fontFamily: FontRes.medium,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
-    );
+    return KetuaNavigation(
+        labels: navList
+            .map((item) => item.title == S.current.message
+                ? 'Chats'
+                : item.title == S.current.profile
+                    ? 'Me'
+                    : item.title)
+            .toList(),
+        selected: model.pageIndex,
+        likes: model.incomingLikes,
+        dating: isDating,
+        onSelect: model.onBottomBarTap);
   }
 }
 
 /// Keep visited tabs and scroll/deck state alive; do not eagerly start every page.
 class RetainedTabs extends StatefulWidget {
- final int index, count; final Widget Function(int) pageBuilder;
- const RetainedTabs({super.key, required this.index, required this.count, required this.pageBuilder});
- @override State<RetainedTabs> createState()=>_RetainedTabsState();
+  final int index, count;
+  final Widget Function(int) pageBuilder;
+  const RetainedTabs(
+      {super.key,
+      required this.index,
+      required this.count,
+      required this.pageBuilder});
+  @override
+  State<RetainedTabs> createState() => _RetainedTabsState();
 }
+
 class _RetainedTabsState extends State<RetainedTabs> {
- final Map<int,Widget> pages={};
- @override void initState(){super.initState();_announce();}
- @override void didUpdateWidget(covariant RetainedTabs old){super.didUpdateWidget(old);if(old.index!=widget.index)_announce();}
- void _announce(){WidgetsBinding.instance.addPostFrameCallback((_){if(mounted) SessionManager.instance.activeTab.value=widget.index;});}
- @override Widget build(BuildContext context) {
-  pages.putIfAbsent(widget.index,()=>widget.pageBuilder(widget.index));
-  return IndexedStack(index:widget.index,children:List.generate(widget.count,(i)=>TickerMode(enabled:i==widget.index,child:pages[i]??const SizedBox())));
- }
+  final Map<int, Widget> pages = {};
+  @override
+  void initState() {
+    super.initState();
+    _announce();
+  }
+
+  @override
+  void didUpdateWidget(covariant RetainedTabs old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) _announce();
+  }
+
+  void _announce() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) SessionManager.instance.activeTab.value = widget.index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    pages.putIfAbsent(widget.index, () => widget.pageBuilder(widget.index));
+    return IndexedStack(
+        index: widget.index,
+        children: List.generate(
+            widget.count,
+            (i) => TickerMode(
+                enabled: i == widget.index,
+                child: pages[i] ?? const SizedBox())));
+  }
 }

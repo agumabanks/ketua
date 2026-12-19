@@ -44,7 +44,7 @@ class ThrottleApiRequests
     {
         // Prefer the authenticated user id (from auth.app_users / Sanctum),
         // then fall back to the client IP for unauthenticated traffic.
-        $user = $request->user();
+        $user = auth('app_users')->user();
         $identity = $user ? 'u:' . $user->id : 'ip:' . $request->ip();
 
         $minuteKey = 'rl:min:' . $identity;

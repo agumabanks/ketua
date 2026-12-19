@@ -1,0 +1,4 @@
+# Runs only the application scheduler; commands use overlap locks and verified provider responses.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+* * * * * www-data cd /var/www/ketua.sanaa.co/orange_backend && /usr/bin/php8.2 artisan schedule:run >> /var/www/ketua.sanaa.co/orange_backend/storage/logs/scheduler.log 2>&1

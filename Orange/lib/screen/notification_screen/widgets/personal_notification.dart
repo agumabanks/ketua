@@ -1,3 +1,5 @@
+import 'package:ketua_ui/screen/profile_screen/earn_screen.dart';
+import 'package:ketua_ui/screen/subscription_sheet/plans_view.dart';
 import 'updates_empty.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -40,7 +42,48 @@ class PersonalNotificationPage extends StatelessWidget {
             itemCount: userNotification.length,
             itemBuilder: (context, index) {
               UserNotificationData notification = userNotification[index];
-              UserData? user = notification.user;
+              UserData? user = notification.locked ? null : notification.user;
+              if (notification.action == 'earn' && !notification.locked) {
+                return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      leading: const CircleAvatar(
+                          child: Icon(Icons.storefront_outlined)),
+                      title: const Text('Earn update',
+                          style: TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(notification.message ??
+                              'Your service application was updated.')),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Get.to(() => const EarnScreen()),
+                    ));
+              }
+
+              if (notification.locked)
+                return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: Material(
+                        color: ColorRes.surfaceDark,
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                            side: const BorderSide(color: Colors.white10)),
+                        child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            leading: const CircleAvatar(
+                                backgroundColor: Color(0xFF30243A),
+                                child: Icon(Icons.favorite_rounded,
+                                    color: Color(0xFFFF6F9B))),
+                            title: const Text('Someone likes you',
+                                style: TextStyle(fontWeight: FontWeight.w700)),
+                            subtitle: const Text('Unlock Likes with Gold'),
+                            trailing: const Icon(Icons.lock_outline_rounded,
+                                size: 20),
+                            onTap: () => Get.bottomSheet(const PlansView(),
+                                isScrollControlled: true))));
+
               return InkWell(
                 onTap: () {
                   if (user != null) onUserTap(user);

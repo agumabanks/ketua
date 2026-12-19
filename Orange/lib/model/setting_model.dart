@@ -1,6 +1,7 @@
 import 'package:ketua_ui/service/extention/string_extention.dart';
 
-int? _settingInt(dynamic value) => value is num ? value.toInt() : int.tryParse(value?.toString() ?? "");
+int? _settingInt(dynamic value) =>
+    value is num ? value.toInt() : int.tryParse(value?.toString() ?? "");
 
 class SettingModel {
   SettingModel({
@@ -327,6 +328,7 @@ class Interests {
 }
 
 class Gifts {
+  bool isTip = false;
   Gifts({
     this.id,
     this.name,
@@ -338,6 +340,7 @@ class Gifts {
 
   Gifts.fromJson(dynamic json) {
     id = _settingInt(json['id']);
+    isTip = json['is_tip'] == true || json['is_tip'] == 1;
     name = json['name'];
     coinPrice = _settingInt(json['coin_price'] ?? json['price']);
     image = json['image'];
@@ -357,6 +360,7 @@ class Gifts {
     map['id'] = id;
     map['name'] = name;
     map['coin_price'] = coinPrice;
+    map['is_tip'] = isTip;
     map['image'] = image;
     map['created_at'] = createdAt;
     map['updated_at'] = updatedAt;
@@ -365,6 +369,7 @@ class Gifts {
 }
 
 class Appdata {
+  bool liveEnabled = false;
   Appdata({
     this.id,
     this.appName,
@@ -391,6 +396,7 @@ class Appdata {
   });
 
   Appdata.fromJson(dynamic json) {
+    liveEnabled = json['live_enabled'] == true || json['live_enabled'] == 1;
     id = _settingInt(json['id']);
     appName = json['app_name'];
     currency = json['currency'];
@@ -447,6 +453,7 @@ class Appdata {
     map['min_threshold'] = minThreshold;
     map['coin_rate'] = coinRate;
     map['min_user_live'] = minUserLive;
+    map['live_enabled'] = liveEnabled;
     map['max_minute_live'] = maxMinuteLive;
     map['message_price'] = messagePrice;
     map['reverse_swipe_price'] = reverseSwipePrice;

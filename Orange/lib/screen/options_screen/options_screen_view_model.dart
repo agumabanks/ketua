@@ -1,10 +1,9 @@
 import 'dart:developer';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:ketua_ui/service/google_auth_service.dart';
 import 'package:ketua_ui/api_provider/api_provider.dart';
 import 'package:ketua_ui/common/common_fun.dart';
 import 'package:ketua_ui/common/common_ui.dart';
@@ -19,7 +18,6 @@ import 'package:ketua_ui/screen/verification_screen/verification_screen.dart';
 import 'package:ketua_ui/screen/webview_screen/webview_screen.dart';
 import 'package:ketua_ui/service/firebase_notification_manager.dart';
 import 'package:ketua_ui/service/session_manager.dart';
-import 'package:ketua_ui/utils/firebase_res.dart';
 import 'package:ketua_ui/utils/urls.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:stacked/stacked.dart';
@@ -28,8 +26,6 @@ class OptionalScreenViewModel extends BaseViewModel {
   bool isLoading = false;
   UserData? userData = SessionManager.instance.getUser();
   SettingData? settingData = SessionManager.instance.getSettings();
-  FirebaseAuth auth = FirebaseAuth.instance;
-  final db = FirebaseFirestore.instance;
   Rx<PackageInfo?> packageInfo = Rx(null);
 
   void init() async {
@@ -63,7 +59,10 @@ class OptionalScreenViewModel extends BaseViewModel {
     );
   }
 
+  final Set<String> _pendingSettings = {};
+
   void _toggleSetting({
+    required String key,
     required int currentStatus,
     required void Function(int newStatus) updateLocalStatus,
     required Future<UserModel> Function(int newStatus) apiCall,
@@ -71,27 +70,33 @@ class OptionalScreenViewModel extends BaseViewModel {
   }) {
     CommonFun.isBloc(
       userData,
-      onCompletion: () {
+      onCompletion: () async {
+        if (!_pendingSettings.add(key)) return;
         final newStatus = currentStatus == 0 ? 1 : 0;
         updateLocalStatus(newStatus);
         notifyListeners();
 
-        apiCall(newStatus).then((value) async {
-          if (value.status == true) {
-            onSuccess?.call(newStatus);
-            SessionManager.instance.setUser(value.data);
-          } else {
-            // Revert local status on failure
-            updateLocalStatus(currentStatus);
-            notifyListeners();
-          }
-        });
+        try {
+          final value =
+              await apiCall(newStatus).timeout(const Duration(seconds: 20));
+          if (value.status != true) throw StateError('Setting not saved');
+          onSuccess?.call(newStatus);
+          SessionManager.instance.setUser(value.data);
+        } catch (_) {
+          updateLocalStatus(currentStatus);
+          CommonUI.snackBarWidget(
+              'Unable to save this setting. Your previous choice is still active.');
+        } finally {
+          _pendingSettings.remove(key);
+          notifyListeners();
+        }
       },
     );
   }
 
   void onNotificationTap() {
     _toggleSetting(
+      key: 'notifications',
       currentStatus: userData?.isNotification ?? 0,
       updateLocalStatus: (newStatus) => userData?.isNotification = newStatus,
       apiCall: (newStatus) => ApiProvider().onOffNotification(newStatus),
@@ -107,6 +112,7 @@ class OptionalScreenViewModel extends BaseViewModel {
 
   void onShowMeOnMapTap() {
     _toggleSetting(
+      key: 'map',
       currentStatus: userData?.showOnMap ?? 0,
       updateLocalStatus: (newStatus) => userData?.showOnMap = newStatus,
       apiCall: (newStatus) => ApiProvider().onOffShowMeOnMap(newStatus),
@@ -115,6 +121,7 @@ class OptionalScreenViewModel extends BaseViewModel {
 
   void onGoAnonymousTap() {
     _toggleSetting(
+      key: 'anonymous',
       currentStatus: userData?.anonymous ?? 0,
       updateLocalStatus: (newStatus) => userData?.anonymous = newStatus,
       apiCall: (newStatus) => ApiProvider().onOffAnonymous(newStatus),
@@ -133,12 +140,18 @@ class OptionalScreenViewModel extends BaseViewModel {
   Future<void> onLogOutYesBtnClick() async {
     if (isLoading) return;
     isLoading = true;
-    try { await ApiProvider().logoutUser().timeout(const Duration(seconds: 15)); }
-    catch (_) { /* Local sign-out still works when the network is unavailable. */ }
     try {
-      if (userData?.loginType == 1) await googleSignOut();
-      else await FirebaseAuth.instance.signOut();
+      await ApiProvider().logoutUser().timeout(const Duration(seconds: 15));
+    } catch (_) {
+      /* Local sign-out still works when the network is unavailable. */
+    }
+    try {
+      if (userData?.loginType == 1)
+        await googleSignOut();
+      else
+        await FirebaseAuth.instance.signOut();
     } catch (_) {}
+    await FirebaseNotificationManager.shared.releaseInstallation();
     await SessionManager.instance.clearSession();
     Get.offAll(() => const AuthScreen());
   }
@@ -154,100 +167,49 @@ class OptionalScreenViewModel extends BaseViewModel {
   }
 
   Future googleSignOut() async {
-    await GoogleSignIn.instance.initialize();
-    await GoogleSignIn.instance.signOut();
+    await GoogleAuthService.instance.signOut();
     await FirebaseAuth.instance.signOut();
   }
 
-  void onDeleteYesBtnClick() async {
+  Future<void> onDeleteYesBtnClick() async {
+    if (isLoading) return;
+    isLoading = true;
     Get.back();
     CommonUI.lottieLoader();
-    ApiProvider().deleteAccount(userData?.id).then((value) async {
-      if (value.status == true) {
-        await deleteFirebaseUser();
-        CommonUI.snackBarWidget(value.message ?? '');
-        SessionManager.instance.setBool(key: SessionKeys.isLogin, value: false);
-        deleteCurrentUser();
-        Get.offAll(() => const AuthScreen());
-      }
-      notifyListeners();
-    });
-  }
-
-  Future<void> deleteCurrentUser() async {
+    bool deleted = false;
+    String message = 'Unable to delete your account. Please try again.';
     try {
-      User? user = FirebaseAuth.instance.currentUser;
-
-      if (user != null) {
-        await user.delete(); // Deletes the account
-        log("User account deleted successfully.");
-      } else {
-        log("No user is signed in.");
-      }
-    } on FirebaseAuthException catch (e) {
-      if (e.code == 'requires-recent-login') {
-        log('⚠️ The user must re-authenticate before deleting their account.');
-        reAuthenticateAndDelete(userData?.identity ?? '');
-        // Prompt for re-authentication here
-      } else {
-        log('❌ Error: ${e.message}');
-      }
+      final result = await ApiProvider()
+          .deleteAccount(userData?.id)
+          .timeout(const Duration(seconds: 30));
+      deleted = result.status == true;
+      message = result.message ?? message;
+    } catch (_) {
+      // Do not clear the session until server deletion is confirmed.
+    } finally {
+      if (Get.isDialogOpen == true) Get.back();
+      isLoading = false;
     }
-  }
-
-  Future<void> reAuthenticateAndDelete(String email) async {
+    if (!deleted) {
+      CommonUI.snackBarWidget(message);
+      return;
+    }
+    await FirebaseNotificationManager.shared.releaseInstallation();
+    // Legacy Firestore permissions must never strand a successfully deleted account.
     try {
-      User? user = FirebaseAuth.instance.currentUser;
-
-      if (user != null) {
-        String? password =
-            SessionManager.instance.getString(key: SessionKeys.password);
-        if (password == null) return;
-        AuthCredential credential =
-            EmailAuthProvider.credential(email: email, password: password);
-
-        await user.reauthenticateWithCredential(credential);
-        await user.delete();
-
-        log("User re-authenticated and deleted.");
-      }
-    } catch (e) {
-      log("Error: $e");
+      await FirebaseAuth.instance.currentUser
+          ?.delete()
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
+    try {
+      await FirebaseAuth.instance.signOut().timeout(const Duration(seconds: 5));
+    } catch (_) {}
+    try {
+      await SessionManager.instance.clearSession();
+    } finally {
+      Get.offAll(() => const AuthScreen());
     }
-  }
-
-  Future<void> deleteFirebaseUser() async {
-    String deletedTimeId = '${DateTime.now().millisecondsSinceEpoch}';
-
-    Map<String, dynamic> map = {
-      FirebaseRes.isDeleted: true,
-      FirebaseRes.deletedId: deletedTimeId,
-      FirebaseRes.block: false,
-      FirebaseRes.blockFromOther: false,
-    };
-
-    await db
-        .collection(FirebaseRes.userChatList)
-        .doc('${userData?.id}')
-        .collection(FirebaseRes.userList)
-        .get()
-        .then((value) {
-      for (var element in value.docs) {
-        db
-            .collection(FirebaseRes.userChatList)
-            .doc(element.id)
-            .collection(FirebaseRes.userList)
-            .doc('${userData?.id}')
-            .update(map);
-
-        db
-            .collection(FirebaseRes.userChatList)
-            .doc('${userData?.id}')
-            .collection(FirebaseRes.userList)
-            .doc(element.id)
-            .update(map);
-      }
-    });
+    CommonUI.snackBarWidget(message);
   }
 
   void onDeleteAccountTap() {

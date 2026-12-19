@@ -19,7 +19,6 @@ import 'package:ketua_ui/screen/map_screen/widgets/custom_marker.dart';
 import 'package:ketua_ui/screen/map_screen/widgets/user_pop_up.dart';
 import 'package:ketua_ui/service/session_manager.dart';
 import 'package:ketua_ui/utils/color_res.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:stacked/stacked.dart';
 
 class MapScreenViewModel extends BaseViewModel {
@@ -134,8 +133,9 @@ class MapScreenViewModel extends BaseViewModel {
           name: CommonUI.fullName(user.fullname)));
 
       // Create Place item
-      final lat = double.tryParse(user.latitude ?? '') ?? 0.0;
-      final lng = double.tryParse(user.longitude ?? '') ?? 0.0;
+      final lat = double.tryParse(user.latitude ?? '');
+      final lng = double.tryParse(user.longitude ?? '');
+      if (lat == null || lng == null) continue;
 
       items.add(Place(userData: user, latLng: LatLng(lat, lng)));
     }
@@ -220,7 +220,7 @@ class MapScreenViewModel extends BaseViewModel {
           dialogSize: 1.5,
           textButton: S.current.allow,
           onTap: () async {
-            openAppSettings();
+            Geolocator.openAppSettings();
           },
         ),
       );
@@ -245,7 +245,7 @@ class MapScreenViewModel extends BaseViewModel {
 
             if (newPermission == LocationPermission.denied ||
                 newPermission == LocationPermission.deniedForever) {
-              openAppSettings();
+              Geolocator.openAppSettings();
             } else {
               Get.back(); // Close dialog
               final position = await Geolocator.getCurrentPosition();

@@ -14,6 +14,7 @@ class Kernel extends HttpKernel
      * @var array
      */
     protected $middleware = [
+        \App\Http\Middleware\SecurityHeaders::class,
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
         \Illuminate\Http\Middleware\HandleCors::class,
@@ -59,6 +60,7 @@ class Kernel extends HttpKernel
         'checkHeader'=> \App\Http\Middleware\CheckHeader::class,
         'throttle.api.users'=> \App\Http\Middleware\ThrottleApiRequests::class,
         'admin'=> \App\Http\Middleware\EnsureAdmin::class,
+        'marketing'=> \App\Http\Middleware\EnsureMarketing::class,
         'auth.app_users' => \App\Http\Middleware\AuthenticateAppUser::class,
         'auth' => \App\Http\Middleware\Authenticate::class,
         'auth.basic' => \Illuminate\Auth\Middleware\AuthenticateWithBasicAuth::class,

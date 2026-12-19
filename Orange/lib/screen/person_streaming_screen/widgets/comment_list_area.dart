@@ -21,10 +21,13 @@ class CommentListArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double tempSize =
-        MediaQuery.of(pageContext).viewInsets.bottom == 0 ? 0 : MediaQuery.of(pageContext).viewInsets.bottom;
+    double tempSize = MediaQuery.of(pageContext).viewInsets.bottom == 0
+        ? 0
+        : MediaQuery.of(pageContext).viewInsets.bottom;
     return SizedBox(
-      height: (tempSize == 0) ? (Get.height - 270) / 2 : (Get.height - 270) - tempSize - 50,
+      height: (tempSize == 0)
+          ? (Get.height - 270) / 2
+          : (Get.height - 270) - tempSize - 50,
       width: Get.width,
       child: ShaderMask(
         shaderCallback: (Rect bounds) {
@@ -103,10 +106,13 @@ class CommentListArea extends StatelessWidget {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
                                   child: CachedNetworkImage(
-                                      imageUrl: '${ConstRes.aImageBaseUrl}${commentList[index].comment}',
-                                      cacheKey: '${ConstRes.aImageBaseUrl}${commentList[index].comment}',
+                                      imageUrl:
+                                          '${ConstRes.aImageBaseUrl}${commentList[index].comment}',
+                                      cacheKey:
+                                          '${ConstRes.aImageBaseUrl}${commentList[index].comment}',
                                       errorWidget: (context, url, error) {
-                                        return Image.asset(AssetRes.themeLabel, width: 40, height: 35);
+                                        return Image.asset(AssetRes.themeLabel,
+                                            width: 40, height: 35);
                                       },
                                       width: 40,
                                       height: 35,

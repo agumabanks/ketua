@@ -1,0 +1,77 @@
+/* =====================================================================
+   Tier A admin module shell — shared design tokens
+   Used by Users, Reports, Verification, Redeem, Notifications, Gifts,
+   Diamond Packs, Posts, Stories, Live modules and all catalog modules.
+   Matches the Users page (resources/views/users.blade.php) tokens so
+   every admin surface is visually consistent.
+   ===================================================================== */
+
+/* ---- aliases: .adm-* names used by the money/config redesigns map to
+       the same tierA primitives so the whole admin is one design system ---- */
+.adm-card { border: none; box-shadow: 0 4px 18px rgba(52, 58, 64, .06); border-radius: 10px; overflow: hidden; }
+.adm-hero { background: linear-gradient(135deg, #6777ef 0%, #3abaf4 100%); border-radius: 8px 8px 0 0; padding: 22px 26px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.adm-hero h4, .adm-hero h2 { color: #fff; font-weight: 700; margin: 0; font-size: 19px; }
+.adm-hero p { color: rgba(255, 255, 255, .82); margin: 3px 0 0; font-size: 13px; }
+.adm-hero .meta { color: rgba(255, 255, 255, .85); font-size: 12.5px; margin-top: 3px; }
+.adm-hero .meta span { margin-right: 14px; }
+.adm-hero .btn-light { background: #fff; color: #6777ef; border: none; border-radius: 6px; font-weight: 600; }
+.adm-body { padding: 20px 24px 26px; }
+.adm-statstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; padding: 18px 24px 4px; }
+.adm-stat { background: #fff; border: 1px solid #eef0f5; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(52, 58, 64, .04); }
+.adm-stat .ic { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; flex-shrink: 0; }
+.adm-stat .val { font-size: 20px; font-weight: 700; color: #191d21; line-height: 1; }
+.adm-stat .lbl { font-size: 11.5px; color: #98a6ad; margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+.adm-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #98a6ad; font-weight: 700; margin: 22px 0 12px; border-bottom: 1px solid #eef0f5; padding-bottom: 8px; }
+
+.tierA-card { border: none; box-shadow: 0 4px 18px rgba(52, 58, 64, .06); border-radius: 10px; overflow: hidden; }
+.tierA-hero { background: linear-gradient(135deg, #6777ef 0%, #3abaf4 100%); border-radius: 8px 8px 0 0; padding: 22px 26px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.tierA-hero h4 { color: #fff; font-weight: 700; margin: 0; font-size: 19px; }
+.tierA-hero p { color: rgba(255, 255, 255, .82); margin: 3px 0 0; font-size: 13px; }
+.tierA-hero .meta { color: rgba(255, 255, 255, .85); font-size: 12.5px; margin-top: 3px; }
+.tierA-hero .meta span { margin-right: 14px; }
+.tierA-hero .btn-light { background: #fff; color: #6777ef; border: none; border-radius: 6px; font-weight: 600; }
+.tierA-hero .btn-light:hover { background: #f4f5fa; }
+.tierA-hero a.back-link { color: #fff; text-decoration: none; font-size: 13px; opacity: .9; }
+.tierA-hero a.back-link:hover { opacity: 1; }
+
+.tierA-body { padding: 20px 24px 26px; }
+.tierA-body table.dataTable thead th { background: #f8f9fb; color: #6c757d; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid #eef0f5 !important; padding: 12px 14px; }
+.tierA-body table.dataTable tbody td { padding: 12px 14px; vertical-align: middle; color: #34395e; font-size: 13px; }
+.tierA-body table.dataTable tbody tr:hover { background: #f6f8ff; }
+.tierA-body .dataTables_wrapper .dataTables_filter input { border: 1px solid #dde2ec; border-radius: 6px; padding: 4px 10px; min-width: 220px; }
+.tierA-body .dataTables_wrapper .dataTables_length select { border: 1px solid #dde2ec; border-radius: 6px; padding: 4px 10px; }
+.tierA-body .dataTables_wrapper .dataTables_info,
+.tierA-body .dataTables_wrapper .dataTables_paginate { font-size: 12.5px; color: #6c757d; }
+.tierA-body .btn-xs { padding: 3px 9px; font-size: 11.5px; border-radius: 5px; font-weight: 600; }
+.tierA-body img.avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(52, 58, 64, .15); }
+.tierA-truncate { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.tierA-hero, .users-hero, .edit-user-hero { border-radius: 8px 8px 0 0; }
+.tierA-card, .users-hero + .card, .edit-user-hero + .card { border: none; }
+
+/* stat strip — used across all Tier A modules */
+.tierA-statstrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; padding: 18px 24px 4px; }
+.tierA-stat { background: #fff; border: 1px solid #eef0f5; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 2px rgba(52, 58, 64, .04); }
+.tierA-stat .ic { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; flex-shrink: 0; }
+.tierA-stat .val { font-size: 20px; font-weight: 700; color: #191d21; line-height: 1; }
+.tierA-stat .lbl { font-size: 11.5px; color: #98a6ad; margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+
+/* section titles inside module bodies */
+.tierA-section-title { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #98a6ad; font-weight: 700; margin: 22px 0 12px; border-bottom: 1px solid #eef0f5; padding-bottom: 8px; }
+.tierA-section-title:first-child { margin-top: 0; }
+
+/* nicely styled stat-less tables outside .tierA-body */
+table.tierA-table thead th { background: #f8f9fb; color: #6c757d; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid #eef0f5 !important; }
+table.tierA-table tbody td { vertical-align: middle; color: #34395e; font-size: 13px; }
+table.tierA-table tbody tr:hover { background: #f6f8ff; }
+
+/* colored gender / status badges */
+.gender-badge-m { background: #6777ef !important; color: #fff !important; }
+.gender-badge-f { background: #fc5185 !important; color: #fff !important; }
+
+/* responsive: stack hero on small screens */
+@media (max-width: 767px) {
+    .tierA-hero { flex-direction: column; align-items: flex-start; }
+    .tierA-statstrip { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); padding: 14px 16px 4px; }
+    .tierA-hero, .tierA-body { padding-left: 16px; padding-right: 16px; }
+}

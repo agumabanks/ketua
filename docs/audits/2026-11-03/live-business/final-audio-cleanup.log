@@ -1,0 +1,8 @@
+11-03 05:27:09.574 10082 13218 D AudioRecord: stop(6125): mActive:1
+11-03 05:27:09.574 10082 13218 D AudioRecord: mAudioRecord->stop()
+11-03 05:27:09.717 10082 13218 D AudioRecord: AudioRecordThread pause()
+11-03 05:27:09.717 10082 13218 D AudioRecord: stop() end
+11-03 05:27:09.718 10082 11292 D AudioRecord: stop(6125): mActive:0
+11-03 05:27:09.718 10082 11292 D AudioRecord: stop(6125): mActive:0
+11-03 05:27:09.800 10082 10082 D FlutterWebRTCPlugin: CameraEventsHandler.waitForCameraClosed
+11-03 05:27:10.016 10082 13222 D FlutterWebRTCPlugin: CameraEventsHandler.onFirstFrameAvailable

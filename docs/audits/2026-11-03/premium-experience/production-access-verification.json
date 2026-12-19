@@ -1,0 +1,39 @@
+{
+    "production_mysql_checks": [
+        {
+            "user_id": 50,
+            "free_likes_count": 1,
+            "liker_identities_returned": 0,
+            "like_notifications_redacted": true,
+            "live_allowance": {
+                "limit": 3,
+                "used": 0,
+                "remaining": 3,
+                "unlimited": false,
+                "resets_at": "2026-11-03T21:00:00+00:00"
+            }
+        },
+        {
+            "user_id": 51,
+            "free_likes_count": 1,
+            "liker_identities_returned": 0,
+            "like_notifications_redacted": true,
+            "live_allowance": {
+                "limit": 3,
+                "used": 0,
+                "remaining": 3,
+                "unlimited": false,
+                "resets_at": "2026-11-03T21:00:00+00:00"
+            }
+        },
+        {
+            "temporary_qa_transaction": true,
+            "paid_positive_verified": true,
+            "expiry_denies_identities": true,
+            "frozen_denies_identities": true,
+            "all_temporary_changes_rolled_back": true
+        }
+    ],
+    "real_money_spent": false,
+    "external_push_sent": false
+}

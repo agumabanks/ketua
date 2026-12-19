@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ketua_ui/common/common_fun.dart';
@@ -34,7 +35,8 @@ class VideoPreviewScreen extends StatelessWidget {
                 // Status bar color
                 statusBarColor: ColorRes.transparent,
                 // Status bar brightness (optional)
-                statusBarIconBrightness: Brightness.dark, // For Android (dark icons)
+                statusBarIconBrightness:
+                    Brightness.dark, // For Android (dark icons)
                 statusBarBrightness: Brightness.light, // For iOS (dark icons)
               ));
             },
@@ -50,7 +52,8 @@ class VideoPreviewScreen extends StatelessWidget {
                         : InkWell(
                             onTap: model.onPlayPauseTap,
                             child: AspectRatio(
-                              aspectRatio: model.videoPlayerController.value.aspectRatio,
+                              aspectRatio:
+                                  model.videoPlayerController.value.aspectRatio,
                               child: VideoPlayer(model.videoPlayerController),
                             ),
                           ),
@@ -63,23 +66,9 @@ class VideoPreviewScreen extends StatelessWidget {
                           children: [
                             Align(
                               alignment: Alignment.topLeft,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(20),
-                                onTap: model.onBackBtnTap,
-                                child: Container(
-                                  height: 37,
-                                  width: 37,
-                                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                                  decoration: const BoxDecoration(color: ColorRes.black, shape: BoxShape.circle),
-                                  child: Center(
-                                      child: Image.asset(
-                                    AssetRes.backArrow,
-                                    height: 20,
-                                    width: 20,
-                                    color: ColorRes.white,
-                                  )),
-                                ),
-                              ),
+                              child: AppBackButton(
+                                  onPressed: model.onBackBtnTap,
+                                  color: Colors.white),
                             ),
                             model.isExceptionError
                                 ? const SizedBox()
@@ -93,10 +82,16 @@ class VideoPreviewScreen extends StatelessWidget {
                                         height: 55,
                                         margin: const EdgeInsets.all(10),
                                         decoration: ShapeDecoration(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                                            color: ColorRes.black.withValues(alpha: 0.4)),
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(30)),
+                                            color: ColorRes.black
+                                                .withValues(alpha: 0.4)),
                                         alignment: Alignment.center,
-                                        child: Image.asset(value.isPlaying ? AssetRes.icPause : AssetRes.icPlay,
+                                        child: Image.asset(
+                                            value.isPlaying
+                                                ? AssetRes.icPause
+                                                : AssetRes.icPlay,
                                             color: ColorRes.white,
                                             width: 20,
                                             height: 20,
@@ -107,20 +102,25 @@ class VideoPreviewScreen extends StatelessWidget {
                             model.isExceptionError
                                 ? const SizedBox()
                                 : Container(
-                                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                                    margin: const EdgeInsets.symmetric(
+                                        horizontal: 20),
                                     padding: const EdgeInsets.only(bottom: 10),
                                     child: Column(
                                       mainAxisAlignment: MainAxisAlignment.end,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           '${CommonFun.printDuration(value.position)} / ${CommonFun.printDuration(value.duration)}',
-                                          style: const TextStyle(color: ColorRes.white, fontFamily: FontRes.medium),
+                                          style: const TextStyle(
+                                              color: ColorRes.white,
+                                              fontFamily: FontRes.medium),
                                         ),
                                         VideoProgressIndicator(
                                           model.videoPlayerController,
                                           allowScrubbing: true,
-                                          padding: const EdgeInsets.only(bottom: 15, top: 3),
+                                          padding: const EdgeInsets.only(
+                                              bottom: 15, top: 3),
                                         ),
                                       ],
                                     ),

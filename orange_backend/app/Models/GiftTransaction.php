@@ -16,7 +16,7 @@ class GiftTransaction extends Model
         'receiver_id',
         'gift_id',
         'coin_price',
-        'context',
+        'context', 'quantity', 'request_text',
     ];
 
     public function sender()

@@ -1,3 +1,5 @@
+import 'package:ketua_ui/service/bootstrap_data.dart';
+import 'package:ketua_ui/model/user/registration_user.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:geolocator/geolocator.dart';
@@ -34,30 +36,27 @@ class SplashScreenViewModel extends BaseViewModel {
     failed = false;
     notifyListeners();
     try {
-      await ApiProvider()
-          .getSettingData()
-          .timeout(const Duration(seconds: 20))
-          .then((value) async {
-        if (value.status == true) {
-          bool isLogin =
-              SessionManager.instance.getBool(key: SessionKeys.isLogin);
-
-          if (isLogin && SessionManager.instance.isAuthenticated) {
-            await fetchProfile();
-          } else {
-            final List<Onboarding> onBoardingItems =
-                value.data?.onboardingScreen ?? [];
-            bool isDating = value.data?.appdata?.isDating == 1;
-            if (isDating && onBoardingItems.isNotEmpty) {
-              Get.off(() => OnBoardingScreen(onBoarding: onBoardingItems));
-            } else {
-              Get.off(() => const AuthScreen());
-            }
-          }
-        } else {
-          failed = true;
-        }
-      });
+      final signedIn =
+          SessionManager.instance.getBool(key: SessionKeys.isLogin) &&
+              SessionManager.instance.isAuthenticated;
+      final bootstrap =
+          await BootstrapData.load(ApiProvider(), signedIn: signedIn);
+      final value = bootstrap.settings;
+      if (value.status != true) {
+        failed = true;
+        return;
+      }
+      if (signedIn) {
+        await fetchProfile(initial: bootstrap.profile);
+      } else {
+        final List<Onboarding> onBoardingItems =
+            value.data?.onboardingScreen ?? [];
+        final isDating = value.data?.appdata?.isDating == 1;
+        if (isDating && onBoardingItems.isNotEmpty)
+          Get.off(() => OnBoardingScreen(onBoarding: onBoardingItems));
+        else
+          Get.off(() => const AuthScreen());
+      }
     } catch (_) {
       failed = true;
     } finally {
@@ -66,7 +65,7 @@ class SplashScreenViewModel extends BaseViewModel {
     }
   }
 
-  Future<void> fetchProfile() async {
+  Future<void> fetchProfile({UserModel? initial}) async {
     final userData = SessionManager.instance.getUser();
 
     if (userData == null) {
@@ -74,9 +73,10 @@ class SplashScreenViewModel extends BaseViewModel {
       return;
     }
     try {
-      final response = await ApiProvider()
-          .fetchMyUserProfile()
-          .timeout(const Duration(seconds: 20));
+      final response = initial ??
+          await ApiProvider()
+              .fetchMyUserProfile()
+              .timeout(const Duration(seconds: 20));
 
       if (response.status == true && response.data?.id != null) {
         await AuthScreenViewModel().navigateScreen(userData: response.data!);

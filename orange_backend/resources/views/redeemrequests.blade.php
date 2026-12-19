@@ -2,32 +2,42 @@
 @section('header')
 
     <script src="{{ asset('asset/script/redeemRequests.js') }}"></script>
+    <style>
+        .tierA-hero { background: linear-gradient(135deg,#6777ef 0%,#8862d0 100%); }
+        .tierA-hero .btn-light { color: #6777ef; }
+        .tierA-hero .nav-tabs .nav-link { color: rgba(255,255,255,.7); border:none; border-bottom:2px solid transparent; font-weight:600; font-size:13px; padding:10px 16px; background:transparent; }
+        .tierA-hero .nav-tabs .nav-link.active { color:#fff; border-bottom-color:#fff; }
+        .tierA-hero .nav-tabs { border-bottom:1px solid rgba(255,255,255,.25); margin-top:10px; }
+    </style>
 @endsection
 @section('content')
 
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Redeem_Requests') }}</h4>
-            <div class="ms-3 card-tab">
-                <ul class="nav nav-tabs" id="myTab" role="tablist">
-                     <li role="presentation" class="nav-item"><a class="nav-link pointer active" href="#Section1"
-                            aria-controls="home" role="tab" data-toggle="tab">{{__('app.Pending_Requests')}}<span
-                                class="badge badge-transparent total_open_complaint"></span></a>
-                    </li>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Redeem_Requests') }}</h4>
+                <p>Creator payout requests — review and process withdrawals</p>
+                <div class="card-tab" style="margin-left:0;">
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                         <li role="presentation" class="nav-item"><a class="nav-link active" href="#Section1"
+                                aria-controls="home" role="tab" data-toggle="tab">{{__('app.Pending_Requests')}}<span
+                                    class="badge badge-transparent total_open_complaint"></span></a>
+                        </li>
 
-                    <li role="presentation" class="nav-item"><a class="nav-link pointer" href="#Section2" role="tab"
-                            data-toggle="tab">{{__('app.Completed_Requests')}}
-                            <span class="badge badge-transparent total_close_complaint"></span></a>
-                    </li>
-                </ul>
+                        <li role="presentation" class="nav-item"><a class="nav-link" href="#Section2" role="tab"
+                                data-toggle="tab">{{__('app.Completed_Requests')}}
+                                <span class="badge badge-transparent total_close_complaint"></span></a>
+                        </li>
+                    </ul>
+                </div>
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body tierA-body">
             <div class="tab  " role="tabpanel">
-              
+             
                 <div class="tab-content tabs" id="home">
                     <div role="tabpanel" class="tab-pane active" id="Section1">
-                        <table class="table table-striped w-100" id="table-pending">
+                        <table class="table w-100" id="table-pending">
                             <thead>
                                 <tr>
                                     <th> {{ __('app.User_Image') }}</th>
@@ -43,7 +53,7 @@
                     </div>
 
                     <div role="tabpanel" class="tab-pane" id="Section2">
-                        <table class="table table-striped w-100" width="100%" id="table-completed">
+                        <table class="table w-100" width="100%" id="table-completed">
                             <thead>
                                 <tr>
                                     <th> {{ __('app.User_Image') }}</th>

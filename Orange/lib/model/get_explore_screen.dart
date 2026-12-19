@@ -2,6 +2,9 @@ import 'package:ketua_ui/model/user/registration_user.dart';
 
 class GetExploreScreen {
   GetExploreScreen({
+    this.discoveryRevision,
+    this.replayAvailable = false,
+    this.emptyReason,
     bool? status,
     String? message,
     List<UserData>? data,
@@ -12,6 +15,9 @@ class GetExploreScreen {
   }
 
   GetExploreScreen.fromJson(dynamic json) {
+    discoveryRevision = int.tryParse('${json['discovery_revision']}');
+    replayAvailable = json['replay_available'] == true;
+    emptyReason = json['empty_reason'] ?? json['code'];
     _status = json['status'];
     _message = json['message'];
     if (json['data'] != null) {
@@ -22,6 +28,9 @@ class GetExploreScreen {
     }
   }
 
+  int? discoveryRevision;
+  bool replayAvailable = false;
+  String? emptyReason;
   bool? _status;
   String? _message;
   List<UserData>? _data;
@@ -32,6 +41,9 @@ class GetExploreScreen {
     List<UserData>? data,
   }) =>
       GetExploreScreen(
+        discoveryRevision: discoveryRevision,
+        replayAvailable: replayAvailable,
+        emptyReason: emptyReason,
         status: status ?? _status,
         message: message ?? _message,
         data: data ?? _data,
@@ -45,6 +57,9 @@ class GetExploreScreen {
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
+    map['discovery_revision'] = discoveryRevision;
+    map['replay_available'] = replayAvailable;
+    map['empty_reason'] = emptyReason;
     map['status'] = _status;
     map['message'] = _message;
     if (_data != null) {

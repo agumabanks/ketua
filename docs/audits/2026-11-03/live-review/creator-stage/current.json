@@ -1,0 +1,183 @@
+{
+    "at": "2026-11-03T00:50:33+00:00",
+    "room": {
+        "id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+        "host_id": 50,
+        "title": "QA creator stage",
+        "private": 0,
+        "experience_id": 6,
+        "status": "open",
+        "ends_at": "2026-11-03 02:42:55",
+        "host_seen_at": "2026-11-03 00:50:04",
+        "created_at": "2026-11-03 00:42:55",
+        "updated_at": "2026-11-03 00:50:04",
+        "comments_enabled": 0
+    },
+    "members": [
+        {
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 50,
+            "invited": 0,
+            "created_at": "2026-11-03 00:42:56",
+            "updated_at": "2026-11-03 00:42:56",
+            "admitted_at": "2026-11-03 00:42:56",
+            "chat_muted": 0,
+            "removed": 0
+        },
+        {
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "invited": 0,
+            "created_at": "2026-11-03 00:44:20",
+            "updated_at": "2026-11-03 00:44:20",
+            "admitted_at": "2026-11-03 00:44:20",
+            "chat_muted": 0,
+            "removed": 0
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "type": "comment",
+            "body": "Great audio and video",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 00:45:06",
+            "updated_at": "2026-11-03 00:45:06"
+        },
+        {
+            "id": 2,
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 50,
+            "type": "comment",
+            "body": "Thanks",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 00:46:33",
+            "updated_at": "2026-11-03 00:46:33"
+        },
+        {
+            "id": 3,
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "type": "gift",
+            "body": "Please give QA a shoutout",
+            "gift_transaction_id": 8,
+            "request_state": "completed",
+            "payload": "{\"coins\": 25, \"quantity\": 25, \"gift_name\": \"Coin tip\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 00:46:49",
+            "updated_at": "2026-11-03 00:47:31"
+        },
+        {
+            "id": 4,
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "type": "gift",
+            "body": "Please decline this QA test request",
+            "gift_transaction_id": 9,
+            "request_state": "declined",
+            "payload": "{\"coins\": 25, \"quantity\": 1, \"gift_name\": \"Spark\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 00:49:05",
+            "updated_at": "2026-11-03 00:50:19"
+        },
+        {
+            "id": 5,
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "type": "gift",
+            "body": null,
+            "gift_transaction_id": 10,
+            "request_state": null,
+            "payload": "{\"coins\": 50, \"quantity\": 5, \"gift_name\": \"Rose\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 00:50:30",
+            "updated_at": "2026-11-03 00:50:30"
+        }
+    ],
+    "gifts": [
+        {
+            "id": 8,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 7,
+            "coin_price": "25",
+            "context": "live:bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "created_at": "2026-11-03 00:46:49",
+            "updated_at": "2026-11-03 00:46:49",
+            "client_key": "d5a72c6b-4f86-4662-8c3f-4a17b2495199",
+            "quantity": 25,
+            "request_text": "Please give QA a shoutout"
+        },
+        {
+            "id": 9,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 2,
+            "coin_price": "25",
+            "context": "live:bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "created_at": "2026-11-03 00:49:05",
+            "updated_at": "2026-11-03 00:49:05",
+            "client_key": "809be878-2925-47a4-8fd1-00f03cbfc839",
+            "quantity": 1,
+            "request_text": "Please decline this QA test request"
+        },
+        {
+            "id": 10,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "50",
+            "context": "live:bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "created_at": "2026-11-03 00:50:30",
+            "updated_at": "2026-11-03 00:50:30",
+            "client_key": "335c5a84-ee96-4b1e-9c70-0e90bcaac874",
+            "quantity": 5,
+            "request_text": null
+        }
+    ],
+    "wallets": [
+        {
+            "id": 50,
+            "wallet": "1180",
+            "total_collected": "180",
+            "qa_coin_mode": 1
+        },
+        {
+            "id": 51,
+            "wallet": "920",
+            "total_collected": null,
+            "qa_coin_mode": 1
+        }
+    ],
+    "tickets": [
+        {
+            "id": 3,
+            "experience_id": 6,
+            "user_id": 51,
+            "ticket_code": "7673f948-9648-46c3-9df8-0e7a3464471e",
+            "status": "confirmed",
+            "created_at": "2026-11-03 00:44:17",
+            "updated_at": "2026-11-03 00:44:17",
+            "checked_in_at": null,
+            "payment_order_id": "4f205fdc-b364-41e0-8b39-08795bd7b60e"
+        }
+    ],
+    "qa_cash": [
+        {
+            "user_id": 50,
+            "pending_minor": 0
+        },
+        {
+            "user_id": 51,
+            "pending_minor": 0
+        }
+    ]
+}

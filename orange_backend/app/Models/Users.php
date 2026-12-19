@@ -21,7 +21,16 @@ class Users extends Authenticatable
         'password',
         'remember_token',
         'device_token',
+        'firebase_uid',
+        'phone_number',
     ];
+
+    protected $casts = ['phone_number' => 'encrypted','ghost_mode'=>'boolean'];
+    protected static function booted():void {
+        static::updated(function($u){
+            if($u->wasChanged('blocked_users'))foreach(\App\Services\ProfileVisibility::ids($u->blocked_users) as $id)\App\Services\LocationPrivacy::revokePair((int)$u->id,$id);
+        });
+    }
 
     public function images()
     {

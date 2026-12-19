@@ -20,30 +20,68 @@ class ShareManager {
   static var shared = ShareManager();
   var isListenerConfigured = false;
 
-  void listen(Function(ShareKeys key, int value) completion) {
+  void listen(Function(ShareKeys key, int value) completion,
+      {void Function(String roomId)? onLive}) {
     if (isListenerConfigured) return;
     isListenerConfigured = true;
-    AppLinks().uriLinkStream.listen((uri) {
-      Loggers.info('Share Link Opened: $uri ${uri.pathSegments} ${uri.path}');
-      if (uri.host != Uri.parse(ConstRes.base).host || uri.pathSegments.length != 2 || uri.pathSegments.first != "s") return;
-      try {
-      if (uri.pathSegments.isNotEmpty) {
-        var encoded = uri.pathSegments.last;
-        Loggers.success(encoded);
-        var decoded = safeBase64Decode(encoded);
-
-        var values = decoded.split('_');
-        var shareKey = ShareKeys.values.firstWhere(
-          (element) => element.value == values.first,
-          orElse: () => throw FormatException('Invalid share type'),
-        );
-        completion(shareKey, int.parse(values.last));
+    Uri? last;
+    DateTime? lastAt;
+    void open(Uri uri) {
+      final now = DateTime.now();
+      if (last == uri &&
+          lastAt != null &&
+          now.difference(lastAt!) < const Duration(seconds: 2)) return;
+      last = uri;
+      lastAt = now;
+      final room = liveRoomFromUri(uri);
+      if (room != null) {
+        onLive?.call(room);
+        return;
       }
-      } on FormatException { /* Ignore malformed external links. */ }
-    });
+      Loggers.info('Share Link Opened: $uri ${uri.pathSegments} ${uri.path}');
+      if (uri.host != Uri.parse(ConstRes.base).host ||
+          uri.pathSegments.length != 2 ||
+          uri.pathSegments.first != "s") return;
+      try {
+        if (uri.pathSegments.isNotEmpty) {
+          var encoded = uri.pathSegments.last;
+          Loggers.success(encoded);
+          var decoded = safeBase64Decode(encoded);
+
+          var values = decoded.split('_');
+          var shareKey = ShareKeys.values.firstWhere(
+            (element) => element.value == values.first,
+            orElse: () => throw FormatException('Invalid share type'),
+          );
+          completion(shareKey, int.parse(values.last));
+        }
+      } on FormatException {/* Ignore malformed external links. */}
+    }
+
+    AppLinks().getInitialLink().then((uri) {
+      if (uri != null) open(uri);
+    }).catchError((_) {});
+    AppLinks().uriLinkStream.listen(open);
   }
 
-  void getValuesFromURL({required String url, required Function(String key, int value) completion}) {
+  static String? liveRoomFromUri(Uri uri) {
+    if (uri.scheme != 'https' ||
+        uri.host != Uri.parse(ConstRes.base).host ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasPort && uri.port != 443 ||
+        uri.pathSegments.length != 2 ||
+        uri.pathSegments.first != 'live') return null;
+    final id = uri.pathSegments.last;
+    return RegExp(
+                r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$')
+            .hasMatch(id)
+        ? id
+        : null;
+  }
+
+  void getValuesFromURL(
+      {required String url,
+      required Function(String key, int value) completion}) {
     var uri = Uri.parse(url);
     if (uri.pathSegments.isNotEmpty) {
       var encoded = uri.pathSegments.last;
@@ -64,7 +102,8 @@ class ShareManager {
     final origin = box!.localToGlobal(Offset.zero) & box.size;
 
     // Share.share("$url", sharePositionOrigin: box!.localToGlobal(Offset.zero) & box.size);
-    SharePlus.instance.share(ShareParams(uri: Uri.parse(url), sharePositionOrigin: origin));
+    SharePlus.instance
+        .share(ShareParams(uri: Uri.parse(url), sharePositionOrigin: origin));
   }
 
   String getLink({required ShareKeys key, required int value}) {
@@ -96,7 +135,9 @@ class ShareManager {
     // Validate decoded format: must be "type_id" where type is 'post' or 'user' and id is numeric
     final decoded = utf8.decode(base64.decode(input));
     final parts = decoded.split('_');
-    if (parts.length != 2 || (parts[0] != 'post' && parts[0] != 'user') || int.tryParse(parts[1]) == null) {
+    if (parts.length != 2 ||
+        (parts[0] != 'post' && parts[0] != 'user') ||
+        int.tryParse(parts[1]) == null) {
       throw FormatException('Invalid share link format');
     }
 

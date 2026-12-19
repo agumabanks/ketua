@@ -65,12 +65,12 @@ class MatchController extends Controller
 
     /**
      * POST /api/starProfile  (auth)  { user_id }
-     * Swipe-up "Star" = premium super-like. Coin price comes from appdata
-     * (star_price) server-side; debits the sender wallet atomically.
+     * Swipe-up Star consumes an included or purchased Super Like. Only a
+     * traceable purchased unit creates held recipient cash earnings.
      */
     public function starProfile(Request $request)
     {
-        $v = Validator::make($request->all(), ['user_id' => 'required|integer|min:1']);
+        $v = Validator::make($request->all(), ['user_id' => 'required|integer|min:1','client_key'=>'nullable|uuid']);
         if ($v->fails()) {
             return response()->json(['status' => false, 'message' => $v->errors()->first()]);
         }
@@ -91,13 +91,17 @@ class MatchController extends Controller
             return response()->json(['status'=>false,'message'=>'Profile unavailable.'], 403);
         }
 
-        $existing = LikedProfile::where('my_user_id', $me->id)->where('user_id', $target->id)->first();
-        if ($existing) {
-            return response()->json(['status' => false, 'message' => 'Already liked.']);
-        }
-
-        $result=DB::transaction(function()use($me,$target){
-            $locked=Users::where('id',$me->id)->lockForUpdate()->first();
+        $result=DB::transaction(function()use($me,$target,$request){
+            $accounts=Users::whereIn('id',[$me->id,$target->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $locked=$accounts->get($me->id);$receiver=$accounts->get($target->id);
+            if(!$locked || !$receiver || $locked->is_block || !$this->canInteract($locked,$receiver))return ['ok'=>false,'code'=>403,'message'=>'Profile unavailable.'];
+            if($request->filled('client_key')){
+                $old=DB::table('star_transactions')->where('sender_id',$me->id)->where('client_key',$request->client_key)->first();
+                if($old){
+                    if((int)$old->receiver_id!==(int)$target->id)return ['ok'=>false,'code'=>409,'message'=>'Star request key already used.'];
+                    return ['ok'=>true,'code'=>200,'message'=>'Star already delivered.','replayed'=>true,'wallet'=>$locked->wallet,'transaction_id'=>$old->id,'recipient_earning_pending'=>$old->gross_minor>0];
+                }
+            }
             if(LikedProfile::where('my_user_id',$me->id)->where('user_id',$target->id)->exists())return ['ok'=>false,'code'=>409,'message'=>'Already liked.'];
             if(DB::table('cash_wallets')->where('user_id',$me->id)->where('frozen',true)->exists())return ['ok'=>false,'code'=>403,'message'=>'Account payment is under review.'];
             $usage=\App\Services\PremiumAccess::usage($me->id);$rules=\App\Services\PremiumAccess::rules($me->id);
@@ -106,10 +110,11 @@ class MatchController extends Controller
             DB::table('premium_usage')->where('user_id',$me->id)->update($included?['weekly_stars'=>$usage->weekly_stars+1,'last_action_at'=>now()]:['purchased_stars'=>$usage->purchased_stars-1,'last_action_at'=>now()]);
             $like=new LikedProfile();$like->my_user_id=$me->id;$like->user_id=$target->id;$like->star=1;$like->star_price=0;$like->save();
             DB::table('swipe_actions')->insert(['user_id'=>$me->id,'target_id'=>$target->id,'kind'=>'star','created_at'=>now(),'updated_at'=>now()]);
-            return ['ok'=>true,'code'=>200,'message'=>'Super Like sent!','matched'=>LikedProfile::where('my_user_id',$target->id)->where('user_id',$me->id)->exists(),'wallet'=>$locked->wallet];
+            $credit=\App\Services\FundedStars::deliver($me->id,$target->id,$included,$request->input('client_key'));
+            return $credit+['ok'=>true,'code'=>200,'message'=>'Super Like sent!','matched'=>LikedProfile::where('my_user_id',$target->id)->where('user_id',$me->id)->exists(),'wallet'=>$locked->wallet];
         });
 
-        if (!empty($result['ok'])) {
+        if (!empty($result['ok']) && empty($result['replayed'])) {
             $this->notifyLike($me, $target, true);
             if (!empty($result['matched'])) {
                 $this->notifyMatch($me, $target);
@@ -121,6 +126,8 @@ class MatchController extends Controller
             'message' => $result['message'],
             'matched' => $result['matched'] ?? false,
             'wallet'  => $result['wallet'] ?? null,
+            'transaction_id'=>$result['transaction_id']??null,
+            'recipient_earning_pending'=>$result['recipient_earning_pending']??false,
         ], $result['code']);
     }
 
@@ -150,7 +157,10 @@ class MatchController extends Controller
         $v=$request->validate(['user_id'=>'required|integer|min:1']);$me=Users::find(auth('app_users')->user()?->id);
         return DB::transaction(function()use($me,$v){Users::where('id',$me->id)->lockForUpdate()->first();$u=\App\Services\PremiumAccess::usage($me->id);$r=\App\Services\PremiumAccess::rules($me->id);
             if($r->daily_rewinds!==null && $u->rewinds >= $r->daily_rewinds)return response()->json(['status'=>false,'message'=>'Rewind allowance unavailable. Gold includes limited rewinds; Pro includes unlimited.'],403);
-            $last=DB::table('swipe_actions')->where('user_id',$me->id)->where('rewound',false)->orderByDesc('id')->first();
+            // Expiry and disabling replay must never make historical actions undoable.
+            $floor = \App\Services\DiscoveryReplay::latest($me->id)?->last_swipe_id ?? 0;
+            $last = DB::table('swipe_actions')->where('user_id', $me->id)->where('rewound', false)
+                ->where('id', '>', $floor)->orderByDesc('id')->first();
             if(!$last || $last->target_id != $v['user_id'] || $last->kind==='star')return response()->json(['status'=>false,'message'=>'This swipe cannot be rewound. Super Likes are final.'],409);
             $target=Users::find($last->target_id);if(!$target || !$this->canInteract($me,$target))return response()->json(['status'=>false,'message'=>'Profile unavailable.'],403);
             DB::table('swipe_actions')->where('id',$last->id)->update(['rewound'=>true,'updated_at'=>now()]);
@@ -196,14 +206,14 @@ class MatchController extends Controller
             $n->item_id = $me->id;
             $n->type = Constants::notificationTypeLikeProfile;
             $n->message = $isStar
-                ? ($me->fullname . ' sent you a Star! ⭐')
-                : ($me->fullname . ' liked your profile!');
+                ? 'Sent you a Star! ⭐'
+                : 'Liked your profile!';
             $n->save();
 
             if (!empty($target->device_token)) {
                 Myfunction::sendPushToUser(
                     $isStar ? 'You got a Star! ⭐' : 'New like!',
-                    $me->fullname . ($isStar ? ' sent you a Star!' : ' liked your profile'),
+                    $isStar ? 'Someone sent you a Star. Open KETUA to see your likes.' : 'Someone liked you. Open KETUA to see your likes.',
                     $target->device_token
                 );
             }
@@ -229,8 +239,6 @@ class MatchController extends Controller
     }
     private function canInteract(Users $me, Users $target): bool
     {
-        return (int)$target->is_block !== 1
-            && !in_array((string)$target->id, explode(',', (string)$me->blocked_users), true)
-            && !in_array((string)$me->id, explode(',', (string)$target->blocked_users), true);
+        return !(bool)($target->discovery_banned??false) && \App\Services\ProfileVisibility::allows($me, $target);
     }
 }

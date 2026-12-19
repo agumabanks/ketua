@@ -1,0 +1,11 @@
+{
+  "qa_package": "com.sanyu.ketua.qa",
+  "version": "1.0.11 (4033)",
+  "sha256": "cc138f1381d9b0a7571c7d7af836a7d55d78e9f1b8c345f1ac9f9ad03577296d",
+  "bytes": 461994849,
+  "source_sha256": {
+    "Orange/lib/screen/explore_screen/events_hub_screen.dart": "881d93e7f639f1fe361360d2d50d9ad35cca177613f6660fe7413aed5e7ba29a",
+    "Orange/lib/screen/self_hosted_live/live_rooms_screen.dart": "98f97bfd576de5897dd7d5fd4d4426ba48c6b6f04cd5ecfcb62eb4ca499259c5",
+    "Orange/lib/screen/profile_screen/provider_services_screen.dart": "7d55ac7398e095a86c6946579fa480207549f568d2653ec3c659454b628d00ba"
+  }
+}

@@ -70,7 +70,7 @@ class NotificationController extends Controller
     public function deviceToken(Request $request) {
         $v=$request->validate(['token'=>'required|string|min:20|max:4096']);
         $user=auth('app_users')->user();
-        $user->device_token=$v['token'];$user->save();
+        \App\Services\DeviceTokens::assign($user, $v['token']);
         return response()->json(['status'=>true]);
     }
 
@@ -255,27 +255,18 @@ class NotificationController extends Controller
             return response()->json(['status' => false, 'message' => $msg]);
         }
 
-        $result =  UserNotification::Where('user_id', auth('app_users')->user()->id)
-                                    ->with('user')
-                                    ->with('user.images')
-                                    ->offset($req->start)
-                                    ->limit($req->count)
-                                    ->orderBy('id', 'DESC')
-                                    ->get();
-
-
-        if ($result->isEmpty()) {
-            return response()->json([
-                'status' => true,
-                'message' => 'No data found',
-                'data' => $result
-            ]);
-        }
-
-        return response()->json([
-            'status' => true,
-            'message' => 'data get successfully',
-            'data' => $result
-        ]);
+        $viewer=auth('app_users')->user();
+        $result=UserNotification::where('user_id',$viewer->id)->orderByDesc('id')
+            ->offset((int)$req->start)->limit((int)$req->count)->get();
+        $unlocked=\App\Services\PremiumAccess::plan($viewer->id)!=='free';
+        $actorIds=$result->filter(fn($n)=>$unlocked || (int)$n->type!==4)->pluck('my_user_id')->unique();
+        $actors=\App\Services\ProfileVisibility::query($viewer,\App\Models\Users::with('images'))
+            ->whereIn('id',$actorIds)->get()->mapWithKeys(fn($u)=>[$u->id=>[
+                'id'=>$u->id,'fullname'=>$u->fullname,'username'=>$u->username,'is_verified'=>$u->is_verified,
+                'images'=>$u->images->map(fn($i)=>$i->only(['id','user_id','image']))
+            ]])->all();
+        if($actorIds->contains($viewer->id))$actors[$viewer->id]=['id'=>$viewer->id,'fullname'=>'KETUA','images'=>[]];
+        $data=$result->map(fn($n)=>\App\Services\NotificationPrivacy::serialize($n,$viewer,$unlocked,$actors));
+        return response()->json(['status'=>true,'data'=>$data])->header('Cache-Control','private, no-store');
     }
 }

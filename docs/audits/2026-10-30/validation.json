@@ -1,0 +1,23 @@
+{
+  "date": "2026-10-30",
+  "timezone": "Africa/Kampala",
+  "findings": 18,
+  "high": 6,
+  "medium": 12,
+  "flutter_tests_passed": 27,
+  "flutter_analyzer": {
+    "errors": 0,
+    "warnings": 8,
+    "info": 190,
+    "total": 198
+  },
+  "php_syntax": {
+    "files": 113,
+    "failures": 0
+  },
+  "laravel_routes": 287,
+  "production_dependency_advisories": 1,
+  "phpunit_executed": false,
+  "ios_device_tested": false,
+  "real_payment_completed": false
+}

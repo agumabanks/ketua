@@ -7,16 +7,15 @@
 @section('content')
 <section class="section">
 
-    <div class="card">
-        <div class="card-header">
-            <div class="page-title w-100">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h4 class="mb-0 fw-normal d-flex align-items-center"> {{ __('app.allStories') }} </h4>
-                </div>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4 class="mb-0 fw-normal">{{ __('app.allStories') }}</h4>
+                <p>Stories posted by users — review and remove</p>
             </div>
         </div>
-        <div class="card-body">
-            <table class="table table-striped w-100" id="allStoriesTable">
+        <div class="card-body tierA-body">
+            <table class="table w-100" id="allStoriesTable">
                 <thead>
                     <tr>
                         <th width="100px"> {{ __('app.content')}} </th>

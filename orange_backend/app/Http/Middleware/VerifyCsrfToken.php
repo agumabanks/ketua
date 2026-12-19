@@ -11,9 +11,5 @@ class VerifyCsrfToken extends Middleware
      *
      * @var array
      */
-    protected $except = [
-        'loginForm',
-        'forgotPasswordForm',
-        'logout',
-    ];
+    protected $except = [];
 }

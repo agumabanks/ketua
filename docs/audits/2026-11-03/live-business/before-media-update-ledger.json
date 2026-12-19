@@ -1,0 +1,356 @@
+{
+    "scope": "Dedicated QA accounts only; no real Pesapal payment submitted",
+    "users": [
+        {
+            "id": 50,
+            "wallet": "1500",
+            "total_collected": "500",
+            "qa_coin_mode": 1
+        },
+        {
+            "id": 51,
+            "wallet": "600",
+            "total_collected": null,
+            "qa_coin_mode": 1
+        }
+    ],
+    "cash_wallets": [
+        {
+            "user_id": 50,
+            "currency_code": "UGX",
+            "balance_minor": 90000
+        },
+        {
+            "user_id": 51,
+            "currency_code": "UGX",
+            "balance_minor": 95000
+        }
+    ],
+    "entitlements": [
+        {
+            "user_id": 50,
+            "purchased_stars": 4,
+            "weekly_stars": 0
+        },
+        {
+            "user_id": 51,
+            "purchased_stars": 0,
+            "weekly_stars": 0
+        }
+    ],
+    "orders": [
+        {
+            "id": "bade4476-b4be-4f9f-a90e-035c7669d5fa",
+            "user_id": 50,
+            "kind": "pack",
+            "item_id": "1",
+            "status": "settled",
+            "amount_minor": 10000,
+            "snapshot": "{\"quantity\": 5, \"reward_type\": \"star\", \"cash_eligible\": false}"
+        },
+        {
+            "id": "5d4f899c-1fbb-415e-b019-75e72aa9e68a",
+            "user_id": 51,
+            "kind": "ticket",
+            "item_id": "5",
+            "status": "settled",
+            "amount_minor": 1000,
+            "snapshot": "{\"host_bps\": 8000, \"creator_id\": 50, \"cash_eligible\": false, \"service_ends_at\": \"2026-11-03 02:10:32\", \"service_category\": \"live_host\"}"
+        },
+        {
+            "id": "4f205fdc-b364-41e0-8b39-08795bd7b60e",
+            "user_id": 51,
+            "kind": "ticket",
+            "item_id": "6",
+            "status": "settled",
+            "amount_minor": 1000,
+            "snapshot": "{\"host_bps\": 8000, \"creator_id\": 50, \"cash_eligible\": false, \"service_ends_at\": \"2026-11-03 02:42:55\", \"service_category\": \"live_host\"}"
+        },
+        {
+            "id": "2963528f-c0fd-470e-857e-0786bb25f582",
+            "user_id": 51,
+            "kind": "ticket",
+            "item_id": "4",
+            "status": "settled",
+            "amount_minor": 1000,
+            "snapshot": "{\"host_bps\": 10000, \"creator_id\": 50, \"cash_eligible\": false, \"service_ends_at\": \"2026-11-03 00:23:45\", \"service_category\": \"live_host\"}"
+        },
+        {
+            "id": "9dcaa608-20b8-4343-9536-7f75a81862dd",
+            "user_id": 51,
+            "kind": "pack",
+            "item_id": "3",
+            "status": "settled",
+            "amount_minor": 1000,
+            "snapshot": "{\"quantity\": 100, \"reward_type\": \"coins\", \"cash_eligible\": false}"
+        },
+        {
+            "id": "e8a25b2c-5827-48e0-9c83-e0361c818260",
+            "user_id": 51,
+            "kind": "ticket",
+            "item_id": "7",
+            "status": "settled",
+            "amount_minor": 1000,
+            "snapshot": "{\"host_bps\": 8000, \"creator_id\": 50, \"cash_eligible\": false, \"service_ends_at\": \"2026-11-03 02:58:49\", \"service_category\": \"live_host\"}"
+        }
+    ],
+    "likes": [
+        {
+            "id": 30,
+            "user_id": 50,
+            "my_user_id": 51,
+            "star": 0,
+            "star_price": null,
+            "created_at": "2026-11-02 22:41:37",
+            "updated_at": "2026-11-02 22:41:37"
+        },
+        {
+            "id": 31,
+            "user_id": 51,
+            "my_user_id": 50,
+            "star": 1,
+            "star_price": "0",
+            "created_at": "2026-11-02 22:44:08",
+            "updated_at": "2026-11-02 22:44:08"
+        }
+    ],
+    "stars": [
+        {
+            "id": 1,
+            "sender_id": 50,
+            "receiver_id": 51,
+            "funding_type": "purchased",
+            "gross_minor": 0
+        }
+    ],
+    "gifts": [
+        {
+            "id": 3,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:67b969f8-6699-4178-9088-e421dc87fb40"
+        },
+        {
+            "id": 4,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 2,
+            "coin_price": "25",
+            "context": "live:67b969f8-6699-4178-9088-e421dc87fb40"
+        },
+        {
+            "id": 5,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:78680376-f4de-4884-b65b-3ca97e5d97b3"
+        },
+        {
+            "id": 6,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 2,
+            "coin_price": "25",
+            "context": "live:78680376-f4de-4884-b65b-3ca97e5d97b3"
+        },
+        {
+            "id": 7,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:78680376-f4de-4884-b65b-3ca97e5d97b3"
+        },
+        {
+            "id": 8,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 7,
+            "coin_price": "25",
+            "context": "live:bd431f06-c9be-4cb8-8d59-eca0cfe99d32"
+        },
+        {
+            "id": 9,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 2,
+            "coin_price": "25",
+            "context": "live:bd431f06-c9be-4cb8-8d59-eca0cfe99d32"
+        },
+        {
+            "id": 10,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "50",
+            "context": "live:bd431f06-c9be-4cb8-8d59-eca0cfe99d32"
+        },
+        {
+            "id": 11,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:4b3f9163-2396-42a7-a1a2-804e0315fcd4"
+        },
+        {
+            "id": 12,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 5,
+            "coin_price": "250",
+            "context": "live:4b3f9163-2396-42a7-a1a2-804e0315fcd4"
+        },
+        {
+            "id": 13,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:c2938a01-f935-4f43-a698-6d261b95cfd6"
+        },
+        {
+            "id": 14,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 3,
+            "coin_price": "50",
+            "context": "live:c2938a01-f935-4f43-a698-6d261b95cfd6"
+        }
+    ],
+    "messages": [
+        {
+            "id": 14,
+            "sender_id": 50,
+            "receiver_id": 51,
+            "body": "Hello to the QA viewer",
+            "is_read": 1
+        },
+        {
+            "id": 15,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "body": "Received on the second phone",
+            "is_read": 1
+        },
+        {
+            "id": 16,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "body": "Live request \u00b7 QA acoustic VIP",
+            "is_read": 1
+        }
+    ],
+    "qa_gift_audit_rows": [
+        {
+            "id": 1,
+            "creator_id": 50,
+            "gross_minor": 100,
+            "net_minor": null,
+            "status": "pending_payout"
+        },
+        {
+            "id": 2,
+            "creator_id": 50,
+            "gross_minor": 250,
+            "net_minor": null,
+            "status": "pending_payout"
+        },
+        {
+            "id": 3,
+            "creator_id": 50,
+            "gross_minor": 100,
+            "net_minor": null,
+            "status": "pending_payout"
+        },
+        {
+            "id": 4,
+            "creator_id": 50,
+            "gross_minor": 250,
+            "net_minor": null,
+            "status": "pending_payout"
+        },
+        {
+            "id": 5,
+            "creator_id": 50,
+            "gross_minor": 100,
+            "net_minor": null,
+            "status": "pending_payout"
+        },
+        {
+            "id": 6,
+            "creator_id": 50,
+            "gross_minor": 200,
+            "net_minor": null,
+            "status": "pending_payout"
+        }
+    ],
+    "qa_cash_earnings": [
+        {
+            "user_id": 50,
+            "pending_minor": 0,
+            "available_minor": 0
+        },
+        {
+            "user_id": 51,
+            "pending_minor": 0,
+            "available_minor": 0
+        }
+    ],
+    "live_rooms": [
+        {
+            "id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "host_id": 50,
+            "status": "banned",
+            "private": 1
+        },
+        {
+            "id": "67b969f8-6699-4178-9088-e421dc87fb40",
+            "host_id": 50,
+            "status": "ended",
+            "private": 0
+        },
+        {
+            "id": "78680376-f4de-4884-b65b-3ca97e5d97b3",
+            "host_id": 50,
+            "status": "ended",
+            "private": 0
+        },
+        {
+            "id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "host_id": 50,
+            "status": "ended",
+            "private": 0
+        },
+        {
+            "id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "host_id": 50,
+            "status": "open",
+            "private": 1
+        },
+        {
+            "id": "ccc7372e-e2db-4188-8481-4c5c9e33a2ff",
+            "host_id": 50,
+            "status": "ended",
+            "private": 1
+        },
+        {
+            "id": "fdcd7a30-6a59-4624-b577-632efc72b1dd",
+            "host_id": 50,
+            "status": "ended",
+            "private": 1
+        }
+    ],
+    "earning_policy": {
+        "id": 1,
+        "gift_creator_bps": 8000,
+        "content_creator_bps": 8000,
+        "withdrawals_enabled": 1,
+        "created_at": "2026-10-11 14:05:45",
+        "updated_at": "2026-11-02 22:54:21",
+        "host_creator_bps": 8000
+    }
+}

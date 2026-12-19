@@ -3,15 +3,18 @@
     <script src="{{ asset('asset/script/diamondpacks.js') }}"></script>
 @endsection
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Diamond_packs') }}</h4>
-            <a class="btn btn-primary addModalBtn ml-auto" data-bs-toggle="modal" data-bs-target="#addDiamondPack"
-                href="">{{ __('app.Add_Pack') }}
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Diamond_packs') }}</h4>
+                <p>Diamond packs available for purchase</p>
+            </div>
+            <a class="btn btn-light addModalBtn" data-bs-toggle="modal" data-bs-target="#addDiamondPack"
+                href=""><i class="fas fa-plus mr-1"></i>{{ __('app.Add_Pack') }}
             </a>
         </div>
-        <div class="card-body">
-            <table class="table table-striped w-100" id="diamondTable">
+        <div class="card-body tierA-body">
+            <table class="table w-100" id="diamondTable">
                 <thead>
                     <tr>
                         <th> {{ __('app.Diamond_Amount') }}</th>

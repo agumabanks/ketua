@@ -1,0 +1,59 @@
+{
+    "mysql_pending_query_verified": true,
+    "qa_earnings_checks": [
+        {
+            "user_id": 50,
+            "withdrawal_requests_enabled": true,
+            "creator_shares_bps": {
+                "gifts_and_paid_stars": 8000,
+                "content": 8000,
+                "hosted_services": 8000
+            },
+            "balances": [
+                {
+                    "currency_code": "UGX",
+                    "decimals": 0,
+                    "available_minor": 0,
+                    "pending_minor": 0
+                },
+                {
+                    "currency_code": "USD",
+                    "decimals": 2,
+                    "available_minor": 0,
+                    "pending_minor": 0
+                }
+            ],
+            "qa_withdrawal_http_status": 403,
+            "qa_withdrawal_rejected": true
+        },
+        {
+            "user_id": 51,
+            "withdrawal_requests_enabled": true,
+            "creator_shares_bps": {
+                "gifts_and_paid_stars": 8000,
+                "content": 8000,
+                "hosted_services": 8000
+            },
+            "balances": [
+                {
+                    "currency_code": "UGX",
+                    "decimals": 0,
+                    "available_minor": 0,
+                    "pending_minor": 0
+                },
+                {
+                    "currency_code": "USD",
+                    "decimals": 2,
+                    "available_minor": 0,
+                    "pending_minor": 0
+                }
+            ],
+            "qa_withdrawal_http_status": 403,
+            "qa_withdrawal_rejected": true
+        }
+    ],
+    "non_qa_released_sales": 0,
+    "non_qa_released_gifts": 0,
+    "existing_withdrawal_count": 0,
+    "real_payment_sent": false
+}

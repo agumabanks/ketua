@@ -1,0 +1,76 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+00:00 +0: loading /var/www/ketua.sanaa.co/Orange/test/verification_submission_test.dart
+00:00 +0: /var/www/ketua.sanaa.co/Orange/test/verification_submission_test.dart: failed verification submission preserves the form: networkFailure=false
+00:01 +1: /var/www/ketua.sanaa.co/Orange/test/gold_plan_view_test.dart: Gold is readable at large text and unavailable checkout cannot charge
+00:02 +2: /var/www/ketua.sanaa.co/Orange/test/gold_plan_view_test.dart: Gold is readable at large text and unavailable checkout cannot charge
+00:02 +3: /var/www/ketua.sanaa.co/Orange/test/gold_plan_view_test.dart: Gold is readable at large text and unavailable checkout cannot charge
+00:02 +4: /var/www/ketua.sanaa.co/Orange/test/gold_plan_view_test.dart: Gold is readable at large text and unavailable checkout cannot charge
+00:02 +5: /var/www/ketua.sanaa.co/Orange/test/gold_plan_view_test.dart: Gold is readable at large text and unavailable checkout cannot charge
+00:03 +6: /var/www/ketua.sanaa.co/Orange/test/auth_request_test.dart: generic requests carry user auth only to KETUA origin
+[NetworkGuard] blocked non-allowlisted host: https://third-party.invalid/location
+00:03 +7: /var/www/ketua.sanaa.co/Orange/test/auth_request_test.dart: failed generic request completes with an error instead of leaving a spinner
+00:03 +8: /var/www/ketua.sanaa.co/Orange/test/auth_request_test.dart: profile requests use the guarded injected client and bearer token
+00:03 +9: /var/www/ketua.sanaa.co/Orange/test/auth_request_test.dart: chat media upload uses the guarded injected client
+00:03 +10: /var/www/ketua.sanaa.co/Orange/test/auth_request_test.dart: a Star retry after a lost response keeps the same delivery key
+00:05 +11: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:06 +12: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:06 +13: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:06 +14: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:06 +15: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:06 +16: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:06 +17: /var/www/ketua.sanaa.co/Orange/test/wallet_resume_test.dart: wallet reloads verified balances after returning to the app
+00:07 +18: /var/www/ketua.sanaa.co/Orange/test/phone_sign_in_test.dart: phone lookup routes existing=false to the correct form
+00:10 +19: /var/www/ketua.sanaa.co/Orange/test/phone_sign_in_test.dart: phone lookup routes existing=false to the correct form
+00:10 +20: /var/www/ketua.sanaa.co/Orange/test/phone_sign_in_test.dart: phone lookup routes existing=false to the correct form
+00:10 +21: /var/www/ketua.sanaa.co/Orange/test/phone_sign_in_test.dart: phone lookup routes existing=false to the correct form
+00:10 +22: /var/www/ketua.sanaa.co/Orange/test/registration_date_of_birth_test.dart: birthday picker enforces the adult cutoff and ignores cancel
+00:11 +23: /var/www/ketua.sanaa.co/Orange/test/registration_date_of_birth_test.dart: birthday picker enforces the adult cutoff and ignores cancel
+00:11 +24: /var/www/ketua.sanaa.co/Orange/test/registration_date_of_birth_test.dart: birthday picker enforces the adult cutoff and ignores cancel
+00:12 +25: /var/www/ketua.sanaa.co/Orange/test/registration_date_of_birth_test.dart: birthday picker enforces the adult cutoff and ignores cancel
+00:12 +26: /var/www/ketua.sanaa.co/Orange/test/registration_date_of_birth_test.dart: birthday picker enforces the adult cutoff and ignores cancel
+00:12 +27: /var/www/ketua.sanaa.co/Orange/test/phone_sign_in_test.dart: phone sign-in rejects an incomplete number before creating an account
+00:12 +28: /var/www/ketua.sanaa.co/Orange/test/short_video_test.dart: video numeric strings parse without crashing
+00:12 +29: /var/www/ketua.sanaa.co/Orange/test/short_video_test.dart: failed feed exits loading and can retry; failed like preserves confirmed count
+00:13 +30: /var/www/ketua.sanaa.co/Orange/test/onboarding_resume_test.dart: resuming setup preserves existing preferences and owned photos
+00:13 +31: /var/www/ketua.sanaa.co/Orange/test/onboarding_resume_test.dart: missing or invalid saved birthdays do not crash or count as confirmed
+00:14 +32: /var/www/ketua.sanaa.co/Orange/test/secure_session_test.dart: existing plaintext profile migrates to secure storage without losing identity
+00:14 +33: /var/www/ketua.sanaa.co/Orange/test/secure_session_test.dart: a queued profile write cannot resurrect a cleared session
+00:14 +34: /var/www/ketua.sanaa.co/Orange/test/swipe_latency_test.dart: a slow like request does not hold the card transition
+00:15 +35: /var/www/ketua.sanaa.co/Orange/test/swipe_latency_test.dart: failed saves retry the original profile after the deck advances
+00:15 +36: /var/www/ketua.sanaa.co/Orange/test/swipe_latency_test.dart: passing an unliked profile is accepted as an idempotent pass
+00:15 +37: /var/www/ketua.sanaa.co/Orange/test/user_parser_test.dart: new social account payload accepts server numeric strings and missing profile
+00:16 +38: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:17 +39: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:17 +40: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:17 +41: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:17 +42: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:17 +43: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:18 +44: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:18 +45: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:19 +46: /var/www/ketua.sanaa.co/Orange/test/earning_categories_test.dart: earning application sends selected category, service plan and approval reason
+00:19 +47: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +48: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +49: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +50: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +51: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +52: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +53: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +54: /var/www/ketua.sanaa.co/Orange/test/account_wallet_test.dart: pending payment keeps its original amount and permits a new attempt
+00:20 +55: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: editing an existing event preserves its currency and request identity
+00:20 +56: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: editing an existing event preserves its currency and request identity
+00:21 +57: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: editing an existing event preserves its currency and request identity
+00:21 +58: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: editing an existing event preserves its currency and request identity
+00:21 +59: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: editing an existing event preserves its currency and request identity
+00:22 +60: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: Google failure leaves an inline retry and phone option usable
+00:22 +61: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: returning to Likes refreshes the retained list
+00:23 +62: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: local phone input sends one canonical number to account lookup
+00:24 +63: /var/www/ketua.sanaa.co/Orange/test/signed_in_reliability_test.dart: failed photo upload retains file and key until confirmed retry
+00:25 +64: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: country search switches the calling code without requesting location
+00:25 +65: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: landing auth fits small screens and large text with keyboard
+00:25 +66: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: phone auth fits small screens and large text with keyboard
+00:25 +67: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: export auth design previews
+00:25 +68: /var/www/ketua.sanaa.co/Orange/test/auth_polish_test.dart: (tearDownAll)
+00:25 +68: All tests passed!

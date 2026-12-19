@@ -1,0 +1,31 @@
+{
+    "at": "2026-11-03T01:59:05+00:00",
+    "rooms": [
+        {
+            "id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "title": "QA acoustic VIP",
+            "host_id": 50,
+            "private": true,
+            "experience_id": 7,
+            "host_seen_at": "2026-11-03 01:58:19",
+            "ends_at": "2026-11-03 02:58:49",
+            "participants": []
+        }
+    ],
+    "allowances": {
+        "50": {
+            "limit": 3,
+            "used": 0,
+            "remaining": 3,
+            "unlimited": false,
+            "resets_at": "2026-11-03T21:00:00+00:00"
+        },
+        "51": {
+            "limit": 3,
+            "used": 1,
+            "remaining": 2,
+            "unlimited": false,
+            "resets_at": "2026-11-03T21:00:00+00:00"
+        }
+    }
+}

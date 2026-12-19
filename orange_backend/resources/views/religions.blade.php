@@ -3,15 +3,18 @@
 <script src="{{ asset('asset/script/religion.js') }}"></script>
 @endsection
 @section('content')
-<div class="card">
-    <div class="card-header">
-        <h4>{{ __('app.Religions') }}</h4>
-        <a class="btn btn-primary addModalBtn ml-auto" data-bs-toggle="modal" data-bs-target="#addReligionModal"
-            href="">{{ __('app.AddReligion') }}
+<div class="card tierA-card">
+    <div class="tierA-hero">
+        <div>
+            <h4>{{ __('app.Religions') }}</h4>
+            <p>Religion options shown in user profiles</p>
+        </div>
+        <a class="btn btn-light addModalBtn" data-bs-toggle="modal" data-bs-target="#addReligionModal"
+            href=""><i class="fas fa-plus mr-1"></i>{{ __('app.AddReligion') }}
         </a>
     </div>
-    <div class="card-body">
-        <table class="table table-striped w-100" id="religionTable">
+    <div class="card-body tierA-body">
+        <table class="table w-100" id="religionTable">
             <thead>
                 <tr>
                     <th class="w-100"> {{ __('app.Title') }}</th>

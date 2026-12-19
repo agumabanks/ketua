@@ -17,7 +17,8 @@ class FundedCoins {
  }
  public static function consume(int $user,int $coins):void {self::move($user,0,$coins);}
  public static function sourceSafe(string $order):bool {
-  $o=DB::table('commerce_orders')->where('id',$order)->first();if(!$o||!DB::table('users')->where('id',$o->user_id)->exists()||$o->status!=='settled'||!in_array($o->kind,['pack','content'],true))return false;
+  $o=DB::table('commerce_orders')->where('id',$order)->first();if(!$o||!DB::table('users')->where('id',$o->user_id)->exists()||$o->status!=='settled'||!in_array($o->kind,['pack','content','reservation','ticket'],true))return false;
+  $snapshot=json_decode($o->snapshot,true);if(!(bool)($snapshot['cash_eligible']??true))return false;
   return !DB::table('cash_wallets')->where('user_id',$o->user_id)->where('frozen',true)->exists() && !DB::table('users')->where('id',$o->user_id)->where(function($q){$q->where('qa_coin_mode',true)->orWhere('is_block',1);})->exists();
  }
 }

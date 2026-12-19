@@ -22,11 +22,7 @@ class ShortVideoController extends Controller
 {
     private function available(Users $me)
     {
-        $blocked = array_filter(array_map('intval', explode(',', $me->blocked_users ?? '')));
-        return ShortVideo::whereHas('user', function ($q) use ($me,$blocked) {
-            $q->where('is_block',0)->where('anonymous',0)->whereNotIn('id',$blocked)
-              ->whereRaw('NOT FIND_IN_SET(?, COALESCE(blocked_users, ?))', [$me->id,'']);
-        });
+        return ShortVideo::where('admin_hidden',false)->where(fn ($q) => $q->where('user_id',$me->id)->orWhereIn('user_id', \App\Services\ProfileVisibility::query($me)->select('id')->toBase()));
     }
 
     /**

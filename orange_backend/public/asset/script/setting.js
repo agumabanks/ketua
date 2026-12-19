@@ -1,4 +1,28 @@
 $(document).ready(function () {
+    $(document).on('submit', '.system-control-form', function (event) {
+        if (!window.confirm('Apply this operational control and record the reason?')) event.preventDefault();
+    });
+    // Every mutating request from this page carries the Laravel CSRF header,
+    // including the quick-toggle and deep-link forms that do not have a hidden input.
+    var csrfToken = document.querySelector('meta[name="csrf-token"]');
+    if (csrfToken && csrfToken.content) {
+        $.ajaxSetup({headers: {"X-CSRF-TOKEN": csrfToken.content}});
+    }
+
+    // Let an operator find a control without scrolling through every section.
+    $("#kcc-filter").on("input", function () {
+        var query = String($(this).val() || "").toLowerCase().trim();
+        $("#v-pills-tab .nav-link").each(function () {
+            var matches = !query || $(this).text().toLowerCase().indexOf(query) !== -1;
+            $(this).toggle(matches);
+        });
+        $("#v-pills-tabContent .tab-pane").each(function () {
+            var id = $(this).attr("id");
+            var tab = $("#v-pills-tab .nav-link[href=\"#" + id + "\"]");
+            $(this).toggle(!query || tab.text().toLowerCase().indexOf(query) !== -1);
+        });
+    });
+
     $(".sideBarli").removeClass("activeLi");
     $(".otherSideA").addClass("activeLi");
 
@@ -15,7 +39,9 @@ $(document).ready(function () {
         var updateEventStatusUrl =
             `${domainUrl}changeFromDatingAppToLivestreamApp` + "/" + value;
 
-        $.getJSON(updateEventStatusUrl).done(function (data) {
+        var reason = window.prompt('Reason for this system change');
+        if (!reason || reason.trim().length < 5) { $(this).prop('checked', !value); return; }
+        $.ajax({url: updateEventStatusUrl, type: 'POST', data: {reason: reason.trim()}, dataType: 'json'}).done(function (data) {
             if (data.status) {
                 iziToast.success({
                     title: "Update Successful..",
@@ -44,7 +70,9 @@ $(document).ready(function () {
         var updateEventStatusUrl =
             `${domainUrl}changeFromSocialMedia` + "/" + value;
 
-        $.getJSON(updateEventStatusUrl).done(function (data) {
+        var reason = window.prompt('Reason for this system change');
+        if (!reason || reason.trim().length < 5) { $(this).prop('checked', !value); return; }
+        $.ajax({url: updateEventStatusUrl, type: 'POST', data: {reason: reason.trim()}, dataType: 'json'}).done(function (data) {
             if (data.status) {
                 iziToast.success({
                     title: "Update Successful..",
@@ -76,7 +104,9 @@ $(document).ready(function () {
             var updateEventStatusUrl =
                 `${domainUrl}includeFakeUserInMatching` + "/" + value;
 
-            $.getJSON(updateEventStatusUrl).done(function (data) {
+            var reason = window.prompt('Reason for this system change');
+        if (!reason || reason.trim().length < 5) { $(this).prop('checked', !value); return; }
+        $.ajax({url: updateEventStatusUrl, type: 'POST', data: {reason: reason.trim()}, dataType: 'json'}).done(function (data) {
                 if (data.status) {
                     iziToast.success({
                         title: "Update Successful..",
@@ -99,6 +129,9 @@ $(document).ready(function () {
 
         if (user_type == "1") {
             var formdata = new FormData($(this)[0]);
+            var reason = window.prompt('Reason for updating app settings');
+            if (!reason || reason.trim().length < 5) { $(".loader").hide(); return; }
+            formdata.append('reason', reason.trim());
 
             $.ajax({
                 url: `${domainUrl}updateAppdata`,
@@ -184,12 +217,15 @@ $(document).ready(function () {
             var url = `${domainUrl}androidDeepLinking`;
             let formData = new FormData($("#androidDeepLinkingForm")[0]);
 
+            let reason = window.prompt('Reason for updating Android links');
+            if (!reason || reason.trim().length < 5) return;
             let shaValues = [];
             $(".sha-input").each(function () {
                 let val = $(this).val().trim();
                 if (val) shaValues.push(val);
             });
-            formData["sha_256"] = shaValues.join(",");
+            // FormData already contains each sha_256[] input. Do not assign a
+            // property on FormData, which silently drops the array in browsers.
 
             $.ajax({
                 type: "POST",
@@ -223,6 +259,9 @@ $(document).ready(function () {
         if (user_type == "1") {
             var url = `${domainUrl}iOSDeepLinking`;
             let formData = new FormData($("#iOSDeepLinkingForm")[0]);
+        let reason = window.prompt('Reason for updating iOS links');
+        if (!reason || reason.trim().length < 5) return;
+        formData.append('reason', reason.trim());
 
             $.ajax({
                 type: "POST",

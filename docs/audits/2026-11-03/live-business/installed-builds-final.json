@@ -1,0 +1,16 @@
+[
+  {
+    "device": "adb-7aef1a4c-zWDYI7._adb-tls-connect._tcp",
+    "version": "1.0.10 (4032)",
+    "sha256": "87a8770a613d5d9c19a6b2318913f64bc29d5bf4994c281d32f4ddde9cbbd098",
+    "matches_final_compiled_logic": true,
+    "source_comparison_note": "SDK policy comment and analyzer suppression omitted from cached kernel source; executable source bytes otherwise match."
+  },
+  {
+    "device": "192.168.1.65:5555",
+    "version": "1.0.10 (4032)",
+    "sha256": "87a8770a613d5d9c19a6b2318913f64bc29d5bf4994c281d32f4ddde9cbbd098",
+    "matches_final_compiled_logic": true,
+    "source_comparison_note": "SDK policy comment and analyzer suppression omitted from cached kernel source; executable source bytes otherwise match."
+  }
+]

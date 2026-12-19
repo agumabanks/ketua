@@ -1,0 +1,150 @@
+{
+    "at": "2026-11-03T02:27:25+00:00",
+    "room": {
+        "id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+        "host_id": 50,
+        "title": "QA acoustic VIP",
+        "private": 1,
+        "experience_id": 7,
+        "status": "ended",
+        "ends_at": "2026-11-03 02:58:49",
+        "host_seen_at": "2026-11-03 02:26:49",
+        "created_at": "2026-11-03 01:58:10",
+        "updated_at": "2026-11-03 02:27:09",
+        "comments_enabled": 1,
+        "cover_path": "private/event-covers/6f59d628-0989-44d7-8b02-185ec1bdb662.jpg",
+        "cover_status": "approved",
+        "show_viewer_count": 1,
+        "moderation_note": "Dedicated QA device moderation acceptance test"
+    },
+    "members": [
+        {
+            "room_id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "user_id": 50,
+            "invited": 0,
+            "created_at": "2026-11-03 01:58:11",
+            "updated_at": "2026-11-03 02:24:43",
+            "admitted_at": "2026-11-03 02:24:43",
+            "chat_muted": 0,
+            "removed": 0,
+            "arrival_notified_at": null
+        },
+        {
+            "room_id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "user_id": 51,
+            "invited": 0,
+            "created_at": "2026-11-03 01:59:31",
+            "updated_at": "2026-11-03 02:25:37",
+            "admitted_at": "2026-11-03 02:25:37",
+            "chat_muted": 0,
+            "removed": 0,
+            "arrival_notified_at": "2026-11-03 01:59:31"
+        }
+    ],
+    "events": [
+        {
+            "id": 15,
+            "room_id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "user_id": 51,
+            "type": "arrival",
+            "body": null,
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": "{\"vip\": true}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:59:31",
+            "updated_at": "2026-11-03 01:59:31"
+        },
+        {
+            "id": 16,
+            "room_id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "user_id": 51,
+            "type": "gift",
+            "body": null,
+            "gift_transaction_id": 13,
+            "request_state": null,
+            "payload": "{\"coins\": 10, \"quantity\": 1, \"gift_name\": \"Rose\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 02:09:34",
+            "updated_at": "2026-11-03 02:09:34"
+        },
+        {
+            "id": 17,
+            "room_id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "user_id": 51,
+            "type": "gift",
+            "body": null,
+            "gift_transaction_id": 14,
+            "request_state": null,
+            "payload": "{\"coins\": 50, \"quantity\": 1, \"gift_name\": \"Heartbeat\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 02:10:09",
+            "updated_at": "2026-11-03 02:10:09"
+        }
+    ],
+    "gifts": [
+        {
+            "id": 13,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "created_at": "2026-11-03 02:09:34",
+            "updated_at": "2026-11-03 02:09:34",
+            "client_key": "3bbbdd8d-7897-48c3-893b-3d73483893af",
+            "quantity": 1,
+            "request_text": null
+        },
+        {
+            "id": 14,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 3,
+            "coin_price": "50",
+            "context": "live:c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "created_at": "2026-11-03 02:10:09",
+            "updated_at": "2026-11-03 02:10:09",
+            "client_key": "1ff4a51a-7c80-4552-84e2-7c02a12098ae",
+            "quantity": 1,
+            "request_text": null
+        }
+    ],
+    "wallets": [
+        {
+            "id": 50,
+            "wallet": "1500",
+            "total_collected": "500",
+            "qa_coin_mode": 1
+        },
+        {
+            "id": 51,
+            "wallet": "600",
+            "total_collected": null,
+            "qa_coin_mode": 1
+        }
+    ],
+    "tickets": [
+        {
+            "id": 4,
+            "experience_id": 7,
+            "user_id": 51,
+            "ticket_code": "9d40a739-289d-4997-89c1-b16ecfd0316b",
+            "status": "confirmed",
+            "created_at": "2026-11-03 01:59:28",
+            "updated_at": "2026-11-03 01:59:31",
+            "checked_in_at": "2026-11-03 01:59:31",
+            "payment_order_id": "e8a25b2c-5827-48e0-9c83-e0361c818260"
+        }
+    ],
+    "qa_cash": [
+        {
+            "user_id": 50,
+            "pending_minor": 0
+        },
+        {
+            "user_id": 51,
+            "pending_minor": 0
+        }
+    ]
+}

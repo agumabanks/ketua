@@ -116,7 +116,8 @@ class KetuaTheme {
         filled: true,
         fillColor: ColorRes.surfaceDark2,
         hintStyle: const TextStyle(color: ColorRes.textSecondaryDark),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
@@ -130,6 +131,8 @@ class KetuaTheme {
           borderSide: const BorderSide(color: ColorRes.ketuaAccent, width: 1.5),
         ),
       ),
+      materialTapTargetSize: MaterialTapTargetSize.padded,
+      visualDensity: VisualDensity.standard,
       appBarTheme: const AppBarTheme(
         backgroundColor: ColorRes.bgDark,
         elevation: 0,

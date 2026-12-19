@@ -20,3 +20,15 @@ orange_backend/public/downloads/
 *.apk
 *.so
 *.hprof
+
+# Signing keys belong in approved external secret storage, never new repository files.
+*.jks
+*.keystore
+
+# Runtime state and per-host framework data
+/orange_backend/storage/framework/cache/**
+/orange_backend/storage/framework/sessions/**
+/orange_backend/storage/framework/views/**
+/orange_backend/storage/framework/testing/**
+/orange_backend/bootstrap/cache/*.php
+/orange_backend/.phpunit.result.cache

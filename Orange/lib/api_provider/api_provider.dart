@@ -1,5 +1,5 @@
+import 'package:ketua_ui/service/pending_operation_store.dart';
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
 import 'dart:ui';
 
@@ -87,16 +87,20 @@ class ApiProvider {
     map[Urls.deviceType] = Platform.isAndroid ? Urls.aOne : Urls.aTwo;
     map[Urls.loginType] = loginType.toString();
     map[Urls.identity] = email;
-    final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+    final idToken = await FirebaseAuth.instance.currentUser
+        ?.getIdToken()
+        .timeout(const Duration(seconds: 15));
     if (idToken == null || idToken.isEmpty) {
       throw StateError('Sign in again to securely connect your KETUA account.');
     }
     map['id_token'] = idToken;
-    http.Response response = await _http.post(
-      Uri.parse(Urls.aRegister),
-      headers: authHeaders(),
-      body: map,
-    );
+    http.Response response = await _http
+        .post(
+          Uri.parse(Urls.aRegister),
+          headers: authHeaders(),
+          body: map,
+        )
+        .timeout(const Duration(seconds: 20));
     UserModel user = UserModel.fromJson(jsonDecode(response.body));
 
     if (user.status == true) {
@@ -128,12 +132,35 @@ class ApiProvider {
     return Map<String, dynamic>.from(jsonDecode(r.body));
   }
 
+  Future<Map<String, dynamic>> resetPhonePassword(
+      {required String phone,
+      required String password,
+      required String confirmation,
+      required String idToken}) async {
+    final response = await _http.post(
+        Uri.parse('${ConstRes.aBaseUrl}auth/phone/reset-password'),
+        headers: headers,
+        body: {
+          'phone': phone,
+          'password': password,
+          'password_confirmation': confirmation,
+          'id_token': idToken
+        }).timeout(const Duration(seconds: 20));
+    if (response.statusCode == 429)
+      return {
+        'status': false,
+        'message': 'Too many attempts. Wait before trying again.'
+      };
+    return _safeJson(response.body);
+  }
+
   Future<UserModel> phoneAccount(
       {required String phone,
       required String password,
       required bool register,
       String? fullname,
       String? confirmation,
+      String? idToken,
       String? deviceToken}) async {
     final response = await _http.post(
         Uri.parse(
@@ -144,6 +171,7 @@ class ApiProvider {
           'password': password,
           if (register) 'fullname': fullname ?? '',
           if (register) 'password_confirmation': confirmation ?? '',
+          if (register && idToken != null) 'id_token': idToken,
           if (deviceToken != null) 'device_token': deviceToken
         }).timeout(const Duration(seconds: 20));
     final result = UserModel.fromJson(jsonDecode(response.body));
@@ -205,7 +233,7 @@ class ApiProvider {
     request.fields[Urls.aLanguages] = languages;
     request.fields[Urls.aAboutYou] = aboutYou;
 
-    var response = await request.send();
+    var response = await _http.send(request);
     var respStr = await response.stream.bytesToString();
     final responseJson = jsonDecode(respStr);
     ApplyForLive applyForLive = ApplyForLive.fromJson(responseJson);
@@ -356,7 +384,8 @@ class ApiProvider {
     }
 
     request.files.addAll(newList);
-    var response = await request.send().timeout(const Duration(seconds: 30));
+    var response =
+        await _http.send(request).timeout(const Duration(seconds: 30));
     var respStr = await response.stream
         .bytesToString()
         .timeout(const Duration(seconds: 30));
@@ -369,7 +398,7 @@ class ApiProvider {
   }
 
   Future<UserModel> getProfile({int? userID}) async {
-    http.Response response = await http
+    http.Response response = await _http
         .post(Uri.parse(Urls.aGetProfile), headers: authHeaders(), body: {
       Urls.userId: '${userID ?? myUserId}',
       Urls.myUserId: myUserId.toString(),
@@ -398,7 +427,8 @@ class ApiProvider {
   }
 
   Future<UserModel> onOffNotification(int state) async {
-    http.Response response = await _http.post(Uri.parse(Urls.aOnOffNotification),
+    http.Response response = await _http.post(
+        Uri.parse(Urls.aOnOffNotification),
         headers: authHeaders(),
         body: {
           Urls.userId: myUserId.toString(),
@@ -477,7 +507,7 @@ class ApiProvider {
 
   Future<SearchUser> searchUser(
       {required String searchKeyword, required int start}) async {
-    http.Response response = await http
+    http.Response response = await _http
         .post(Uri.parse(Urls.aSearchUsers), headers: authHeaders(), body: {
       Urls.userId: "${SessionManager.instance.getUserID()}",
       Urls.aKeyword: searchKeyword,
@@ -519,7 +549,7 @@ class ApiProvider {
   }
 
   Future<Report> likedProfile(int? profileId) async {
-    http.Response response = await http
+    http.Response response = await _http
         .post(Uri.parse(Urls.aLikedProfile), headers: authHeaders(), body: {
       Urls.userId: '$profileId',
       Urls.myUserId: myUserId,
@@ -529,7 +559,7 @@ class ApiProvider {
   }
 
   Future<Report> dislikedProfile(int? profileId) async {
-    http.Response response = await http
+    http.Response response = await _http
         .post(Uri.parse(Urls.aDislikedProfile), headers: authHeaders(), body: {
       Urls.userId: '$profileId',
       Urls.myUserId: myUserId,
@@ -542,16 +572,22 @@ class ApiProvider {
 
   /// Swipe-up "Star" (premium super-like). Returns parsed JSON.
   Future<Map<String, dynamic>> starProfile(int? profileId) async {
-    final r = await http
-        .post(Uri.parse(Urls.aStarProfile), headers: authHeaders(), body: {
-      Urls.userId: '$profileId',
-    });
-    return _safeJson(r.body);
+    if (profileId == null || profileId <= 0)
+      throw StateError('Profile unavailable.');
+    final pending = await PendingOperationStore.instance
+        .acquire('star', {'receiver_id': profileId});
+    final r = await _http.post(Uri.parse(Urls.aStarProfile),
+        headers: authHeaders(),
+        body: {Urls.userId: '$profileId', 'client_key': pending.key});
+    final result = _safeJson(r.body);
+    if (r.statusCode == 200 && result['status'] == true)
+      await PendingOperationStore.instance.complete(pending);
+    return result;
   }
 
   /// Token-auth like with match detection.
   Future<Map<String, dynamic>> matchLike(int? profileId) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aMatchLike), headers: authHeaders(), body: {
       Urls.userId: '$profileId',
     });
@@ -559,7 +595,7 @@ class ApiProvider {
   }
 
   Future<Map<String, dynamic>> myMatches() async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aMyMatches), headers: authHeaders(), body: {});
     return _safeJson(r.body);
   }
@@ -569,16 +605,25 @@ class ApiProvider {
       {String context = 'chat',
       int? expectedCoinPrice,
       String? clientKey}) async {
-    final r = await http
-        .post(Uri.parse(Urls.aSendGift), headers: authHeaders(), body: {
+    final payload = <String, dynamic>{
       'gift_id': '$giftId',
-      if (clientKey != null) 'client_key': clientKey,
       'receiver_id': '$receiverId',
       'context': context,
       if (expectedCoinPrice != null)
         'expected_coin_price': '$expectedCoinPrice',
-    });
-    return _safeJson(r.body);
+    };
+    final pending =
+        await PendingOperationStore.instance.acquire('gift', payload);
+    final r = await _http.post(Uri.parse(Urls.aSendGift),
+        headers: authHeaders(),
+        body: {
+          ...payload,
+          'client_key': pending.key
+        }).timeout(const Duration(seconds: 30));
+    final result = _safeJson(r.body);
+    if (r.statusCode == 200 && result['status'] == true)
+      await PendingOperationStore.instance.complete(pending);
+    return result;
   }
 
   Future<Map<String, dynamic>> boostStatus() async {
@@ -588,13 +633,13 @@ class ApiProvider {
   }
 
   Future<Map<String, dynamic>> activateBoost() async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aBoost), headers: authHeaders(), body: {});
     return _safeJson(r.body);
   }
 
   Future<Map<String, dynamic>> heartbeat() async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aHeartbeat), headers: authHeaders(), body: {});
     return _safeJson(r.body);
   }
@@ -608,7 +653,7 @@ class ApiProvider {
   // ===== Short video (F15) =====
   Future<Map<String, dynamic>> shortVideoFeed(
       {int start = 0, int count = 10}) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aShortVideoFeed), headers: authHeaders(), body: {
       'start': '$start',
       'count': '$count',
@@ -617,7 +662,7 @@ class ApiProvider {
   }
 
   Future<Map<String, dynamic>> shortVideoLike(int shortVideoId) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aShortVideoLike), headers: authHeaders(), body: {
       'short_video_id': '$shortVideoId',
     });
@@ -625,7 +670,7 @@ class ApiProvider {
   }
 
   Future<Map<String, dynamic>> shortVideoView(int shortVideoId) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aShortVideoView), headers: authHeaders(), body: {
       'short_video_id': '$shortVideoId',
     });
@@ -633,7 +678,7 @@ class ApiProvider {
   }
 
   Future<Map<String, dynamic>> shortVideoShare(int shortVideoId) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aShortVideoShare), headers: authHeaders(), body: {
       'short_video_id': '$shortVideoId',
     });
@@ -653,22 +698,25 @@ class ApiProvider {
     if (caption != null) req.fields['caption'] = caption;
     if (hashtags != null) req.fields['hashtags'] = hashtags;
     if (durationSec != null) req.fields['duration_sec'] = '$durationSec';
-    final resp = await req.send();
+    final resp = await _http.send(req);
     return _safeJson(await resp.stream.bytesToString());
   }
 
   Future<Map<String, dynamic>> shortVideoDelete(int shortVideoId) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aShortVideoDelete), headers: authHeaders(), body: {
       'short_video_id': '$shortVideoId',
     });
     return _safeJson(r.body);
   }
 
-  Future<Map<String, dynamic>> experiences({String? category}) async {
+  Future<Map<String, dynamic>> experiences(
+      {String? category, bool tonight = false}) async {
     final r = await _http.get(
-        Uri.parse('${ConstRes.aBaseUrl}experiences').replace(
-            queryParameters: category == null ? null : {'category': category}),
+        Uri.parse('${ConstRes.aBaseUrl}experiences').replace(queryParameters: {
+          if (category != null) 'category': category,
+          if (tonight) 'tonight': '1'
+        }),
         headers: authHeaders());
     return _safeJson(r.body);
   }
@@ -695,34 +743,39 @@ class ApiProvider {
   }
 
   // ===== Chat (F06) — server-authoritative messaging =====
-  Future<Map<String, dynamic>> chatConversations() async {
+  Future<Map<String, dynamic>> chatConversations({String? cursor}) async {
     final r = await _http.post(Uri.parse(Urls.aChatConversations),
-        headers: authHeaders(), body: {});
+        headers: authHeaders(), body: {if (cursor != null) 'cursor': cursor});
     return _safeJson(r.body);
   }
 
   Future<Map<String, dynamic>> chatSend(int receiverId, String? body,
       {String messageType = 'text',
+      bool viewOnce = false,
       File? media,
       String? clientKey,
       int? replyToId}) async {
     if (media != null) {
       final req = http.MultipartRequest('POST', Uri.parse(Urls.aChatSend));
-      req.headers.addAll(authHeaders());
+      req.headers.addAll({...authHeaders(), 'X-Ketua-Privacy': '1'});
       req.fields['receiver_id'] = '$receiverId';
       if (clientKey != null) req.fields['client_key'] = clientKey;
       if (replyToId != null) req.fields['reply_to_id'] = '$replyToId';
       req.fields['message_type'] = messageType;
+      if (viewOnce) req.fields['view_once'] = '1';
       if (body != null) req.fields['body'] = body;
       req.files.add(await http.MultipartFile.fromPath('media', media.path));
-      final resp = await req.send();
+      final resp = await _http.send(req);
       return _safeJson(await resp.stream.bytesToString());
     }
-    final r = await http
-        .post(Uri.parse(Urls.aChatSend), headers: authHeaders(), body: {
+    final r = await _http.post(Uri.parse(Urls.aChatSend), headers: {
+      ...authHeaders(),
+      'X-Ketua-Privacy': '1'
+    }, body: {
       'receiver_id': '$receiverId',
       if (body != null) 'body': body,
       'message_type': messageType,
+      if (viewOnce) 'view_once': '1',
       if (clientKey != null) 'client_key': clientKey,
       if (replyToId != null) 'reply_to_id': '$replyToId',
     });
@@ -730,20 +783,25 @@ class ApiProvider {
   }
 
   Future<Map<String, dynamic>> chatMessages(String conversationId,
-      {int? beforeId, int count = 50}) async {
-    final r = await http
-        .post(Uri.parse(Urls.aChatMessages), headers: authHeaders(), body: {
+      {int? beforeId, int count = 50, List<int> knownIds = const []}) async {
+    final r = await _http.post(Uri.parse(Urls.aChatMessages), headers: {
+      ...authHeaders(),
+      'X-Ketua-Privacy': '1'
+    }, body: {
       'conversation_id': conversationId,
       if (beforeId != null) 'before_id': '$beforeId',
       'count': '$count',
+      if (knownIds.isNotEmpty) 'known_ids': knownIds.take(500).join(','),
     });
     return _safeJson(r.body);
   }
 
   Future<Map<String, dynamic>> chatMarkRead(
       String conversationId, int lastReadMessageId) async {
-    final r = await http
-        .post(Uri.parse(Urls.aChatRead), headers: authHeaders(), body: {
+    final r = await _http.post(Uri.parse(Urls.aChatRead), headers: {
+      ...authHeaders(),
+      'X-Ketua-Privacy': '1'
+    }, body: {
       'conversation_id': conversationId,
       'last_read_message_id': '$lastReadMessageId',
     });
@@ -752,7 +810,7 @@ class ApiProvider {
 
   Future<Map<String, dynamic>> chatBlock(
       String conversationId, String action) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aChatBlock), headers: authHeaders(), body: {
       'conversation_id': conversationId,
       'action': action,
@@ -762,7 +820,7 @@ class ApiProvider {
 
   Future<Map<String, dynamic>> chatMute(
       String conversationId, String action) async {
-    final r = await http
+    final r = await _http
         .post(Uri.parse(Urls.aChatMute), headers: authHeaders(), body: {
       'conversation_id': conversationId,
       'action': action,
@@ -854,7 +912,7 @@ class ApiProvider {
     }
     request.fields[Urls.fullName] = fullName;
 
-    var response = await request.send();
+    var response = await _http.send(request);
     var respStr = await response.stream.bytesToString();
     final responseJson = jsonDecode(respStr);
     Verification applyForVerification = Verification.fromJson(responseJson);
@@ -884,7 +942,7 @@ class ApiProvider {
             filename: image.path.split("/").last),
       );
     }
-    var response = await request.send();
+    var response = await _http.send(request);
     var respStr = await response.stream.bytesToString();
 
     final responseJson = jsonDecode(respStr);
@@ -917,7 +975,7 @@ class ApiProvider {
   }
 
   Future<GetDiamondPack> getDiamondPack() async {
-    http.Response response = await http
+    http.Response response = await _http
         .post(Uri.parse(Urls.aGetDiamondPacks), headers: authHeaders(), body: {
       Urls.userId: myUserId.toString(),
       Urls.aStart: '0',
@@ -954,12 +1012,16 @@ class ApiProvider {
   }
 
   Future<GetExploreScreen> getExplorePageProfileList(
-      {List<int> excludeIds = const []}) async {
+      {List<int> excludeIds = const [], int? replayRevision}) async {
     http.Response response = await _http.post(
         Uri.parse(Urls.aGetExplorePageProfileList),
         headers: authHeaders(),
         body: {
           Urls.userId: myUserId.toString(),
+          if (replayRevision != null) ...{
+            'discovery_replay': '1',
+            'discovery_revision': replayRevision.toString(),
+          },
           if (excludeIds.isNotEmpty)
             'exclude_ids': excludeIds.take(1000).join(',')
         }).timeout(const Duration(seconds: 15));
@@ -1076,7 +1138,7 @@ class ApiProvider {
     final Map<String, dynamic> inputData = {"message": messageData};
 
     try {
-      final response = await _http.post(
+      await _http.post(
         Uri.parse(Urls.aNotificationUrl),
         headers: authHeaders(),
         body: json.encode(inputData),
@@ -1251,7 +1313,8 @@ class ApiProvider {
     }
     Object result;
     try {
-      final value = await request.send().timeout(const Duration(seconds: 90));
+      final value =
+          await _http.send(request).timeout(const Duration(seconds: 90));
       result = jsonDecode(await value.stream
           .bytesToString()
           .timeout(const Duration(seconds: 30)));

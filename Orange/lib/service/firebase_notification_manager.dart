@@ -135,6 +135,26 @@ class FirebaseNotificationManager {
     }
   }
 
+  Future<void> releaseInstallation() async {
+    try {
+      await flutterLocalNotificationsPlugin.cancelAll();
+    } catch (_) {}
+    try {
+      await firebaseMessaging
+          .unsubscribeFromTopic(
+              '${AppRes.subscribeTopic}_${Platform.isIOS ? 'ios' : 'android'}')
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
+    try {
+      await firebaseMessaging
+          .unsubscribeFromTopic(AppRes.liveStreamingTopic)
+          .timeout(const Duration(seconds: 5));
+    } catch (_) {}
+    try {
+      await firebaseMessaging.deleteToken().timeout(const Duration(seconds: 5));
+    } catch (_) {}
+  }
+
   void unsubscribeToTopic({String? topic}) async {
     log('Topic UnSubscribe');
     await firebaseMessaging.unsubscribeFromTopic(topic ??

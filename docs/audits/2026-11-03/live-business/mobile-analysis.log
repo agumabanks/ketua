@@ -1,0 +1,323 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing Orange...                                             
+
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:68:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:128:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:150:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:364:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:366:7 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:367:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:395:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:576:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:584:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/api_provider/api_provider.dart:625:7 • curly_braces_in_flow_control_structures
+   info • Empty catch block. Try adding statements to the block, adding a comment to the block, or removing the 'catch' clause • lib/api_provider/api_provider.dart:1133:17 • empty_catches
+   info • Empty catch block. Try adding statements to the block, adding a comment to the block, or removing the 'catch' clause • lib/api_provider/api_provider.dart:1157:17 • empty_catches
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/common/common_fun.dart:201:59 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/common/ketua_navigation.dart:160:11 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/common/ketua_navigation.dart:178:11 • curly_braces_in_flow_control_structures
+   info • Unnecessary override. Try adding behavior in the overriding member or removing the override • lib/main.dart:28:14 • unnecessary_overrides
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/model/user/registration_user.dart:510:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/model/user/registration_user.dart:514:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/model/user/registration_user.dart:516:7 • curly_braces_in_flow_control_structures
+   info • Unnecessary braces in a string interpolation. Try removing the braces • lib/model/user/registration_user.dart:525:35 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation. Try removing the braces • lib/model/user/registration_user.dart:526:35 • unnecessary_brace_in_string_interps
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/model/user/registration_user.dart:528:7 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/auth_screen/auth_screen.dart:253:71 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/auth_screen/auth_screen.dart:276:71 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_number_input.dart:6:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_number_input.dart:11:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:84:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:102:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:170:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:177:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:180:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:187:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:204:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:239:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:250:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:269:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:509:45 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/phone_sign_in_screen.dart:571:45 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/widget/phone_country_sheet.dart:68:27 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/widget/phone_country_sheet.dart:72:27 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/widget/phone_country_sheet.dart:98:29 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/auth_screen/widget/phone_country_sheet.dart:103:27 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/account_wallet_screen.dart:58:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/account_wallet_screen.dart:99:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/account_wallet_screen.dart:146:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/account_wallet_screen.dart:411:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/account_wallet_screen.dart:429:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/commerce_api.dart:68:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/commerce_api.dart:70:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/commerce_api.dart:111:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/commerce_api.dart:115:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/paid_content_screen.dart:35:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/paid_content_screen.dart:80:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/premium_settings_screen.dart:32:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/premium_settings_screen.dart:46:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/premium_settings_screen.dart:48:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/premium_settings_screen.dart:50:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/sponsored_card.dart:51:31 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/sponsored_card.dart:72:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/commerce/super_likes_screen.dart:28:9 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/create_profile_screen/view/add_photos.dart:47:25 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/create_profile_screen/view/add_photos.dart:49:34 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/dashboard/dashboard_screen_view_model.dart:43:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/dashboard/dashboard_screen_view_model.dart:66:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/dashboard/dashboard_screen_view_model.dart:69:7 • curly_braces_in_flow_control_structures
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/edit_profile_screen/edit_profile_screen.dart:87:44 • unnecessary_const
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:113:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:122:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:245:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:285:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:299:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:319:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:324:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:340:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:375:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/edit_profile_screen/edit_profile_screen_view_model.dart:388:7 • curly_braces_in_flow_control_structures
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/edit_profile_screen/widgets/image_list_area.dart:147:48 • unnecessary_const
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/edit_profile_screen/widgets/image_list_area.dart:150:52 • unnecessary_const
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/edit_profile_screen/widgets/image_list_area.dart:172:24 • unnecessary_const
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/edit_profile_screen/widgets/image_list_area.dart:173:22 • unnecessary_const
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/experiences_screen.dart:44:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/experiences_screen.dart:68:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/experiences_screen.dart:85:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/experiences_screen.dart:154:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/experiences_screen.dart:186:9 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/explore_screen/experiences_screen.dart:223:19 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/explore_screen/experiences_screen.dart:225:30 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:75:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:131:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:208:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:255:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:270:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:289:33 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:293:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screen/explore_screen/explore_screen_view_model.dart:294:15 • unnecessary_string_interpolations
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:299:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:349:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:402:52 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:471:36 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:487:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:538:47 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:550:39 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/explore_screen_view_model.dart:567:15 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:47:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:88:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:93:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:97:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:252:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:257:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:299:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:302:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:371:33 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:433:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:484:9 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:604:9 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:611:36 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:620:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:622:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:652:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:656:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:685:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:689:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:721:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/places_screen.dart:729:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/explore_screen/widgets/full_image_view.dart:81:21 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/feed_screen/feed_screen_view_model.dart:89:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/like_profiles_screen/incoming_likes_screen.dart:49:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/like_profiles_screen/incoming_likes_screen.dart:60:55 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/like_profiles_screen/incoming_likes_screen.dart:110:9 • curly_braces_in_flow_control_structures
+   info • 'axisAlignment' is deprecated and shouldn't be used. Use alignment instead. This property provides full control over both axes, which is an improvement over the old axisAlignment. This feature was deprecated after v3.41.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screen/livestream_end_screen/livestream_end_screen.dart:94:33 • deprecated_member_use
+   info • 'axisAlignment' is deprecated and shouldn't be used. Use alignment instead. This property provides full control over both axes, which is an improvement over the old axisAlignment. This feature was deprecated after v3.41.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screen/livestream_end_screen/livestream_end_screen.dart:114:33 • deprecated_member_use
+   info • 'axisAlignment' is deprecated and shouldn't be used. Use alignment instead. This property provides full control over both axes, which is an improvement over the old axisAlignment. This feature was deprecated after v3.41.0-1.0.pre. Try replacing the use of the deprecated member with the replacement • lib/screen/livestream_end_screen/livestream_end_screen.dart:135:33 • deprecated_member_use
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/map_screen/map_screen.dart:43:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/map_screen/map_screen.dart:47:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:62:58 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:128:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:132:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:449:7 • curly_braces_in_flow_control_structures
+   info • Unnecessary braces in a string interpolation. Try removing the braces • lib/screen/message_screen/server_chat_screen.dart:450:68 • unnecessary_brace_in_string_interps
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:453:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:472:11 • curly_braces_in_flow_control_structures
+   info • Unnecessary braces in a string interpolation. Try removing the braces • lib/screen/message_screen/server_chat_screen.dart:479:57 • unnecessary_brace_in_string_interps
+   info • Unnecessary braces in a string interpolation. Try removing the braces • lib/screen/message_screen/server_chat_screen.dart:483:61 • unnecessary_brace_in_string_interps
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:512:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:517:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:528:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:564:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/message_screen/server_chat_screen.dart:565:22 • unnecessary_const
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:581:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:677:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:681:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/message_screen/server_chat_screen.dart:682:22 • unnecessary_const
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:699:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:709:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:852:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:904:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:965:29 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:999:27 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:1033:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:1037:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:1141:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/message_screen/server_chat_screen.dart:1142:22 • unnecessary_const
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:1154:7 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/message_screen/server_chat_screen.dart:1272:40 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/message_screen/server_chat_screen.dart:1284:33 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:73:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:75:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:81:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:102:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:104:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:111:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:124:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/notification_screen_view_model.dart:128:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/widgets/personal_notification.dart:46:17 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/widgets/personal_notification.dart:81:29 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/notification_screen/widgets/personal_notification.dart:154:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/options_screen/active_sessions_screen.dart:31:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/options_screen/active_sessions_screen.dart:59:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/options_screen/options_screen_view_model.dart:150:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/options_screen/options_screen_view_model.dart:152:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/person_streaming_screen/person_streaming_screen_view_model.dart:387:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screen/person_streaming_screen/person_streaming_screen_view_model.dart:389:19 • unnecessary_string_interpolations
+   info • The import of 'dart:typed_data' is unnecessary because all of the used elements are also provided by the import of 'package:flutter/foundation.dart'. Try removing the import directive • lib/screen/photo_editor_screen/photo_editor_screen.dart:3:8 • unnecessary_import
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/photo_editor_screen/photo_editor_screen.dart:13:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/photo_editor_screen/photo_editor_screen.dart:36:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/photo_editor_screen/photo_editor_screen.dart:96:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/photo_editor_screen/photo_editor_screen.dart:104:5 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/photo_editor_screen/photo_editor_screen.dart:144:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/photo_editor_screen/photo_editor_screen.dart:189:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:47:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:53:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:66:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:68:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:74:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:138:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/creator_content_screen.dart:150:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screen/profile_screen/creator_content_screen.dart:151:15 • unnecessary_string_interpolations
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earn_screen.dart:33:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary 'const' keyword. Try removing the keyword • lib/screen/profile_screen/earn_screen.dart:63:38 • unnecessary_const
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:55:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:57:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:69:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:74:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:141:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:223:35 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:362:39 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/earnings_withdrawal_screen.dart:364:39 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/profile_progress_card.dart:51:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:50:15 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:88:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:183:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:191:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:402:47 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:410:47 • curly_braces_in_flow_control_structures
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screen/profile_screen/provider_services_screen.dart:493:72 • use_build_context_synchronously
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:533:53 • curly_braces_in_flow_control_structures
+   info • Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check. Guard a 'State.context' use with a 'mounted' check on the State, and other BuildContext use with a 'mounted' check on the BuildContext • lib/screen/profile_screen/provider_services_screen.dart:534:61 • use_build_context_synchronously
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:616:39 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:624:45 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:642:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:644:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:690:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:697:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:833:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:835:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:861:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/profile_screen/provider_services_screen.dart:866:9 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/random_streming_screen/widgets/randon_stream_top_bar_area.dart:49:21 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/search_screen/search_screen_view_model.dart:86:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/search_screen/search_screen_view_model.dart:94:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/search_screen/search_screen_view_model.dart:99:59 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/search_screen/search_screen_view_model.dart:105:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_event_request_sheet.dart:53:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_event_request_sheet.dart:144:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_event_request_sheet.dart:146:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_event_request_sheet.dart:165:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_gift_sheet.dart:54:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:42:54 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:65:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:67:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:79:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:95:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:101:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:107:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:112:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:151:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:382:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_rooms_screen.dart:385:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:78:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:105:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:121:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:139:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:150:13 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:180:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:185:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:203:9 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:278:59 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:411:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:413:9 • curly_braces_in_flow_control_structures
+   info • Unnecessary use of string interpolation. Try replacing the string literal with the variable name • lib/screen/self_hosted_live/live_stage_screen.dart:419:13 • unnecessary_string_interpolations
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:436:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:451:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:496:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:509:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/live_stage_screen.dart:511:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/self_hosted_live/start_live_screen.dart:38:21 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/splash_screen/splash_screen.dart:33:17 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/splash_screen/splash_screen.dart:35:26 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/splash_screen/splash_screen_view_model.dart:29:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/splash_screen/splash_screen_view_model.dart:56:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/splash_screen/splash_screen_view_model.dart:58:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/subscription_sheet/plans_view.dart:53:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/subscription_sheet/plans_view.dart:60:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/screen/subscription_sheet/plans_view.dart:65:9 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/subscription_sheet/plans_view.dart:281:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/screen/subscription_sheet/widget/subscribe_card.dart:62:17 • prefer_const_constructors
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/firebase_notification_manager.dart:57:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/firebase_notification_manager.dart:64:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/firebase_notification_manager.dart:74:51 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/firebase_notification_manager.dart:92:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/firebase_notification_manager.dart:97:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/google_auth_service.dart:36:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/page_data_cache.dart:14:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/page_data_cache.dart:49:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/pending_operation_store.dart:23:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/pending_operation_store.dart:34:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/pending_operation_store.dart:46:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/private_media_store.dart:48:9 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/private_media_store.dart:55:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/private_media_store.dart:59:49 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/session_manager.dart:96:21 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/session_manager.dart:115:9 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/service/session_manager.dart:116:11 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • lib/service/session_manager.dart:120:9 • curly_braces_in_flow_control_structures
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • lib/service/session_manager.dart:128:20 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/service/share_manager.dart:38:31 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • lib/service/share_manager.dart:100:13 • prefer_const_constructors
+   info • 'background' is deprecated and shouldn't be used. Use surface instead. This feature was deprecated after v3.18.0-0.1.pre. Try replacing the use of the deprecated member with the replacement • lib/utils/ketua_theme.dart:65:9 • deprecated_member_use
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • plugins/retrytech_plugin/lib/retrytech_plugin.dart:95:11 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • plugins/retrytech_plugin/lib/retrytech_plugin.dart:98:23 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • plugins/retrytech_plugin/lib/retrytech_plugin.dart:99:28 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • plugins/retrytech_plugin/lib/retrytech_plugin.dart:101:11 • prefer_const_constructors
+   info • Use 'const' literals as arguments to constructors of '@immutable' classes. Try adding 'const' before the literal • plugins/retrytech_plugin/lib/retrytech_plugin.dart:104:23 • prefer_const_literals_to_create_immutables
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • plugins/retrytech_plugin/lib/retrytech_plugin.dart:105:28 • prefer_const_constructors
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • test/auth_polish_test.dart:82:7 • curly_braces_in_flow_control_structures
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/auth_polish_test.dart:172:31 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/design_behavior_test.dart:26:14 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/gold_plan_view_test.dart:17:13 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/live_experience_test.dart:27:47 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/live_experience_test.dart:95:24 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/live_experience_test.dart:96:15 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/live_experience_test.dart:98:20 • prefer_const_constructors
+   info • Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation • test/live_experience_test.dart:99:23 • prefer_const_constructors
+   info • Statements in a for should be enclosed in a block. Try wrapping the statement in a block • test/production_reliability_test.dart:125:7 • curly_braces_in_flow_control_structures
+   info • Statements in an if should be enclosed in a block. Try wrapping the statement in a block • test/signed_in_reliability_test.dart:42:7 • curly_braces_in_flow_control_structures
+
+315 issues found. (ran in 24.3s)

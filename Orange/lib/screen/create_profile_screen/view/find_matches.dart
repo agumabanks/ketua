@@ -96,6 +96,8 @@ class AgeRangePreference extends StatelessWidget {
                 title: '${value.start.toInt()} - ${value.end.toInt()}'),
           ],
         ),
+        const Text(
+            'Distances use approximate areas to protect location privacy.'),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
@@ -155,7 +157,7 @@ class DistancePreference extends StatelessWidget {
           child: Slider(
               value: value,
               onChanged: onChanged,
-              min: 0,
+              min: 1,
               max: AppRes.maximumDistancePreference,
               activeColor: ColorRes.themeColor,
               inactiveColor: ColorRes.borderColor),

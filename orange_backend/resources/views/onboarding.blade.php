@@ -5,14 +5,17 @@
 @endsection
 
 @section('content')
-<div class="card">
-    <div class="card-header">
-        <h4>{{ __('app.Onboarding') }}</h4>
-        <a class="btn btn-primary onboardingModalBtn ml-auto" href="" data-bs-toggle="modal" data-bs-target="#addOnboardingModal">{{ __('app.AddOnboarding') }}
+<div class="card tierA-card">
+    <div class="tierA-hero">
+        <div>
+            <h4>{{ __('app.Onboarding') }}</h4>
+            <p>Intro screens users see on first launch</p>
+        </div>
+        <a class="btn btn-light onboardingModalBtn" href="" data-bs-toggle="modal" data-bs-target="#addOnboardingModal"><i class="fas fa-plus mr-1"></i>{{ __('app.AddOnboarding') }}
         </a>
     </div>
-    <div class="card-body">
-        <table class="table table-striped w-100" id="onboardingTable">
+    <div class="card-body tierA-body">
+        <table class="table w-100" id="onboardingTable">
             <thead>
                 <tr>
                     <th style="width: 25px;text-align: center;">{{ __('app.Sortable') }}</th>

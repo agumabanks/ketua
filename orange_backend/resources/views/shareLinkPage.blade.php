@@ -194,7 +194,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
   <!-- App Scheme Redirect -->
-  <script>
+  <script nonce="{{ $cspNonce ?? '' }}">
     document.addEventListener("DOMContentLoaded", function() {
       var appUrl = "{{ $setting->uri_scheme }}://s/{{ $shareLinkPage }}";
       window.location.href = appUrl;

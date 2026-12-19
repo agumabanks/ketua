@@ -19,9 +19,9 @@ class ReportController extends Controller
     function addUserReport(Request $request)
     {
         $rules = [
-            'user_id' => 'required',
-            'reason' => 'required',
-            'description' => 'required',
+            'user_id' => 'required|integer|min:1',
+            'reason' => 'required|string|max:1000',
+            'description' => 'required|string|max:5000',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -48,7 +48,18 @@ class ReportController extends Controller
             $report->type = $reportType;
             $report->reason = $request->reason;
             $report->description = $request->description;
-            $report->save();
+            $reporter = auth('app_users')->id();
+            abort_unless($reporter && (int) $reporter !== (int) $user->id, 403);
+            \Illuminate\Support\Facades\DB::transaction(function () use ($reporter, $user, $report) {
+                if (\Illuminate\Support\Facades\Schema::hasTable('discovery_suppressions')) {
+                    $pair = Users::whereIn('id', [$reporter, $user->id])->orderBy('id')->lockForUpdate()->get(['id']);
+                    abort_unless($pair->count() === 2, 409);
+                    \Illuminate\Support\Facades\DB::table('discovery_suppressions')->upsert([
+                        ['user_id'=>$reporter, 'target_id'=>$user->id, 'created_at'=>now()],
+                    ], ['user_id', 'target_id'], ['created_at']);
+                }
+                $report->saveOrFail();
+            }, 3);
             return response()->json([
                 'status' => true,
                 'message' => __('app.AddSuccessful'),
@@ -117,8 +128,8 @@ class ReportController extends Controller
 
             $image = '<img src="'.$imgUrl.'" width="50" height="50">';
 
-            $reason = '<span class="item-description"> '. $item->reason .' </span>';
-            $description = '<span class="item-description"> '. $item->description .' </span>';
+            $reason = '<span class="item-description"> '. e($item->reason) .' </span>';
+            $description = '<span class="item-description"> '. e($item->description) .' </span>';
 
             $block = '<a class="btn btn-danger text-white block" rel=' . $item->user->id . ' >' . __('app.Block') . '</a>';
 
@@ -127,8 +138,8 @@ class ReportController extends Controller
 
             $data[] = array(
                 $image,
-                $item->user->identity,
-                $item->user->fullname,
+                e($item->user->identity),
+                e($item->user->fullname),
                 $reason,
                 $description,
                 $action
@@ -250,7 +261,7 @@ class ReportController extends Controller
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-image"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg> View Post</button>';
             }
 
-            $description = '<span class="item-description"> '. $post->description .' </span>';
+            $description = '<span class="item-description"> '. e($post->description) .' </span>';
 
             $rejectReport = '<a href="#" class="me-3 btn btn-orange px-4 text-white rejectReport d-flex align-items-center" rel=' . $item->id . ' data-tooltip="Reject Report" >' . __('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-clipboard"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg> <span class="ms-2"> Reject </span>') . '</a>';
             $delete = '<a href="#" class="btn btn-danger px-4 text-white delete deletePost d-flex align-items-center" rel=' . $item->id . ' data-tooltip="Delete Post">' . __('Delete ') . '</a>';
@@ -259,7 +270,7 @@ class ReportController extends Controller
             $data[] = [
 
                 $viewPost,
-                $item->reason,
+                e($item->reason),
                 $description,
                 $action
             ];

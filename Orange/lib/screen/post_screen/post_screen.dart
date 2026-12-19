@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ketua_ui/common/common_ui.dart';
@@ -30,12 +31,10 @@ class PostScreen extends StatelessWidget {
                 child: Stack(
                   alignment: Alignment.centerLeft,
                   children: [
-                    InkWell(
-                        onTap: () => Get.back(),
-                        child: const Icon(Icons.arrow_back,
-                            color: ColorRes.davyGrey)),
+                    AppBackButton(
+                        onPressed: () => Get.back(), color: ColorRes.davyGrey),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                      padding: const EdgeInsets.symmetric(horizontal: 64.0),
                       child: FullnameWithAge(
                         userData: userData,
                         fontColor: ColorRes.dimGrey3,

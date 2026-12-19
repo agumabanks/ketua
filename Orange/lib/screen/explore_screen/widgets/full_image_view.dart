@@ -1,5 +1,6 @@
 import 'package:ketua_ui/screen/commerce/sponsored_card.dart';
 import 'package:flutter/material.dart';
+import 'package:ketua_ui/screen/preference_screen/preference_screen.dart';
 import 'package:flutter_card_swiper/flutter_card_swiper.dart';
 import 'package:get/get.dart';
 import 'package:ketua_ui/common/common_ui.dart';
@@ -29,7 +30,56 @@ class FullImageView extends StatelessWidget {
     } else {
       return Expanded(
         child: (model.combinedList.isEmpty || model.deckExhausted)
-            ? CommonUI.noData()
+            ? Center(
+                child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text(
+                          model.needsLocation
+                              ? 'Location needed'
+                              : model.discoveryError == null
+                                  ? 'You’re all caught up'
+                                  : 'Profiles couldn’t load',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 10),
+                      Text(
+                          model.discoveryError ??
+                              (model.canReplay
+                                  ? 'You can revisit people you passed. Your likes and blocks stay the same.'
+                                  : 'Check back for new people or adjust your preferences.'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              color: ColorRes.textSecondaryDark, height: 1.5)),
+                      const SizedBox(height: 24),
+                      if (model.needsLocation)
+                        FilledButton(
+                            onPressed: model.locationSheet,
+                            child: const Text('Update location')),
+                      if (model.canReplay) ...[
+                        FilledButton(
+                            onPressed: model.isLoading
+                                ? null
+                                : model.replayPassedProfiles,
+                            child: const Text('See passed profiles')),
+                        TextButton(
+                            onPressed: model.dismissReplay,
+                            child: const Text('Maybe later')),
+                      ],
+                      OutlinedButton(
+                          onPressed: model.isLoading
+                              ? null
+                              : model.exploreScreenApiCall,
+                          child: const Text('Refresh')),
+                      TextButton(
+                          onPressed: () async {
+                            final saved =
+                                await Get.to(() => const PreferenceScreen());
+                            if (saved == true) model.resetDiscovery();
+                          },
+                          child: const Text('Edit preferences')),
+                    ])))
             : CardSwiper(
                 key: ValueKey(model.deckRevision),
                 controller: model.cardController,

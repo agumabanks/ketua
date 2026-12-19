@@ -1,3 +1,5 @@
+import 'package:ketua_ui/screen/map_screen/location_privacy_screen.dart';
+import 'package:ketua_ui/screen/options_screen/active_sessions_screen.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -30,14 +32,20 @@ class OptionsCenterArea extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SubscriptionButton(),
-        TopOptionCard(
-          title: S.current.livestream,
-          onTap: model.onLiveStreamTap,
-          image: AssetRes.sun,
-          iconPadding: 0,
-          iconColor: null,
-          bgColor: ColorRes.transparent,
-        ),
+        ListTile(
+            leading: const Icon(Icons.security),
+            title: const Text('Signed-in sessions'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Get.to(() => const ActiveSessionsScreen())),
+        if (model.settingData?.appdata?.liveEnabled == true)
+          TopOptionCard(
+            title: S.current.livestream,
+            onTap: model.onLiveStreamTap,
+            image: AssetRes.sun,
+            iconPadding: 0,
+            iconColor: null,
+            bgColor: ColorRes.transparent,
+          ),
         if (userData?.isVerified == 0)
           TopOptionCard(
             title: S.current.verification,
@@ -49,8 +57,8 @@ class OptionsCenterArea extends StatelessWidget {
           ),
         if (userData?.isVerified == 1)
           EligibilityStatusCard(
-            icon: AssetRes.tickMark,
-            title: S.current.liveVerification.capitalizeFirst ?? '',
+              icon: AssetRes.tickMark,
+              title: S.current.liveVerification.capitalizeFirst ?? '',
               status: userData?.isVerified ?? 0),
         TopOptionCard(
             onTap: () {
@@ -106,11 +114,13 @@ class OptionsCenterArea extends StatelessWidget {
             subTitle: S.current.notificationData,
             enable: userData?.isNotification == 1,
             onTap: model.onNotificationTap),
-        PermissionTiles(
-            title: S.current.switchMap,
-            subTitle: S.current.switchMapData,
-            enable: userData?.showOnMap == 1,
-            onTap: model.onShowMeOnMapTap),
+        ListTile(
+            leading: const Icon(Icons.visibility_off_outlined),
+            title: const Text('Ghost Mode & location'),
+            subtitle:
+                const Text('Hidden by default. Sharing needs both people.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Get.to(() => const LocationPrivacyScreen())),
         PermissionTiles(
             title: S.current.anonymous,
             subTitle: S.current.anonymousData,
@@ -127,11 +137,12 @@ class PermissionTiles extends StatelessWidget {
   final bool enable;
   final VoidCallback onTap;
 
-  const PermissionTiles({super.key,
-    required this.title,
-    required this.subTitle,
-    required this.enable,
-    required this.onTap});
+  const PermissionTiles(
+      {super.key,
+      required this.title,
+      required this.subTitle,
+      required this.enable,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {

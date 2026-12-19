@@ -1,0 +1,30 @@
+[
+  {
+    "text": "",
+    "content-desc": "Request",
+    "enabled": "false",
+    "clickable": "false",
+    "bounds": "[21,1058][361,1127]"
+  },
+  {
+    "text": "",
+    "content-desc": "Gift",
+    "enabled": "false",
+    "clickable": "false",
+    "bounds": "[375,1060][715,1124]"
+  },
+  {
+    "text": "",
+    "content-desc": "Your requests",
+    "enabled": "false",
+    "clickable": "false",
+    "bounds": "[715,1060][779,1124]"
+  },
+  {
+    "text": "",
+    "content-desc": "Send comment",
+    "enabled": "false",
+    "clickable": "false",
+    "bounds": "[725,1139][789,1203]"
+  }
+]

@@ -82,8 +82,8 @@ int? _userInt(dynamic value) {
 }
 
 class UserData {
-  Map<String,dynamic>? sponsoredAd;
-  bool superLikeReceived=false;
+  Map<String, dynamic>? sponsoredAd;
+  bool superLikeReceived = false;
   UserData({
     this.id,
     this.isBlock,
@@ -198,7 +198,9 @@ class UserData {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     final liked = json['is_like'];
-    isLiked = liked == null ? null : liked == true || liked == 1 || liked == '1' || liked == 'true';
+    isLiked = liked == null
+        ? null
+        : liked == true || liked == 1 || liked == '1' || liked == 'true';
     followingStatus = _userInt(json['followingStatus']);
     matchedInterests = json['matched_interests'];
     matchedLanguages = json['matched_languages'];
@@ -289,8 +291,8 @@ class UserData {
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{};
-    map['distance_km']=publicDistanceKm;
-    map['distance_meters']=publicDistanceMeters;
+    map['distance_km'] = publicDistanceKm;
+    map['distance_meters'] = publicDistanceMeters;
     map['id'] = id;
     map['is_block'] = isBlock;
     map['gender'] = gender.value;
@@ -492,10 +494,7 @@ class UserData {
   }
 
   DateTime get ageToDateTime {
-    if (dob == null) {
-      return DateTime(DateTime.now().year - 18);
-    }
-    return DateTime.parse(dob!);
+    return DateTime.tryParse(dob ?? '') ?? DateTime(DateTime.now().year - 18);
   }
 
   bool get isVerify {
@@ -507,8 +506,14 @@ class UserData {
   }
 
   String get distanceLabel {
-    if(publicDistanceMeters != null) return publicDistanceMeters! < 1000 ? '~${publicDistanceMeters!.round()} m ${KetuaCopy.label('away')}' : '~${(publicDistanceMeters!/1000).round()} km ${KetuaCopy.label('away')}';
-    if(publicDistanceKm != null) return '~${publicDistanceKm!.round()} km ${KetuaCopy.label('away')}';
+    if (publicDistanceMeters != null)
+      return publicDistanceMeters! < 1000
+          ? '~${publicDistanceMeters!.round()} m ${KetuaCopy.label('away')}'
+          : '~${(publicDistanceMeters! / 1000).round()} km ${KetuaCopy.label('away')}';
+    if (publicDistanceKm != null && publicDistanceKm! <= 10)
+      return 'Nearby · approximate area';
+    if (publicDistanceKm != null)
+      return '~${publicDistanceKm!.round()} km ${KetuaCopy.label('away')}';
     return KetuaCopy.label('Distance unavailable');
   }
 
@@ -519,8 +524,12 @@ class UserData {
     final lon1 = double.tryParse('${me?.longitude}');
     final lat2 = double.tryParse('${latitude}');
     final lon2 = double.tryParse('${longitude}');
-    if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return '—';
-    return CommonFun().calculateDistance(lat1: lat1, lon1: lon1, lat2: lat2, lon2: lon2).round().toString();
+    if (lat1 == null || lon1 == null || lat2 == null || lon2 == null)
+      return '—';
+    return CommonFun()
+        .calculateDistance(lat1: lat1, lon1: lon1, lat2: lat2, lon2: lon2)
+        .round()
+        .toString();
   }
 }
 

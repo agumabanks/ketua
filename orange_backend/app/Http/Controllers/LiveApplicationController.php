@@ -13,6 +13,7 @@ class LiveApplicationController extends Controller
 {
     function liveapplication()
     {
+        if(!LiveApplications::exists())return redirect()->route('earnings.applications');
         return view('liveapplication');
     }
 
@@ -222,16 +223,18 @@ class LiveApplicationController extends Controller
         $user=auth('app_users')->user();
         abort_unless($user,401);
         $adult=$user->dob && \Carbon\Carbon::parse($user->dob)->age>=18;
-        $state=(int)$user->can_go_live;
-        $configured=(bool)config('ketua.live_enabled') && preg_match('/^[a-fA-F0-9]{32}$/',(string)config('ketua.agora_app_id')) && preg_match('/^[a-fA-F0-9]{32}$/',(string)config('ketua.agora_app_certificate'));
+        $approved=\App\Services\EarnerAccess::approved((int)$user->id,'live_host');
+        $configured=app(\App\Services\LiveMedia::class)->configured();
         return response()->json(['status'=>true,'data'=>[
-            'application_state'=>[0=>'Not applied',1=>'Pending review',2=>'Approved'][$state]??'Not approved',
-            'can_apply'=>$adult && $state===0,
-            'can_broadcast'=>$adult && $state===2 && $configured,
-            'service_available'=>(bool)$configured,
-            'message'=>!$adult?'Hosting requires an adult account.':(!$configured?'Live broadcasting is not available yet. Applications can be reviewed by the administrator.':($state===2?'Your hosting application is approved.':($state===1?'Your application is awaiting administrator review.':'Apply to host live conversations.')))
+            'application_state'=>$approved?'Approved':'Apply under Earn',
+            'can_apply'=>false,
+            'can_broadcast'=>$adult && $approved && $configured,
+            'service_available'=>$configured,
+            'provider'=>'self_hosted',
+            'message'=>!$adult?'Hosting requires an adult account.':(!$configured?'Live hosting is being prepared.':($approved?'Open Live rooms in Explore to start your broadcast.':'Apply for Live hosting under Earn. Once approved, open Live rooms in Explore.'))
         ]]);
     }
+
     public function applyForLive(Request $request) {
         $id=auth('app_users')->user()?->id;
         abort_unless($id,401);

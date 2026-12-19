@@ -205,7 +205,7 @@ Route::get('deleteStoryFromWeb', fn () => response()->json(['status'=>false,'mes
 Route::post('storeFileGivePath', [SettingController::class, 'storeFileGivePath'])->middleware(['checkHeader', 'auth.app_users']);
 Route::post('generateAgoraToken', [SettingController::class, 'generateAgoraToken'])->middleware(['checkHeader', 'auth.app_users', 'throttle:auth']);
 
-Route::post('fakeUserLogin', [UsersController::class, 'fakeUserLogin'])->middleware('checkHeader');
+Route::post('fakeUserLogin', [UsersController::class, 'fakeUserLogin'])->middleware(['checkHeader','throttle:auth']);
 
 Route::get('catalog', [\App\Http\Controllers\PlanCatalogController::class, 'catalog'])->middleware(['checkHeader']);
 
@@ -226,6 +226,7 @@ Route::middleware(['checkHeader','auth.app_users'])->group(function(){
  Route::post('payments/status',[\App\Http\Controllers\CommerceController::class,'status'])->middleware('throttle:money');
  Route::get('ads',[\App\Http\Controllers\CommerceAdminController::class,'ads']);
  Route::get('premium/content',[\App\Http\Controllers\CommerceAdminController::class,'content']);
+ Route::get('premium/content/{id}/access',[\App\Http\Controllers\CommerceAdminController::class,'contentAccess'])->whereNumber('id');
  Route::get('premium/content/{id}/media',[\App\Http\Controllers\CommerceAdminController::class,'media'])->whereNumber('id');
 });
 Route::get('payments/pesapal/ipn',[\App\Http\Controllers\CommerceController::class,'ipn'])->middleware('throttle:60,1');
@@ -258,3 +259,67 @@ Route::middleware(['checkHeader','auth.app_users'])->group(function(){
 Route::post('notifications/device-token',[NotificationController::class,'deviceToken'])->middleware(['checkHeader','auth.app_users','throttle:10,1']);
 
 Route::get('places/owner-reservations',[\App\Http\Controllers\PlaceController::class,'ownerReservations'])->middleware(['checkHeader','auth.app_users']);
+
+Route::get('auth/sessions', [AuthController::class, 'sessions'])->middleware(['checkHeader','auth.app_users']);
+Route::post('auth/sessions/revoke', [AuthController::class, 'revokeSessions'])->middleware(['checkHeader','auth.app_users','throttle:auth']);
+
+Route::middleware(['checkHeader','auth.app_users'])->group(function(){
+ Route::get('experiences/mine',[\App\Http\Controllers\ExperienceController::class,'mine']);
+ Route::post('experiences/submit',[\App\Http\Controllers\ExperienceController::class,'submit'])->middleware('throttle:10,1,live-comments');
+ Route::post('experiences/tickets/cancel',[\App\Http\Controllers\ExperienceController::class,'cancelTicket'])->middleware('throttle:10,1,live-comments');
+});
+
+Route::get('places/availability',[\App\Http\Controllers\PlaceController::class,'ownSlots'])->middleware(['checkHeader','auth.app_users']);
+Route::post('places/availability',[\App\Http\Controllers\PlaceController::class,'ownSlotSave'])->middleware(['checkHeader','auth.app_users','throttle:20,1']);
+
+Route::middleware(['checkHeader','auth.app_users','throttle:20,1'])->group(function(){
+ Route::post('provider/withdraw',[\App\Http\Controllers\ProviderOperationsController::class,'withdraw']);
+ Route::post('provider/availability',[\App\Http\Controllers\ProviderOperationsController::class,'availability']);
+});
+
+Route::post('auth/phone/reset-password', [AuthController::class, 'resetPhonePassword'])->middleware(['checkHeader','throttle:auth']);
+
+Route::get('creator/content/mine',[\App\Http\Controllers\CreatorContentController::class,'mine'])->middleware(['checkHeader','auth.app_users']);
+Route::post('creator/content/submit',[\App\Http\Controllers\CreatorContentController::class,'submit'])->middleware(['checkHeader','auth.app_users','throttle:auth']);
+
+Route::middleware(['checkHeader','auth.app_users','throttle:live-rooms'])->prefix('live/rooms')->group(function(){
+ Route::get('{id}',[\App\Http\Controllers\LiveRoomController::class,'show'])->whereUuid('id');
+ Route::get('/',[\App\Http\Controllers\LiveRoomController::class,'index']);
+ Route::post('create',[\App\Http\Controllers\LiveRoomController::class,'create']);
+ Route::post('join',[\App\Http\Controllers\LiveRoomController::class,'join']);
+ Route::post('invite',[\App\Http\Controllers\LiveRoomController::class,'invite']);
+ Route::post('heartbeat',[\App\Http\Controllers\LiveRoomController::class,'heartbeat']);
+ Route::post('end',[\App\Http\Controllers\LiveRoomController::class,'end']);
+ Route::get('events',[\App\Http\Controllers\LiveInteractionController::class,'events']);
+ Route::post('comment',[\App\Http\Controllers\LiveInteractionController::class,'comment'])->middleware('throttle:10,1,live-comments');
+ Route::post('request-state',[\App\Http\Controllers\LiveInteractionController::class,'requestState']);
+ Route::post('moderate',[\App\Http\Controllers\LiveInteractionController::class,'moderate']);
+ Route::post('gift',[\App\Http\Controllers\LiveRoomController::class,'gift']);
+});
+
+Route::middleware(['checkHeader','auth.app_users'])->group(function(){
+ Route::post('event-covers',[\App\Http\Controllers\EventCoverController::class,'upload'])->middleware('throttle:8,1,event-covers');
+ Route::get('event-covers/{kind}/{id}',[\App\Http\Controllers\EventCoverController::class,'show']);
+});
+
+Route::middleware(['checkHeader','auth.app_users'])->prefix('live/event-requests')->group(function(){
+ Route::post('/',[\App\Http\Controllers\LiveEventRequestController::class,'create'])->middleware('throttle:3,1,live-event-requests');
+ Route::get('{id}',[\App\Http\Controllers\LiveEventRequestController::class,'show']);
+ Route::post('state',[\App\Http\Controllers\LiveEventRequestController::class,'state']);
+});
+
+Route::post('experiences/invite',[\App\Http\Controllers\ExperienceController::class,'invite'])->middleware(['checkHeader','auth.app_users','throttle:20,1,experience-invites']);
+
+// Private sharing: participant identity always comes from the bearer token.
+Route::middleware(['checkHeader','auth.app_users','throttle:60,1'])->group(function(){
+ Route::post('privacy/chat/settings',[\App\Http\Controllers\PrivacyController::class,'chatSettings']);
+ Route::post('privacy/chat/capture',[\App\Http\Controllers\PrivacyController::class,'capture']);
+ Route::post('privacy/snaps/open',[\App\Http\Controllers\PrivacyController::class,'openSnap']);
+ Route::post('privacy/snaps/close',[\App\Http\Controllers\PrivacyController::class,'closeSnap']);
+ Route::get('privacy/location',[\App\Http\Controllers\PrivacyController::class,'location']);
+ Route::post('privacy/location/ghost',[\App\Http\Controllers\PrivacyController::class,'ghost']);
+ Route::post('privacy/location/share',[\App\Http\Controllers\PrivacyController::class,'shareLocation']);
+ Route::post('privacy/location/update',[\App\Http\Controllers\PrivacyController::class,'updateLocation']);
+});
+
+Route::post('payments/obpay/webhook', \App\Http\Controllers\ObPayWebhookController::class);

@@ -12,7 +12,8 @@ class BottomTextField extends StatelessWidget {
   final VoidCallback onGiftTap;
   final int count;
 
-  const BottomTextField({super.key,
+  const BottomTextField(
+      {super.key,
       required this.commentController,
       required this.commentFocus,
       required this.onMsgSend,

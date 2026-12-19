@@ -1,0 +1,7 @@
+<manifest package="com.retrytech.retrytech_plugin"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Storage permissions removed - CameraX uses scoped storage (getExternalFilesDir) -->
+    <!-- Image/video capture works without READ/WRITE_EXTERNAL_STORAGE on Android 10+ -->
+</manifest>

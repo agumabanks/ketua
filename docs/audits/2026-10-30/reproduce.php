@@ -1,0 +1,31 @@
+<?php
+// Read-only with respect to production: all test SQL uses a new SQLite :memory: connection.
+$root = dirname(__DIR__, 3).'/orange_backend';
+require $root.'/vendor/autoload.php';
+$app = require $root.'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+config(['database.default'=>'sqlite','database.connections.sqlite.database'=>':memory:','cache.default'=>'array','session.driver'=>'array']);
+Illuminate\Support\Facades\DB::purge('sqlite');
+use Illuminate\Support\Facades\DB;
+use App\Models\Users;
+use Illuminate\Http\Request;
+DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY, is_block INTEGER DEFAULT 0, dob TEXT, device_token TEXT, is_notification INTEGER DEFAULT 0)');
+DB::statement('CREATE TABLE place_listings (id INTEGER PRIMARY KEY, published INTEGER, status TEXT, title TEXT)');
+DB::statement('CREATE TABLE place_slots (id INTEGER PRIMARY KEY, listing_id INTEGER, starts_at TEXT, ends_at TEXT)');
+DB::statement('CREATE TABLE place_reservations (id INTEGER PRIMARY KEY, listing_id INTEGER, user_id INTEGER, status TEXT, created_at TEXT, updated_at TEXT, review_note TEXT)');
+DB::statement('CREATE TABLE user_notification (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, my_user_id INTEGER, type INTEGER, message TEXT, created_at TEXT, updated_at TEXT)');
+Illuminate\Support\Carbon::setTestNow('2030-01-10 12:00:00');
+DB::table('users')->insert(['id'=>1,'dob'=>null]);
+DB::table('place_listings')->insert(['id'=>1,'published'=>1,'status'=>'approved','title'=>'Isolated test']);
+DB::table('place_slots')->insert(['id'=>1,'listing_id'=>1,'starts_at'=>'2030-01-10 11:00:00','ends_at'=>'2030-01-10 11:30:00']);
+DB::table('place_reservations')->insert(['id'=>1,'listing_id'=>1,'user_id'=>1,'status'=>'requested','created_at'=>'2030-01-10 11:00:00']);
+(new App\Http\Controllers\PlaceController())->review(Request::create('/','POST',['id'=>1,'status'=>'confirmed']));
+echo 'AUD-05: past-slot reservation confirmation = '.DB::table('place_reservations')->value('status').PHP_EOL;
+$me=Users::find(1);
+auth('app_users')->setUser($me);
+$request=Request::create('/api/chat/send','POST');
+$request->setUserResolver(fn($guard=null)=>auth($guard)->user());
+echo 'AUD-04: explicit mobile guard ID = '.auth('app_users')->id().'; default request user ID = '.($request->user()?->id ?? 'null').PHP_EOL;
+$accepted=(new App\Http\Middleware\AuthenticateAppUser())->handle($request,fn()=>true);
+echo 'AUD-03: profile with missing birthday passes shared API authentication middleware = '.($accepted===true?'yes':'no').PHP_EOL;
+Illuminate\Support\Carbon::setTestNow();

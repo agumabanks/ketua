@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 
+use App\Models\AdminActivityLog;
 use App\Models\AppData;
 use App\Models\Comment;
 use App\Models\Constants;
@@ -67,9 +68,9 @@ class UsersController extends Controller
     function fetchUsersByCordinates(Request $request)
     {
         $rules = [
-            'lat' => 'required',
-            'long' => 'required',
-            'km' => 'required',
+            'lat' => 'required|numeric|between:-90,90',
+            'long' => 'required|numeric|between:-180,180',
+            'km' => 'required|numeric|between:0,20000',
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -86,21 +87,32 @@ class UsersController extends Controller
             return response()->json(['status' => false, 'message' => 'Unauthenticated.'], 401);
         }
 
-        $users = Users::with('images')->where('is_block', 0)->where('is_fake', 0)->where('show_on_map', 1)->where('anonymous', 0)->where('id', '!=', $me->id)->get();
-
-        $usersData = [];
-        foreach ($users as $user) {
-            $within = Myfunction::point2point_distance($request->lat, $request->long, $user->lattitude, $user->longitude, "K", $request->km);
-            if ($within) {
-                // Privacy-aware: compute an approximate km distance, round it,
-                // and strip the raw coordinates from the payload.
-                $approxKm = $this->approxDistanceKm($request->lat, $request->long, $user->lattitude, $user->longitude);
-                $user->approximate_distance_km = $approxKm;
-                $user->makeHidden(['lat', 'long', 'lattitude', 'longitude']);
-                array_push($usersData, $user);
-            }
+        $sharedIds=\App\Services\LocationPrivacy::available()
+            ? collect(\App\Services\LocationPrivacy::state($me)['friends'])
+                ->filter(fn($friend)=>$friend['active']&&$friend['location']!==null)->pluck('id')->all()
+            : [];
+        // Legacy clients receive only approved profiles with a fresh shared area.
+        // Never filter by precise profile GPS or caller-controlled circles: even
+        // membership in such a result can disclose location through repeated queries.
+        $users=\App\Services\ProfileVisibility::query($me,Users::with('images'))
+            ->whereIn('id',$sharedIds)->orderBy('id')->limit(200)->get();
+        $usersData=[];
+        foreach($users as $user){
+            $profile=$this->publicProfile($user);
+            $profile['approximate_distance_km']=null;
+            $profile['distance_km']=null;
+            $profile['distance_meters']=null;
+            $usersData[]=$profile;
         }
         return response()->json(['status' => true, 'message' => 'Data fetched successfully !', 'data' => $usersData]);
+    }
+
+    private function isIncognitoFor(Users $profile, Users $viewer): bool
+    {
+        return (int) $profile->id !== (int) $viewer->id
+            && \App\Services\PremiumAccess::plan($profile->id) !== 'free'
+            && (bool) DB::table('premium_usage')->where('user_id', $profile->id)->value('incognito')
+            && !LikedProfile::where('my_user_id', $profile->id)->where('user_id', $viewer->id)->exists();
     }
 
     /**
@@ -253,6 +265,8 @@ class UsersController extends Controller
     {
         $rules = [
             'user_id' => 'required',
+            'discovery_replay' => 'sometimes|boolean',
+            'discovery_revision' => 'sometimes|integer|min:0',
             'exclude_ids' => ['nullable', 'string', 'max:12000', 'regex:/^[0-9]+(?:,[0-9]+)*$/'],
         ];
 
@@ -274,32 +288,24 @@ class UsersController extends Controller
         $excludeIds = $request->filled('exclude_ids')
             ? array_unique(array_map('intval', explode(',', $request->exclude_ids))) : [];
         if (count($excludeIds) > 1000) return response()->json(['status'=>false,'message'=>'Too many excluded profiles.'], 422);
-        $genderPreference = $user->gender_preferred;
-        $ageMin = $user->age_preferred_min;
-        $ageMax = $user->age_preferred_max;
-        $blockedUsers = array_merge(explode(',', $user->blocked_users), [$user->id]);
-        $hiddenUsers = array_merge(explode(',', $user->hidden_user_ids), [$user->id]);
-        $likedUsers = LikedProfile::where('my_user_id', $user->id)->pluck('user_id')->toArray();
-
-        $profilesQuery = Users::with('images')
-            ->has('images')
-            ->whereNotIn('id', $blockedUsers)
-            ->whereNotIn('id', $excludeIds)
-            ->whereNotIn('id', $hiddenUsers)
-            ->where('is_block', 0)
-            ->where('anonymous', 0)
-            ->whereNotIn('id',function($q)use($user){$q->select('premium_usage.user_id')->from('premium_usage')->where('incognito',true)->whereIn('user_id',function($q){$q->select('user_id')->from('subscriptions')->whereIn('plan',['gold','pro'])->whereIn('status',['active','cancelled'])->where('expires_at','>',now());})->whereNotIn('user_id',function($q)use($user){$q->select('my_user_id')->from('like_profiles')->where('user_id',$user->id);});})
-            ->whereRaw("NOT FIND_IN_SET(?, COALESCE(blocked_users, ''))", [$user->id])
-            ->whereRaw("TIMESTAMPDIFF(YEAR, dob, CURDATE()) >= 18")
-            ->when($genderPreference != 3, function ($query) use ($genderPreference) {
-                $query->where('gender', $genderPreference == 1 ? 1 : 2);
-            })
-            ->whereRaw("TIMESTAMPDIFF(YEAR, dob, CURDATE()) BETWEEN ? AND ?", [$ageMin, $ageMax]);
-
-        if(\App\Services\PremiumAccess::rules($user->id)->passport){$country=DB::table('premium_usage')->where('user_id',$user->id)->value('passport_country');if($country)$profilesQuery->where('country',$country);}
-        $profiles = $profilesQuery->get()->each(function ($profile) use ($likedUsers) {
-            $profile->is_like = in_array($profile->id, $likedUsers);
-        });
+        $deck = new \App\Services\DiscoveryDeck($user);
+        $revision = $deck->revision();
+        if ($deck->locationRequired) {
+            return response()->json([
+                'status'=>false, 'code'=>'location_required', 'empty_reason'=>'location_required',
+                'discovery_revision'=>$revision, 'replay_available'=>false,
+                'message'=>'Update your location to find people in your chosen distance.',
+            ]);
+        }
+        // Consent is scoped to the batch the viewer saw, never to a future reset.
+        $replay = $revision > 0 && $request->boolean('discovery_replay')
+            && (string)$request->input('discovery_revision', '') === (string)$revision;
+        $profilesQuery = $deck->profiles($replay)->with('images')->whereNotIn('id', $excludeIds);
+        $profiles = $profilesQuery
+            ->orderByRaw('CASE WHEN EXISTS (SELECT 1 FROM user_boosts WHERE user_boosts.user_id = users.id AND user_boosts.expires_at > ?) THEN 0 ELSE 1 END',[now()])
+            ->orderByRaw('CASE WHEN EXISTS (SELECT 1 FROM like_profiles WHERE like_profiles.my_user_id = users.id AND like_profiles.user_id = ? AND like_profiles.star = 1) THEN 0 ELSE 1 END',[$user->id])
+            ->orderByDesc('is_verified')->orderByDesc('id')->limit(300)->get();
+        foreach ($profiles as $profile) $profile->is_like = false;
 
         // F02: rank by a deterministic recommendation score instead of random.
         $scored = $this->scoreRecommendations($profiles, $user);
@@ -307,6 +313,9 @@ class UsersController extends Controller
         return response()->json([
             'status' => true,
             'message' => 'Data found successfully!',
+            'discovery_revision' => $revision,
+            'replay_available' => $deck->replayAvailable(),
+            'empty_reason' => $scored->isEmpty() ? 'no_eligible_profiles' : null,
             'data' => $scored->map(fn ($profile) => $this->publicProfile($profile)),
         ]);
     }
@@ -320,27 +329,16 @@ class UsersController extends Controller
      */
     private function publicProfile(Users $user): array
     {
-        $data = $user->only(['id','fullname','username','bio','about','gender','country','state','city','interests','relationship_goal_id','religion_key','language_keys','youtube','facebook','instagram','is_verified','is_like','images','recommend_score','followingStatus','stories','matched_interests','matched_languages','matched_relationship_goal_id','matched_religion','match_score']);
-        $data['super_like_received']=auth('app_users')->user()?->id ? LikedProfile::where('my_user_id',$user->id)->where('user_id',auth('app_users')->user()?->id)->where('star',1)->exists() : false;
+        $data = $user->only(['id','fullname','username','bio','about','gender','country','state','city','interests','relationship_goal_id','religion_key','language_keys','youtube','facebook','instagram','is_verified','is_like','images','followingStatus','stories','matched_interests','matched_languages','matched_relationship_goal_id','matched_religion','match_score']);
+        $viewerId=auth('app_users')->id();
+        $canSeeInterest=$viewerId && (\App\Services\PremiumAccess::plan($viewerId)!=='free' || (LikedProfile::where('my_user_id',$viewerId)->where('user_id',$user->id)->exists() && LikedProfile::where('my_user_id',$user->id)->where('user_id',$viewerId)->exists()));
+        $data['super_like_received']=$canSeeInterest && LikedProfile::where('my_user_id',$user->id)->where('user_id',$viewerId)->where('star',1)->exists();
         $data['age'] = $user->dob ? Carbon::parse($user->dob)->age : null;
         $me = auth('app_users')->user();
         $data['distance_km'] = null;
         $data['distance_meters'] = null;
-        if ($me && is_numeric($me->lattitude) && is_numeric($me->longitude) && is_numeric($user->lattitude) && is_numeric($user->longitude)) {
-            $lat1 = deg2rad((float)$me->lattitude); $lat2 = deg2rad((float)$user->lattitude);
-            $dlat = $lat2-$lat1; $dlon=deg2rad((float)$user->longitude-(float)$me->longitude);
-            $a=sin($dlat/2)**2+cos($lat1)*cos($lat2)*sin($dlon/2)**2;
-            $metres = 6371000*2*asin(sqrt(min(1,max(0,$a))));
-            $data['distance_km'] = max(1, (int)round($metres/1000));
-            // Distance is an approximate, bounded display; never disclose the target's coordinates.
-            $fresh = $me->location_updated_at && $user->location_updated_at
-                && Carbon::parse($me->location_updated_at)->gte(now()->subMinutes(15))
-                && Carbon::parse($user->location_updated_at)->gte(now()->subMinutes(15));
-            if ($fresh && $me->location_accuracy_m !== null && $user->location_accuracy_m !== null
-                && $me->location_accuracy_m <= 100 && $user->location_accuracy_m <= 100) {
-                $data['distance_meters'] = $metres < 1000 ? max(100,(int)round($metres/100)*100) : (int)round($metres/1000)*1000;
-            }
-        }
+        $distance = $me ? \App\Services\DiscoveryRadius::distance($me, $user) : null;
+        if ($distance !== null) $data['distance_km'] = max(10, (int)ceil($distance / 10) * 10);
         if(\App\Services\PremiumAccess::plan($user->id)!=='free'){
             $privacy=DB::table('premium_usage')->where('user_id',$user->id)->first();
             if($privacy?->hide_age)$data['age']=null;
@@ -353,13 +351,12 @@ class UsersController extends Controller
     {
         $myInterests = array_filter(array_map('intval', explode(',', $me->getOriginal('interests') ?? '')));
         $activity = UserActivityDay::whereIn('user_id', $profiles->pluck('id'))
-            ->orderByDesc('last_seen_at')
-            ->get(['user_id', 'last_seen_at']);
+            ->selectRaw('user_id, MAX(last_seen_at) as last_seen_at')->groupBy('user_id')->get();
 
         $boosted = \App\Models\UserBoost::active()->whereIn('user_id', $profiles->pluck('id'))->pluck('user_id')->all();
         $priority = \App\Models\Subscription::active()->where('plan','pro')->whereIn('user_id',$profiles->pluck('id'))->pluck('user_id')->all();
         $stars=LikedProfile::where('user_id',$me->id)->where('star',1)->pluck('my_user_id')->all();
-        $scored = $profiles->map(function ($p) use ($myInterests, $activity, $boosted, $priority, $stars) {
+        $scored = $profiles->map(function ($p) use ($me, $myInterests, $activity, $boosted, $priority, $stars) {
             $score = in_array($p->id,$stars)?12:0;
 
             // Completeness: fullname + bio + about + dob + location + photo count.
@@ -373,7 +370,14 @@ class UsersController extends Controller
             // Mutual interest overlap.
             $theirInterests = array_filter(array_map('intval', explode(',', $p->getOriginal('interests') ?? '')));
             $overlap = count(array_intersect($myInterests, $theirInterests));
-            $score += $overlap * 3;
+            $score += min(5, $overlap) * 3;
+            $languages = array_filter(array_map('trim', explode(',', $me->language_keys ?? '')));
+            $theirLanguages = array_filter(array_map('trim', explode(',', $p->language_keys ?? '')));
+            $score += min(3, count(array_intersect($languages, $theirLanguages))) * 2;
+            if ($me->relationship_goal_id && $me->relationship_goal_id == $p->relationship_goal_id) $score += 6;
+            if ($me->religion_key && $me->religion_key === $p->religion_key) $score += 2;
+            $distance = \App\Services\DiscoveryRadius::distance($me, $p);
+            if ($distance !== null) $score += max(0, 5 - (int)floor($distance / 20));
 
             // Verified users rank higher.
             if ((int) $p->is_verified === 2) $score += 8;
@@ -392,7 +396,7 @@ class UsersController extends Controller
             return $p;
         });
 
-        return $scored->sortByDesc('recommend_score')->values()->take($limit);
+        return $scored->sort(fn($a,$b) => ($b->recommend_score <=> $a->recommend_score) ?: ($a->id <=> $b->id))->values()->take($limit);
     }
 
     function getRandomProfile(Request $request)
@@ -426,9 +430,9 @@ class UsersController extends Controller
         array_push($hiddenUserArray, $user->id);
 
         if ($request->gender == 3) {
-            $randomUser = Users::with('images')->has('images')->whereNotIn('id', $blocked_users)->whereNotIn('id', $hiddenUserArray)->where('is_block', 0)->whereDate('dob', '<=', now()->subYears(18)->toDateString())->whereRaw("NOT FIND_IN_SET(?, COALESCE(blocked_users, ''))", [$user->id])->whereNotIn('id',function($q)use($user){$q->select('premium_usage.user_id')->from('premium_usage')->where('incognito',true)->whereIn('user_id',function($q){$q->select('user_id')->from('subscriptions')->whereIn('plan',['gold','pro'])->whereIn('status',['active','cancelled'])->where('expires_at','>',now());})->whereNotIn('user_id',function($q)use($user){$q->select('my_user_id')->from('like_profiles')->where('user_id',$user->id);});})->inRandomOrder()->first();
+            $randomUser = \App\Services\ProfileVisibility::discovery($user, Users::with('images'))->has('images')->whereNotIn('id', $blocked_users)->whereNotIn('id', $hiddenUserArray)->where('is_block', 0)->whereDate('dob', '<=', now()->subYears(18)->toDateString())->whereRaw("NOT FIND_IN_SET(?, COALESCE(blocked_users, ''))", [$user->id])->whereNotIn('id',function($q)use($user){$q->select('premium_usage.user_id')->from('premium_usage')->where('incognito',true)->whereIn('user_id',function($q){$q->select('user_id')->from('subscriptions')->whereIn('plan',['gold','pro'])->whereIn('status',['active','cancelled'])->where('expires_at','>',now());})->whereNotIn('user_id',function($q)use($user){$q->select('my_user_id')->from('like_profiles')->where('user_id',$user->id);});})->inRandomOrder()->first();
         } else {
-            $randomUser = Users::with('images')->has('images')->whereNotIn('id', $blocked_users)->whereNotIn('id', $hiddenUserArray)->where('is_block', 0)->where('gender', $request->gender)->whereDate('dob', '<=', now()->subYears(18)->toDateString())->whereRaw("NOT FIND_IN_SET(?, COALESCE(blocked_users, ''))", [$user->id])->whereNotIn('id',function($q)use($user){$q->select('premium_usage.user_id')->from('premium_usage')->where('incognito',true)->whereIn('user_id',function($q){$q->select('user_id')->from('subscriptions')->whereIn('plan',['gold','pro'])->whereIn('status',['active','cancelled'])->where('expires_at','>',now());})->whereNotIn('user_id',function($q)use($user){$q->select('my_user_id')->from('like_profiles')->where('user_id',$user->id);});})->inRandomOrder()->first();
+            $randomUser = \App\Services\ProfileVisibility::discovery($user, Users::with('images'))->has('images')->whereNotIn('id', $blocked_users)->whereNotIn('id', $hiddenUserArray)->where('is_block', 0)->where('gender', $request->gender)->whereDate('dob', '<=', now()->subYears(18)->toDateString())->whereRaw("NOT FIND_IN_SET(?, COALESCE(blocked_users, ''))", [$user->id])->whereNotIn('id',function($q)use($user){$q->select('premium_usage.user_id')->from('premium_usage')->where('incognito',true)->whereIn('user_id',function($q){$q->select('user_id')->from('subscriptions')->whereIn('plan',['gold','pro'])->whereIn('status',['active','cancelled'])->where('expires_at','>',now());})->whereNotIn('user_id',function($q)use($user){$q->select('my_user_id')->from('like_profiles')->where('user_id',$user->id);});})->inRandomOrder()->first();
         }
 
         if ($randomUser == null) {
@@ -481,113 +485,9 @@ class UsersController extends Controller
     function deleteMyAccount(Request $request)
     {
         $user = auth('app_users')->user();
-        if ($user == null) {
-            return response()->json(['status' => false, 'message' => 'Unauthenticated.'], 401);
-        }
-
-        $images = Images::where('user_id', $user->id)->get();
-        foreach ($images as $image) {
-            GlobalFunction::deleteFile($image->image);
-            $image->delete();
-        }
-
-        $likes = Like::where('user_id', $user->id)->get();
-        foreach ($likes as $like) {
-            $postLikeCount = Post::where('id', $like->post_id)->first();
-            if ($postLikeCount) {
-                $postLikeCount->likes_count = max(0, $postLikeCount->likes_count - 1);
-                $postLikeCount->save();
-            }
-            $like->delete();
-        }
-        $comments = Comment::where('user_id', $user->id)->get();
-        foreach ($comments as $comment) {
-            $postCommentCount = Post::where('id', $comment->post_id)->first();
-            if ($postCommentCount) {
-                $postCommentCount->comments_count = max(0, $postCommentCount->comments_count - 1);
-                $postCommentCount->save();
-            }
-            $comment->delete();
-        }
-
-        $followerList = FollowingList::where('my_user_id', $user->id)->get();
-        foreach ($followerList as $follower) {
-            $followerUser = User::where('id', $follower->user_id)->first();
-            if ($followerUser) {
-                $followerUser->followers = max(0, $followerUser->followers - 1);
-                $followerUser->save();
-            }
-
-            $follower->delete();
-        }
-
-        $followingList = FollowingList::where('user_id', $user->id)->get();
-        foreach ($followingList as $following) {
-            $followingUser = User::where('id', $following->user_id)->first();
-            if ($followingUser) {
-                $followingUser->following = max(0, $followingUser->following - 1);
-                $followingUser->save();
-            }
-
-            $following->delete();
-        }
-
-        \App\Services\PremiumAccess::deleteProfile($user->id);
-        if (\Illuminate\Support\Facades\Schema::hasTable('experience_tickets')) \Illuminate\Support\Facades\DB::table('experience_tickets')->where('user_id', $user->id)->delete();
-        LikedProfile::where('my_user_id', $user->id)->delete();
-        LikedProfile::where('user_id', $user->id)->delete();
-
-        $liveApplication = LiveApplications::where('user_id', $user->id)->first();
-        if ($liveApplication) {
-            GlobalFunction::deleteFile($liveApplication->intro_video);
-            $liveApplication->delete();
-        }
-
-        LiveHistory::where('user_id', $user->id)->delete();
-
-        $posts = Post::where('user_id', $user->id)->get();
-        foreach ($posts as $post) {
-            $postContents = PostContent::where('post_id', $post->id)->get();
-            foreach ($postContents as $postContent) {
-                GlobalFunction::deleteFile($postContent->content);
-                GlobalFunction::deleteFile($postContent->thumbnail);
-                $postContent->delete();
-            }
-
-            Comment::where('post_id', $post->id)->delete();
-            Like::where('post_id', $post->id)->delete();
-            Report::where('post_id', $post->id)->delete();
-            UserNotification::where('item_id', $post->id)->where('type', Constants::notificationTypeLike)->delete();
-
-            $post->delete();
-        }
-
-        RedeemRequest::where('user_id', $user->id)->delete();
-        Report::where('user_id', $user->id)->delete();
-
-        $stories = Story::where('user_id', $user->id)->get();
-        foreach ($stories as $story) {
-            GlobalFunction::deleteFile($story->content);
-            $story->delete();
-        }
-
-        UserNotification::where('user_id', $user->id)->delete();
-        UserNotification::where('my_user_id', $user->id)->delete();
-
-        $verificationRequest = VerifyRequest::where('user_id', $user->id)->first();
-        if ($verificationRequest) {
-            GlobalFunction::deleteFile($verificationRequest->document, 'local');
-            GlobalFunction::deleteFile($verificationRequest->selfie, 'local');
-            $verificationRequest->delete();
-        }
-
-        // Login tokens are issued by the legacy Users model; the request
-        // guard resolves the same row as User. Revoke both morph types.
-        Users::findOrFail($user->id)->tokens()->delete();
-        $user->tokens()->delete();
-        $user->delete();
-
-        return response()->json(['status' => true, 'message' => "Account Deleted Successfully!"]);
+        if (!$user) return response()->json(['status'=>false,'message'=>'Unauthenticated.'],401);
+        \App\Services\AccountDeletion::delete($user->id);
+        return response()->json(['status'=>true,'message'=>'Account deleted successfully.']);
     }
 
     function rejectVerificationRequest(Request $request)
@@ -864,6 +764,7 @@ class UsersController extends Controller
             ->get()
             ->pluck('user');
 
+        $likedProfiles = \App\Services\ProfileVisibility::query($user, Users::with('images'))->whereIn('id',$likedProfiles->filter()->pluck('id'))->get();
         foreach ($likedProfiles as $likedProfile) {
             $likedProfile->is_like = true;
         }
@@ -901,7 +802,7 @@ class UsersController extends Controller
         $array = explode(',', $user->savedprofile);
         $blocked_users = explode(',', $user->blocked_users);
         $hidden_user_ids = explode(',', $user->hidden_user_ids);
-        $data = Users::whereIn('id', $array)->whereNotIn('id', $blocked_users)->whereNotIn('id', $hidden_user_ids)->where('is_block', 0)->has('images')->with('images')->get();
+        $data = \App\Services\ProfileVisibility::query($user, Users::query())->whereIn('id', $array)->whereNotIn('id', $blocked_users)->whereNotIn('id', $hidden_user_ids)->where('is_block', 0)->has('images')->with('images')->get();
         $data = $data->reverse()->values();
 
         return response()->json([
@@ -1072,7 +973,7 @@ class UsersController extends Controller
     function onOffShowMeOnMap(Request $request)
     {
         $rules = [
-            'state' => 'required'
+            'state' => 'required|boolean'
         ];
 
         $validator = Validator::make($request->all(), $rules);
@@ -1086,8 +987,8 @@ class UsersController extends Controller
         if ($user == null) {
             return response()->json(['status' => false, 'message' => 'Unauthenticated.'], 401);
         }
-        $user->show_on_map = $request->state;
-        $user->save();
+        (new PrivacyController)->ghost(new Request(['enabled'=>!filter_var($request->state,FILTER_VALIDATE_BOOLEAN)]));
+        $user=$user->fresh();
 
         $data = Users::with('images')->has('images')->where('id', $user->id)->first();
 
@@ -1154,25 +1055,23 @@ class UsersController extends Controller
         $totalData = Users::count();              // total without filter
         $totalFiltered = $query->count();         // total with filter
 
-        // Fetch paginated data
-        $result = $query->offset($start)
+        // K24: eager-load images to avoid an N+1 query per row in the loop
+        // below (each user previously triggered its own images SELECT).
+        $result = $query->with('images')
+            ->offset($start)
             ->limit($limit)
             ->orderBy($order, $dir)
             ->get();
 
         $data = [];
         foreach ($result as $item) {
-            $block = $item->is_block == 0
-                ? '<a class="btn btn-danger text-white block" rel=' . $item->id . '>' . __('app.Block') . '</a>'
-                : '<a class="btn btn-success text-white unblock" rel=' . $item->id . '>' . __('app.Unblock') . '</a>';
-
             $gender = $item->gender == 1
-                ? '<span class="badge bg-dark text-white">' . __('app.Male') . '</span>'
-                : '<span class="badge bg-dark text-white">' . __('app.Female') . '</span>';
+                ? '<span class="badge gender-badge-m">' . __('app.Male') . '</span>'
+                : '<span class="badge gender-badge-f">' . __('app.Female') . '</span>';
 
             $image = (count($item->images) > 0)
-                ? '<img src="public/storage/' . $item->images[0]->image . '" width="50" height="50">'
-                : '<img src="http://placehold.jp/150x150.png" width="50" height="50">';
+                ? '<img src="public/storage/' . $item->images[0]->image . '" class="avatar">'
+                : '<img src="http://placehold.jp/150x150.png" class="avatar">';
 
             $liveEligible = $item->can_go_live == 2
                 ? '<span class="badge bg-success text-white">Yes</span>'
@@ -1180,20 +1079,26 @@ class UsersController extends Controller
 
             $age = $item->dob ? Carbon::parse($item->dob)->age : '';
 
-            $action = '<a href="' . route('viewUserDetails', $item->id) . '" class="btn btn-primary text-white" rel=' . $item->id . '><i class="fas fa-eye"></i></a>';
+            $action = '<a href="' . route('viewUserDetails', $item->id) . '" class="btn btn-primary btn-xs text-white" title="View"><i class="fas fa-eye"></i></a>';
 
-            $addCoin = '<a href="" data-id="' . $item->id . '" class="addCoins"><i class="i-cl-3 fas fa-plus-circle primary font-20 pointer p-l-5 p-r-5 me-2"></i></a>';
+            $addCoin = '<a href="" data-id="' . $item->id . '" class="addCoins" title="Add coins"><i class="i-cl-3 fas fa-plus-circle primary font-20 pointer p-l-5 p-r-5 me-2"></i></a>';
+
+            // K28: consolidated actions column — View, Edit, Delete, Block/Unblock.
+            $editBtn = '<a href="' . route('editUser', $item->id) . '" class="btn btn-info btn-xs text-white" title="Edit"><i class="fas fa-pen"></i></a>';
+            $deleteBtn = '<a href="" class="btn btn-danger btn-xs text-white deleteUser" rel="' . $item->id . '" title="Delete"><i class="fas fa-trash"></i></a>';
+            $blockBtn = $item->is_block == 0
+                ? '<a href="" class="btn btn-warning btn-xs text-white block" rel="' . $item->id . '" title="Block"><i class="fas fa-ban"></i></a>'
+                : '<a href="" class="btn btn-secondary btn-xs text-white unblock" rel="' . $item->id . '" title="Unblock"><i class="fas fa-check"></i></a>';
+            $actions = '<div class="d-flex" style="gap:4px;">' . $action . $editBtn . $blockBtn . $deleteBtn . '</div>';
 
             $data[] = [
                 $image,
-                $item->identity,
-                $item->fullname,
-                $addCoin . $item->wallet,
+                e($item->fullname),
+                $addCoin . e($item->wallet),
                 $liveEligible,
                 $age,
                 $gender,
-                $block,
-                $action,
+                $actions,
             ];
         }
 
@@ -1238,7 +1143,9 @@ class UsersController extends Controller
         $totalFiltered = $query->count();
 
         // Get paginated & ordered result
-        $result = $query->offset($start)
+        // K24: eager-load images (avoid N+1 in the loop below).
+        $result = $query->with('images')
+            ->offset($start)
             ->limit($limit)
             ->orderBy($order, $dir)
             ->get();
@@ -1247,27 +1154,27 @@ class UsersController extends Controller
         $data = [];
         foreach ($result as $item) {
             $block = ($item->is_block == 0)
-                ? '<a class="btn btn-danger text-white block" rel=' . $item->id . '>' . __('app.Block') . '</a>'
-                : '<a class="btn btn-success text-white unblock" rel=' . $item->id . '>' . __('app.Unblock') . '</a>';
+                ? '<a class="btn btn-danger btn-xs text-white block" rel=' . $item->id . '>' . __('app.Block') . '</a>'
+                : '<a class="btn btn-success btn-xs text-white unblock" rel=' . $item->id . '>' . __('app.Unblock') . '</a>';
 
             $age = $item->dob ? Carbon::parse($item->dob)->age : '';
 
             $gender = ($item->gender == 1)
-                ? '<span class="badge bg-dark text-white">' . __('app.Male') . '</span>'
-                : '<span class="badge bg-dark text-white">' . __('app.Female') . '</span>';
+                ? '<span class="badge gender-badge-m">' . __('app.Male') . '</span>'
+                : '<span class="badge gender-badge-f">' . __('app.Female') . '</span>';
 
             $image = (count($item->images) > 0)
-                ? '<img src="public/storage/' . $item->images[0]->image . '" width="50" height="50">'
-                : '<img src="http://placehold.jp/150x150.png" width="50" height="50">';
+                ? '<img src="public/storage/' . $item->images[0]->image . '" class="avatar">'
+                : '<img src="http://placehold.jp/150x150.png" class="avatar">';
 
             $liveEligible = '<span class="badge bg-success text-white">Yes</span>';
 
-            $action = '<a href="' . route('viewUserDetails', $item->id) . '" class="btn btn-primary text-white" rel=' . $item->id . '><i class="fas fa-eye"></i></a>';
+            $action = '<a href="' . route('viewUserDetails', $item->id) . '" class="btn btn-primary btn-xs text-white" rel=' . $item->id . '><i class="fas fa-eye"></i></a>';
 
             $data[] = [
                 $image,
-                $item->identity,
-                $item->fullname,
+                e($item->identity),
+                e($item->fullname),
                 $liveEligible,
                 $age,
                 $gender,
@@ -1310,7 +1217,9 @@ class UsersController extends Controller
 
         $totalData = Users::where('is_fake', 1)->count();
         $totalFiltered = $query->count();
-        $result = $query->offset($start)
+        // K24: eager-load images (avoid N+1 in the loop below).
+        $result = $query->with('images')
+            ->offset($start)
             ->limit($limit)
             ->orderBy($order, $dir)
             ->get();
@@ -1318,26 +1227,27 @@ class UsersController extends Controller
         $data = [];
         foreach ($result as $item) {
             $block = ($item->is_block == 0)
-                ? '<a class="btn btn-danger text-white block" rel=' . $item->id . '>' . __('app.Block') . '</a>'
-                : '<a class="btn btn-success text-white unblock" rel=' . $item->id . '>' . __('app.Unblock') . '</a>';
+                ? '<a class="btn btn-danger btn-xs text-white block" rel=' . $item->id . '>' . __('app.Block') . '</a>'
+                : '<a class="btn btn-success btn-xs text-white unblock" rel=' . $item->id . '>' . __('app.Unblock') . '</a>';
 
             $age = $item->dob ? Carbon::parse($item->dob)->age : '';
 
             $gender = ($item->gender == 1)
-                ? '<span class="badge bg-dark text-white">' . __('app.Male') . '</span>'
-                : '<span class="badge bg-dark text-white">' . __('app.Female') . '</span>';
+                ? '<span class="badge gender-badge-m">' . __('app.Male') . '</span>'
+                : '<span class="badge gender-badge-f">' . __('app.Female') . '</span>';
 
             $image = (count($item->images) > 0)
-                ? '<img src="public/storage/' . $item->images[0]->image . '" width="50" height="50">'
-                : '<img src="http://placehold.jp/150x150.png" width="50" height="50">';
+                ? '<img src="public/storage/' . $item->images[0]->image . '" class="avatar">'
+                : '<img src="http://placehold.jp/150x150.png" class="avatar">';
 
-            $action = '<a href="' . route('viewUserDetails', $item->id) . '" class="btn btn-primary text-white" rel=' . $item->id . '><i class="fas fa-eye"></i></a>';
+            $action = '<a href="' . route('viewUserDetails', $item->id) . '" class="btn btn-primary btn-xs text-white" rel=' . $item->id . '><i class="fas fa-eye"></i></a>';
 
             $data[] = [
                 $image,
-                $item->fullname,
-                $item->identity,
-                $item->password,
+                e($item->fullname),
+                e($item->identity),
+                // K25: never render the stored password/hash in the admin UI.
+                '<span class="text-muted">••••••••</span>',
                 $age,
                 $gender,
                 $block,
@@ -1398,6 +1308,8 @@ class UsersController extends Controller
                 : $req->identity . '@ketua.local';
             $user->password = Hash::make(\Illuminate\Support\Str::random(32));
             $user->is_verified = 0;
+            $user->created_at = now();
+            $user->updated_at = now();
             $user->save();
 
             $data = Users::with('images')->where('id', $user->id)->first();
@@ -1506,7 +1418,7 @@ class UsersController extends Controller
             return response()->json(['status' => false, 'message' => $msg]);
         }
 
-        $user = Users::find($req->user_id);
+        $user = auth('app_users')->user();
         if (!$user) {
             return response()->json([
                 'status' => false,
@@ -1519,21 +1431,11 @@ class UsersController extends Controller
 
         $keyword = $req->keyword ?? '';
 
-        $result = Users::with('images')
+        $result = \App\Services\ProfileVisibility::query($user,Users::with('images'))
             ->where(function ($q) use ($keyword) {
-                $q->where('fullname', 'LIKE', "%" . addslashes($keyword) . "%")
-                    ->orWhere('username', 'LIKE', "%" . addslashes($keyword) . "%");
-            })
-            ->whereNotIn('id', $blocked_users)
-            ->whereNotIn('id', $hidden_user_ids)
-            ->where('id', '!=', $user->id)
-            ->has('images')
-            ->where('is_block', 0)
-            ->where('anonymous', 0)
-            ->whereNotIn('id',function($q)use($user){$q->select('premium_usage.user_id')->from('premium_usage')->where('incognito',true)->whereIn('user_id',function($q){$q->select('user_id')->from('subscriptions')->whereIn('plan',['gold','pro'])->whereIn('status',['active','cancelled'])->where('expires_at','>',now());})->whereNotIn('user_id',function($q)use($user){$q->select('my_user_id')->from('like_profiles')->where('user_id',$user->id);});})
-            ->offset((int)$req->start)
-            ->limit((int)$req->count)
-            ->get();
+                $q->where('fullname','LIKE','%'.$keyword.'%')->orWhere('username','LIKE','%'.$keyword.'%');
+            })->where('id','!=',$user->id)->has('images')
+            ->offset((int)$req->start)->limit(min(100,(int)$req->count))->get();
 
         if ($result->isEmpty()) {
             return response()->json([
@@ -1564,7 +1466,7 @@ class UsersController extends Controller
             'country'=>'sometimes|nullable|string|max:100','state'=>'sometimes|nullable|string|max:100','city'=>'sometimes|nullable|string|max:100',
             'fullname' => 'sometimes|string|max:100', 'username' => 'sometimes|string|max:50',
             'bio' => 'sometimes|nullable|string|max:1000', 'about' => 'sometimes|nullable|string|max:5000',
-            'dob' => 'sometimes|date_format:Y-m-d|before_or_equal:'.now()->subYears(18)->format('Y-m-d'),
+            'dob' => 'sometimes|date_format:Y-m-d|before_or_equal:'.now()->subYearsNoOverflow(18)->format('Y-m-d'),
             'lattitude' => 'sometimes|nullable|numeric|between:-90,90',
             'longitude' => 'sometimes|nullable|numeric|between:-180,180',
             'location_accuracy_m' => 'sometimes|required|numeric|between:0,10000',
@@ -1582,6 +1484,7 @@ class UsersController extends Controller
         $minimum = $req->input('age_preferred_min', $user->age_preferred_min ?: 18);
         $maximum = $req->input('age_preferred_max', $user->age_preferred_max ?: 100);
         if ($minimum > $maximum) return response()->json(['status'=>false, 'message'=>'Minimum age must not exceed maximum age.'], 422);
+        if ($req->has('lattitude') !== $req->has('longitude')) return response()->json(['status'=>false,'message'=>'Provide both location coordinates.'],422);
         if ($req->has('location_accuracy_m') && (!$req->filled('lattitude') || !$req->filled('longitude'))) return response()->json(['status'=>false,'message'=>'A location fix needs both coordinates.'],422);
         if ($req->has('username') && Users::where('username',$req->username)->where('id','!=',$user->id)->exists()) return response()->json(['status'=>false,'message'=>'Username is already taken.'],422);
         $stagedPaths=[]; $deletedPaths=[];
@@ -1709,8 +1612,11 @@ class UsersController extends Controller
         if ($user) {
             $user->is_block = Constants::blocked;
             $user->save();
+            if(\Illuminate\Support\Facades\Schema::hasTable('personal_access_tokens'))DB::table('personal_access_tokens')->where('tokenable_id',$user->id)->whereIn('tokenable_type',[Users::class,User::class])->delete();
 
             Report::where('user_id', $request->user_id)->delete();
+
+            AdminActivityLog::record('user.block', 'user', $user->id, 'Blocked user #' . $user->id);
 
             return response()->json([
                 'status' => true,
@@ -1730,8 +1636,11 @@ class UsersController extends Controller
         $user = Users::where('id', $request->user_id)->first();
 
         if ($user) {
+            if(($user->moderation_status??'active')==='banned')return response()->json(['status'=>false,'message'=>'This account is banned. Restore it through the admin moderation controls.'],409);
             $user->is_block = Constants::unblocked;
             $user->save();
+
+            AdminActivityLog::record('user.unblock', 'user', $user->id, 'Unblocked user #' . $user->id);
 
             return response()->json([
                 'status' => true,
@@ -1744,6 +1653,48 @@ class UsersController extends Controller
                 'message' => 'User not found',
             ]);
         }
+    }
+
+    /**
+     * K26: bulk moderation. Applies block/unblock/delete to many users at once
+     * by dispatching each id through the existing single-user methods, so the
+     * block/unblock logic and the full deleteUserFromAdmin cascade are reused
+     * (never duplicated). Admin-only via route middleware.
+     */
+    function bulkAction(Request $request)
+    {
+        $rules = [
+            'action' => 'required|in:block,unblock,delete',
+            'ids'    => 'required|array|min:1',
+            'ids.*'  => 'required|integer|min:1',
+        ];
+        $validator = Validator::make($request->all(), $rules);
+        if ($validator->fails()) {
+            return response()->json(['status' => false, 'message' => $validator->errors()->first()]);
+        }
+
+        $action = $request->input('action');
+        $ids    = array_values(array_unique($request->input('ids', [])));
+        $done   = 0;
+
+        foreach ($ids as $id) {
+            // Reuse the single-user endpoints so cascade/audit logic is shared.
+            $sub = Request::create('/' . ($action === 'delete' ? 'deleteUserFromAdmin' : $action . 'User'), 'POST', ['user_id' => $id]);
+            $res = $action === 'delete'
+                ? $this->deleteUserFromAdmin($sub)
+                : ($action === 'block' ? $this->blockUser($sub) : $this->unblockUser($sub));
+            $decoded = json_decode($res->getContent(), true);
+            if (is_array($decoded) && ($decoded['status'] ?? false)) {
+                $done++;
+            }
+        }
+
+        return response()->json([
+            'status'  => true,
+            'message' => $done . ' user' . ($done === 1 ? '' : 's') . ' ' .
+                ($action === 'delete' ? 'deleted' : $action . 'ed') . ' successfully.',
+            'count'   => $done,
+        ]);
     }
 
     function viewUserDetails($id)
@@ -1764,6 +1715,19 @@ class UsersController extends Controller
         ]);
     }
 
+    /**
+     * K28: admin edit-user form. Admin-only (checkLogin route). Reuses the
+     * existing admin-safe updateUser() for saving. Does NOT touch mobile app
+     * behaviour — this is a separate admin surface.
+     */
+    function editUser($id)
+    {
+        $data = Users::where('id', $id)->with('images')->firstOrFail();
+        return view('editUser', [
+            'data' => $data,
+        ]);
+    }
+
     function getProfile(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -1777,11 +1741,16 @@ class UsersController extends Controller
             return response()->json(['status' => false, 'message' => $msg]);
         }
 
-        $user = Users::with(['images', 'stories'])->has('images')->where('id', $request->user_id)->first();
         $myUser = auth('app_users')->user();
+        $query = Users::with(['images', 'stories'])->where('id', $request->user_id);
+        if ((int) $request->user_id !== (int) $myUser->id) {
+            $query->has('images');
+        }
+        $user = $query->first();
         $request->merge(['my_user_id'=>$myUser->id]);
+        if ($user && !\App\Services\ProfileVisibility::allows($myUser, $user)) return response()->json(['status'=>false,'message'=>'Profile unavailable.'],404);
         if ($user && (int)$user->id !== (int)$myUser->id && ($user->is_block || $user->anonymous || in_array($user->id, explode(',', ($myUser->blocked_users ?? '').','.($myUser->hidden_user_ids ?? ''))) || in_array($myUser->id, explode(',', $user->blocked_users ?? '')))) return response()->json(['status'=>false,'message'=>'Profile unavailable.'], 404);
-        if($user && $myUser && $user->id!=$myUser->id && \App\Services\PremiumAccess::plan($user->id)!=='free' && DB::table('premium_usage')->where('user_id',$user->id)->value('incognito') && !LikedProfile::where('my_user_id',$user->id)->where('user_id',$myUser->id)->exists())return response()->json(['status'=>false,'message'=>'Profile unavailable.'],404);
+        if ($user && $this->isIncognitoFor($user, $myUser)) return response()->json(['status'=>false,'message'=>'Profile unavailable.'],404);
         if ($user == null || $myUser == null) {
             return response()->json([
                 'status' => false,
@@ -1848,10 +1817,12 @@ class UsersController extends Controller
         }
 
         $me = auth('app_users')->user();
+        if (!\App\Services\ProfileVisibility::allows($me, $myUser)) return response()->json(['status'=>false,'message'=>'Profile unavailable.'],404);
         if ((int)$myUser->id !== (int)$me->id) {
             $mine = array_filter(explode(',', ($me->blocked_users ?? '').','.($me->hidden_user_ids ?? '')));
             $theirs = array_filter(explode(',', $myUser->blocked_users ?? ''));
             if ($myUser->is_block || $myUser->anonymous || in_array($myUser->id, $mine) || in_array($me->id, $theirs)) return response()->json(['status'=>false,'message'=>'Profile unavailable.'], 404);
+            if ($this->isIncognitoFor($myUser, $me)) return response()->json(['status'=>false,'message'=>'Profile unavailable.'], 404);
         }
         return response()->json([
             'status' => true,
@@ -1907,6 +1878,7 @@ class UsersController extends Controller
         $toUser = $toUserQuery->where('id', $request->user_id)->first();
 
         if ($fromUser && $toUser) {
+            if (!\App\Services\ProfileVisibility::allows($fromUser, $toUser)) return response()->json(['status'=>false,'message'=>'Profile unavailable.'],404);
             if ($fromUser == $toUser) {
                 return response()->json([
                     'status' => false,
@@ -1989,7 +1961,7 @@ class UsersController extends Controller
         }
 
         $user = Users::where('id', $request->user_id)->first();
-        if (!$user) {
+        if (!$user || !\App\Services\ProfileVisibility::allows(auth('app_users')->user(), $user)) {
             return response()->json(['status' => false, 'message' => 'User not found']);
         }
 
@@ -2017,6 +1989,8 @@ class UsersController extends Controller
             ->get()
             ->pluck('user');
 
+        $fetchFollowingList = \App\Services\ProfileVisibility::query(auth('app_users')->user(), Users::with('images'))->whereIn('id', $fetchFollowingList->filter()->pluck('id'))->get()->map(fn ($person) => $this->publicProfile($person))->values();
+
         return response()->json([
             'status' => true,
             'message' => 'Fetch Following List',
@@ -2039,7 +2013,7 @@ class UsersController extends Controller
         }
 
         $user = Users::where('id', $request->user_id)->first();
-        if (!$user) {
+        if (!$user || !\App\Services\ProfileVisibility::allows(auth('app_users')->user(), $user)) {
             return response()->json(['status' => false, 'message' => 'User not found']);
         }
 
@@ -2065,6 +2039,8 @@ class UsersController extends Controller
             ->limit($request->limit)
             ->get()
             ->pluck('followerUser');
+
+        $fetchFollowersList = \App\Services\ProfileVisibility::query(auth('app_users')->user(), Users::with('images'))->whereIn('id', $fetchFollowersList->filter()->pluck('id'))->get()->map(fn ($person) => $this->publicProfile($person))->values();
 
         return response()->json([
             'status' => true,
@@ -2145,7 +2121,7 @@ class UsersController extends Controller
         abort_unless(auth('app_users')->check(),401);
         $request->merge(['my_user_id'=>auth('app_users')->user()->id]);
         $validator = Validator::make($request->all(), [
-            'my_user_id' => 'required',
+            'my_user_id' => 'required', 'before_id'=>'nullable|integer|min:1', 'cursor_mode'=>'nullable|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -2168,6 +2144,7 @@ class UsersController extends Controller
                 ->get()
                 ->pluck('user');
 
+            $followingUsers = \App\Services\ProfileVisibility::query($user, Users::with('images'))->whereIn('id',$followingUsers->filter()->pluck('id'))->get();
             foreach ($followingUsers as $followingUser) {
                 $stories = Story::where('user_id', $followingUser->id)
                     ->where('created_at', '>=', now()->subDay()->toDateTimeString())
@@ -2179,8 +2156,8 @@ class UsersController extends Controller
                 $followingUser->stories = $stories;
             }
 
-            $fetchPosts = Post::with('content')
-                ->inRandomOrder()
+            $fetchPosts = Post::with('content')->whereIn('user_id', \App\Services\ProfileVisibility::query($user)->select('id')->toBase())
+                ->when($request->filled('before_id'),fn($q)=>$q->where('id','<',$request->before_id))->orderByDesc('id')
                 ->with(['user', 'user.stories', 'user.images'])
                 ->whereRelation('user', 'is_block', 0)
                 ->whereNotIn('user_id', array_merge($blockUserIds))
@@ -2189,7 +2166,7 @@ class UsersController extends Controller
                 ->get();
 
 
-            if (!$fetchPosts->isEmpty()) {
+            if (!$fetchPosts->isEmpty() || $request->boolean('cursor_mode')) {
                 foreach ($fetchPosts as $fetchPost) {
                     $isPostLike = Like::where('user_id', $request->my_user_id)->where('post_id', $fetchPost->id)->first();
                     if ($isPostLike) {
@@ -2201,7 +2178,7 @@ class UsersController extends Controller
 
                 return response()->json([
                     'status' => true,
-                    'message' => 'Fetch posts',
+                    'message' => 'Fetch posts', 'next_cursor'=>$fetchPosts->last()?->id, 'has_more'=>$fetchPosts->count()===50,
                     'data' =>  [
                         'users_stories' => $followingUsers,
                         'posts' => $fetchPosts,
@@ -2232,126 +2209,10 @@ class UsersController extends Controller
 
     public function deleteUserFromAdmin(Request $request)
     {
-        $rules = [
-            'user_id' => 'required|integer|min:1',
-        ];
-
-        $validator = Validator::make($request->all(), $rules);
-        if ($validator->fails()) {
-            $messages = $validator->errors()->all();
-            $msg = $messages[0];
-            return response()->json(['status' => false, 'message' => $msg]);
-        }
-
-        $user = Users::where('id', $request->user_id)->first();
-        if (!$user) {
-            return json_encode([
-                'status' => false,
-                'message' => 'user not found!',
-            ]);
-        }
-
-        $images = Images::where('user_id', $user->id)->get();
-        foreach ($images as $image) {
-            GlobalFunction::deleteFile($image->image);
-            $image->delete();
-        }
-        $likes = Like::where('user_id', $user->id)->get();
-        foreach ($likes as $like) {
-            $postLikeCount = Post::where('id', $like->post_id)->first();
-            if ($postLikeCount) {
-                $postLikeCount->likes_count = max(0, $postLikeCount->likes_count - 1);
-                $postLikeCount->save();
-            }
-            $like->delete();
-        }
-        $comments = Comment::where('user_id', $user->id)->get();
-        foreach ($comments as $comment) {
-            $postCommentCount = Post::where('id', $comment->post_id)->first();
-            if ($postCommentCount) {
-                $postCommentCount->comments_count = max(0, $postCommentCount->comments_count - 1);
-                $postCommentCount->save();
-            }
-            $comment->delete();
-        }
-
-        $followerList = FollowingList::where('my_user_id', $user->id)->get();
-        foreach ($followerList as $follower) {
-            $followerUser = User::where('id', $follower->user_id)->first();
-            if ($followerUser) {
-                $followerUser->followers = max(0, $followerUser->followers - 1);
-                $followerUser->save();
-            }
-
-            $follower->delete();
-        }
-
-        $followingList = FollowingList::where('user_id', $user->id)->get();
-        foreach ($followingList as $following) {
-            $followingUser = User::where('id', $following->user_id)->first();
-            if ($followingUser) {
-                $followingUser->following = max(0, $followingUser->following - 1);
-                $followingUser->save();
-            }
-
-            $following->delete();
-        }
-
-        \App\Services\PremiumAccess::deleteProfile($user->id);
-        if (\Illuminate\Support\Facades\Schema::hasTable('experience_tickets')) \Illuminate\Support\Facades\DB::table('experience_tickets')->where('user_id', $user->id)->delete();
-        LikedProfile::where('my_user_id', $user->id)->delete();
-        LikedProfile::where('user_id', $user->id)->delete();
-
-        $liveApplication = LiveApplications::where('user_id', $user->id)->first();
-        if ($liveApplication) {
-            GlobalFunction::deleteFile($liveApplication->intro_video);
-            $liveApplication->delete();
-        }
-
-        LiveHistory::where('user_id', $user->id)->delete();
-
-        $posts = Post::where('user_id', $user->id)->get();
-        foreach ($posts as $post) {
-            $postContents = PostContent::where('post_id', $post->id)->get();
-            foreach ($postContents as $postContent) {
-                GlobalFunction::deleteFile($postContent->content);
-                GlobalFunction::deleteFile($postContent->thumbnail);
-                $postContent->delete();
-            }
-
-            Comment::where('post_id', $post->id)->delete();
-            Like::where('post_id', $post->id)->delete();
-            Report::where('post_id', $post->id)->delete();
-            UserNotification::where('item_id', $post->id)->where('type', Constants::notificationTypeLike)->delete();
-
-            $post->delete();
-        }
-
-        RedeemRequest::where('user_id', $user->id)->delete();
-        Report::where('user_id', $user->id)->delete();
-
-        $stories = Story::where('user_id', $user->id)->get();
-        foreach ($stories as $story) {
-            GlobalFunction::deleteFile($story->content);
-            $story->delete();
-        }
-
-        UserNotification::where('user_id', $user->id)->delete();
-        UserNotification::where('my_user_id', $user->id)->delete();
-
-        $verificationRequest = VerifyRequest::where('user_id', $user->id)->first();
-        if ($verificationRequest) {
-            GlobalFunction::deleteFile($verificationRequest->document, 'local');
-            GlobalFunction::deleteFile($verificationRequest->selfie, 'local');
-            $verificationRequest->delete();
-        }
-
-        $user->tokens()->delete();
-        $apiUser = User::find($user->id);
-        if ($apiUser) $apiUser->tokens()->delete();
-        $user->delete();
-
-        return response()->json(['status' => true, 'message' => "Account Deleted Successfully !"]);
+        $request->validate(['user_id'=>'required|integer|min:1']);
+        \App\Services\AccountDeletion::delete((int)$request->user_id);
+        AdminActivityLog::record('user.delete','user',$request->user_id,'Deleted user #'.$request->user_id.' from admin');
+        return response()->json(['status'=>true,'message'=>'Account deleted successfully.']);
     }
 
     public function filteredProfiles(Request $request)
@@ -2388,15 +2249,8 @@ class UsersController extends Controller
 
         $array = explode(',', $user->hidden_user_ids);
 
-        $query = Users::where('is_block', 0)
-            ->where('anonymous',0)
-            ->where('id', '!=', $user->id)
-            ->whereNotIn('id', $array)
-            ->whereNotIn('id',array_filter(explode(',', $user->blocked_users ?? '')))
-            ->whereRaw('NOT FIND_IN_SET(?, COALESCE(blocked_users, ?))', [$user->id,''])
-            ->whereNotNull('dob')->where('dob','<=',now('UTC')->subYears(18)->toDateString())
-            ->with('images')
-            ->has('images');
+        $query = \App\Services\ProfileVisibility::query($user)
+            ->where('id','!=',$user->id)->with('images')->has('images');
 
         if ($request->filled('gender') && (int)$request->gender !== 3) {
             $query->where('gender', $request->gender);
@@ -2411,7 +2265,7 @@ class UsersController extends Controller
         }
 
         //	0 = Fake user Not Include | 1 = Fake User Include	
-        if ($setting->include_fake_user_in_matching == 0) {
+        if (($setting->include_fake_user_in_matching ?? 0) == 0) {
             $query->where('is_fake', 0);
         }
 
@@ -2422,22 +2276,8 @@ class UsersController extends Controller
             ]);
         }
 
-        $profiles = $query->get();
-
-        $distanceFiltered = $profiles->filter(function ($candidate) use ($user, $request) {
-            if (!$user->lattitude || !$user->longitude || !$candidate->lattitude || !$candidate->longitude) {
-                return true;
-            }
-            $radius = $request->distance_preference ?? 100;
-            return Myfunction::point2point_distance(
-                $user->lattitude,
-                $user->longitude,
-                $candidate->lattitude,
-                $candidate->longitude,
-                'K',
-                $radius
-            );
-        });
+        \App\Services\DiscoveryRadius::apply($query, $user, (float)($request->distance_preference ?? $user->distance_preference ?? 25));
+        $distanceFiltered = $query->orderBy('id')->limit(500)->get();
 
         $matchedProfiles = $distanceFiltered->map(function ($candidate) use ($user, $userInterests, $userLanguages) {
             $candidateInterests = is_array($candidate->interests) ? $candidate->interests : explode(',', $candidate->interests ?? '');
@@ -2466,9 +2306,6 @@ class UsersController extends Controller
 
             return $candidate;
         })
-            ->filter(function ($candidate) {
-                return $candidate->match_score > 0;
-            })
             ->sortByDesc('match_score')
             ->values();
 
@@ -2547,47 +2384,6 @@ class UsersController extends Controller
             ], 403);
         }
 
-        $validator = Validator::make($request->all(), [
-            'identity' => 'required',
-            'password' => 'required',
-            'device_token' => 'nullable|string',
-            'device_type'   => 'nullable|string',
-        ]);
-
-        if ($validator->fails()) {
-            $messages = $validator->errors()->all();
-            $msg = $messages[0];
-            return response()->json(['status' => false, 'message' => $msg]);
-        }
-
-        $user = Users::where('identity', $request->identity)->first();
-        if ($user == null) {
-            return response()->json([
-                'status' => false,
-                'message' => 'user not found!',
-            ]);
-        }
-
-        if ($request->identity !== $user->identity || !Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'status' => false,
-                'message' => 'Invalid credentials'
-            ]);
-        }
-
-        if ($request->filled('device_token')) {
-            $user->device_token = $request->device_token;
-            $user->device_type  = $request->device_type ?? $user->device_type; // keep old if not sent
-            $user->save();
-        }
-
-        $token = $user->createToken('mobile')->plainTextToken;
-
-        return response()->json([
-            'status' => true,
-            'message' => 'Login successful',
-            'token' => $token,
-            'data' => $user
-        ]);
+        return (new AuthController)->login($request);
     }
 }

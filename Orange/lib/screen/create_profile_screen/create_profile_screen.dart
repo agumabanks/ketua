@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'widget/profile_area_picker.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:ketua_ui/common/button/custom_text_button.dart';
@@ -58,56 +59,15 @@ class CreateProfileScreen extends StatelessWidget {
                         GenderTiles(
                             selectedType: viewModel.selectedGenderType,
                             onTap: viewModel.onGenderTap),
-                        Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                                color: ColorRes.surfaceDark,
-                                borderRadius: BorderRadius.circular(24)),
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text('Your area',
-                                      style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.w800)),
-                                  const SizedBox(height: 8),
-                                  const Text(
-                                      'Find people nearby. Your exact position stays private.',
-                                      style: TextStyle(
-                                          color: ColorRes.textSecondaryDark)),
-                                  const SizedBox(height: 12),
-                                  FilledButton.icon(
-                                      onPressed: viewModel.locating
-                                          ? null
-                                          : viewModel.detectLocation,
-                                      icon: const Icon(Icons.my_location),
-                                      label: Text(viewModel.locating
-                                          ? 'Finding your location…'
-                                          : 'Use my location')),
-                                  if (viewModel.locationMessage != null)
-                                    Text(viewModel.locationMessage!,
-                                        style: const TextStyle(
-                                            color: ColorRes.textSecondaryDark)),
-                                  TextField(
-                                      controller: viewModel.countryText,
-                                      onChanged: (_) =>
-                                          viewModel.notifyListeners(),
-                                      decoration: const InputDecoration(
-                                          labelText: 'Country',
-                                          hintText: 'Uganda')),
-                                  TextField(
-                                      controller: viewModel.districtText,
-                                      decoration: InputDecoration(
-                                          labelText: viewModel.isUganda
-                                              ? 'District'
-                                              : 'District / region',
-                                          hintText: 'e.g. Wakiso')),
-                                  TextField(
-                                      controller: viewModel.townText,
-                                      decoration: const InputDecoration(
-                                          labelText: 'Town / city',
-                                          hintText: 'e.g. Kira')),
-                                ])),
+                        ProfileAreaCard(
+                            country: viewModel.countryText,
+                            district: viewModel.districtText,
+                            town: viewModel.townText,
+                            locating: viewModel.locating,
+                            message: viewModel.locationMessage,
+                            detect: viewModel.detectLocation,
+                            select: (area) => viewModel.selectArea(
+                                area.country, area.district, area.town)),
                         const SizedBox(height: 10),
                       ],
                     ),

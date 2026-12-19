@@ -1,3 +1,4 @@
+import 'package:ketua_ui/service/live_gift_service.dart';
 import 'dart:async';
 import 'dart:developer';
 
@@ -237,20 +238,7 @@ class PersonStreamingScreenViewModel extends BaseViewModel {
     ));
     // Enable the video module
     await _engine.enableVideo();
-    // Enable local video preview
-    await _engine.startPreview();
-    await _engine.joinChannel(
-      token: token,
-      channelId: channelId,
-      options: const ChannelMediaOptions(
-        clientRoleType: ClientRoleType.clientRoleAudience,
-        audienceLatencyLevel:
-            AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency,
-      ),
-      uid: 0,
-    );
-    isLoading = false;
-    notifyListeners();
+    // Audience members receive media without activating their camera.
     // Add an event handler
     _engine.registerEventHandler(
       RtcEngineEventHandler(
@@ -279,6 +267,20 @@ class PersonStreamingScreenViewModel extends BaseViewModel {
         },
       ),
     );
+    await _engine.joinChannel(
+      token: token,
+      channelId: channelId,
+      options: const ChannelMediaOptions(
+        clientRoleType: ClientRoleType.clientRoleAudience,
+        publishCameraTrack: false,
+        publishMicrophoneTrack: false,
+        audienceLatencyLevel:
+            AudienceLatencyLevelType.audienceLatencyLevelUltraLowLatency,
+      ),
+      uid: 0,
+    );
+    isLoading = false;
+    notifyListeners();
     initFirebase();
   }
 
@@ -348,28 +350,45 @@ class PersonStreamingScreenViewModel extends BaseViewModel {
       const BottomDiamondShop(),
       backgroundColor: ColorRes.transparent,
     ).then((value) {
-      if (value != null) {
-        currentWalletAmount += value;
-        myUserData?.wallet = (myUserData?.wallet ?? 0) + value;
-        notifyListeners();
-      }
+      if (!_closed) getProfileApiCall();
     });
   }
 
-  Future<void> onGiftTap(Gifts? data) async {
-    collectionReference?.add(LiveStreamComment(
-      id: DateTime.now().millisecondsSinceEpoch,
-      userImage: myUserData?.profileImage,
-      userId: myUserData?.id,
-      city: myUserData?.address ?? '',
-      isHost: false,
-      comment: data?.image ?? '',
-      commentType: FirebaseRes.image,
-      userName: myUserData?.fullname ?? '',
-    ).toJson());
+  final _gifts = LiveGiftService();
+  bool _closed = false;
 
-    minusCoinApi(price: data?.coinPrice ?? 0);
-    Get.back();
+  Future<void> onGiftTap(Gifts? data) async {
+    if (data?.id == null || liveStreamUser?.userId == null) return;
+    try {
+      final result = await _gifts
+          .deliver(data!.id!, liveStreamUser!.userId!, data.coinPrice ?? 0,
+              (transaction) async {
+        await collectionReference
+            ?.doc('gift_$transaction')
+            .set(LiveStreamComment(
+              id: transaction,
+              userImage: myUserData?.profileImage,
+              userId: myUserData?.id,
+              city: myUserData?.address ?? '',
+              isHost: false,
+              comment: data.image ?? '',
+              commentType: FirebaseRes.image,
+              userName: myUserData?.fullname ?? '',
+            ).toJson());
+      });
+      if (result == null || _closed) return;
+      currentWalletAmount = (result['wallet'] as num).toInt();
+      myUserData?.wallet = currentWalletAmount;
+      notifyListeners();
+      if (Get.isBottomSheetOpen == true) Get.back();
+      CommonUI.snackBar(message: 'Gift delivered to the streamer.');
+    } catch (e) {
+      if (!_closed)
+        CommonUI.snackBar(
+            message: e is StateError
+                ? '${e.message}'
+                : 'Gift delivery could not be confirmed. Retry this same gift safely.');
+    }
   }
 
   void initFirebase() async {
@@ -453,6 +472,7 @@ class PersonStreamingScreenViewModel extends BaseViewModel {
 
   @override
   void dispose() {
+    _closed = true;
     WakelockPlus.disable();
     // clear users
     users.clear();

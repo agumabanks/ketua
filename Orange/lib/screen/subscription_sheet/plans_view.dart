@@ -1,6 +1,5 @@
 import 'package:ketua_ui/utils/font_res.dart';
 import 'package:ketua_ui/screen/commerce/commerce_api.dart';
-import 'package:ketua_ui/screen/commerce/super_likes_screen.dart';
 import 'package:ketua_ui/screen/commerce/account_wallet_screen.dart';
 import 'package:ketua_ui/screen/commerce/premium_settings_screen.dart';
 import 'dart:convert';
@@ -118,10 +117,10 @@ class _PlansViewState extends State<PlansView> {
               child: ListView(padding: const EdgeInsets.all(24), children: [
             Text(
                 t(selected == 'gold'
-                    ? 'See who likes you. Connect with Gold.'
+                    ? 'Gold membership'
                     : selected == 'pro'
-                        ? 'Make more room for connection.'
-                        : 'Meet. Vibe. Connect.'),
+                        ? 'Pro membership'
+                        : 'Free membership'),
                 style: const TextStyle(
                     fontSize: 34,
                     fontFamily: FontRes.bold,
@@ -186,27 +185,23 @@ class _PlansViewState extends State<PlansView> {
                         final formatted = p['code'] == 'free'
                             ? t('Free')
                             : amount == null
-                                ? t('Price not set')
+                                ? t('Unavailable for this period')
                                 : NumberFormat.currency(
                                         locale: Localizations.localeOf(context)
                                             .toString(),
                                         name: currency,
                                         symbol: currency,
                                         decimalDigits: decimal)
-                                    .format((amount as num) /
-                                        _power(decimal) /
-                                        (periodDays == 30
-                                            ? 4
-                                            : periodDays == 90
-                                                ? 12
-                                                : 1));
+                                    .format((amount as num) / _power(decimal));
                         return Semantics(
                             selected: picked,
                             button: true,
                             child: InkWell(
                                 borderRadius: BorderRadius.circular(28),
-                                onTap: () =>
-                                    setState(() => selected = p['code']),
+                                onTap: p['code'] != 'free' && amount == null
+                                    ? null
+                                    : () =>
+                                        setState(() => selected = p['code']),
                                 child: AnimatedContainer(
                                     duration: const Duration(milliseconds: 180),
                                     width: 230,
@@ -240,18 +235,11 @@ class _PlansViewState extends State<PlansView> {
                                                   fontSize: 24,
                                                   fontFamily: FontRes.bold,
                                                   fontWeight: FontWeight.w800)),
-                                          if (amount != null &&
-                                              p['code'] != 'free')
-                                            Text(
-                                                '$currency ${(amount / _power(decimal)).toStringAsFixed(decimal)} total · ${periodDays == 7 ? 'weekly' : periodDays == 30 ? 'monthly' : '3 months'}',
+                                          if (p['code'] != 'free')
+                                            Text('For $periodDays days',
                                                 style: const TextStyle(
-                                                    fontSize: 12,
                                                     color: ColorRes
                                                         .textSecondaryDark)),
-                                          Text(t('per week'),
-                                              style: const TextStyle(
-                                                  color: ColorRes
-                                                      .textSecondaryDark)),
                                         ]))));
                       })),
               const SizedBox(height: 24),
@@ -276,19 +264,15 @@ class _PlansViewState extends State<PlansView> {
                               feature))),
                   ])),
               const SizedBox(height: 20),
-              Text(
-                  'Weekly equivalent is based on 4 weeks per monthly package and 12 weeks per 3-month package. You pay the displayed total once for the selected access period.',
+              Text('Pay once from Wallet for the selected period.',
                   style: const TextStyle(
                       color: ColorRes.textSecondaryDark, height: 1.5)),
             ],
             const SizedBox(height: 20),
             Wrap(alignment: WrapAlignment.center, children: [
               TextButton(
-                  onPressed: () => Get.to(() => const SuperLikesScreen()),
-                  child: const Text('Get Super Likes')),
-              TextButton(
                   onPressed: () => Get.to(() => const AccountWalletScreen()),
-                  child: const Text('Load account')),
+                  child: const Text('Open Wallet')),
               TextButton(
                   onPressed: () => Get.to(() => const PremiumSettingsScreen()),
                   child: const Text('Premium controls'))
@@ -339,7 +323,7 @@ class _PlansViewState extends State<PlansView> {
                             : selected == 'free'
                                 ? t('Your current plan')
                                 : selectedPrice?['amount_minor'] == null
-                                    ? t('Price not set')
+                                    ? t('Unavailable for this period')
                                     : 'Choose ${selected.toUpperCase()}'))),
               ])),
         ])));

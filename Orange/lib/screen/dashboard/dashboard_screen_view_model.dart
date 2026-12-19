@@ -1,3 +1,7 @@
+import 'package:ketua_ui/service/page_data_cache.dart';
+import 'package:ketua_ui/screen/self_hosted_live/live_rooms_screen.dart';
+import 'package:ketua_ui/screen/commerce/commerce_api.dart';
+import 'package:ketua_ui/screen/explore_screen/events_hub_screen.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:app_badge_plus/app_badge_plus.dart';
@@ -9,7 +13,6 @@ import 'package:ketua_ui/model/setting_model.dart';
 import 'package:ketua_ui/model/social/post/add_post.dart';
 import 'package:ketua_ui/model/user/registration_user.dart';
 import 'package:ketua_ui/screen/create_profile_screen/create_profile_screen_view_model.dart';
-import 'package:ketua_ui/screen/live_grid_screen/live_grid_screen.dart';
 import 'package:ketua_ui/screen/notification_screen/notification_screen.dart';
 import 'package:ketua_ui/screen/search_screen/search_screen.dart';
 import 'package:ketua_ui/screen/single_post_screen/single_post_screen.dart';
@@ -21,40 +24,77 @@ import 'package:ketua_ui/service/subscription/subscription_manager.dart';
 import 'package:ketua_ui/utils/urls.dart';
 import 'package:stacked/stacked.dart';
 
-class DashboardScreenViewModel extends BaseViewModel with WidgetsBindingObserver {
+class DashboardScreenViewModel extends BaseViewModel
+    with WidgetsBindingObserver {
   Timer? _presenceTimer;
   bool _presenceBusy = false;
   bool _closed = false;
   int incomingLikes = 0;
   DateTime? _lastPing;
   Future<void> _prefetchInbox() async {
-    final owner=SessionManager.instance.getUserID();
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    if (_closed) return;
+    final owner = SessionManager.instance.getUserID();
     try {
-      final r=await Future.wait([ApiProvider().chatConversations(),ApiProvider().myMatches()]).timeout(const Duration(seconds:15));
-      if(_closed || owner!=SessionManager.instance.getUserID() || r.any((v)=>v['status']!=true)) return;
-      await SessionManager.instance.writeSnapshot('inbox',{'conversations':r[0]['data']??[],'matches':r[1]['data']??[]});
-    } catch(_) {}
+      final r = await PageDataCache.instance.load('inbox', () async {
+        final values = await Future.wait(
+                [ApiProvider().chatConversations(), ApiProvider().myMatches()])
+            .timeout(const Duration(seconds: 15));
+        if (values.any((v) => v['status'] != true))
+          throw StateError('Unavailable');
+        return {
+          'status': true,
+          'conversations': values[0]['data'] ?? [],
+          'matches': values[1]['data'] ?? [],
+          'next_cursor': values[0]['next_cursor'],
+          'has_more': values[0]['has_more']
+        };
+      });
+      if (_closed || owner != SessionManager.instance.getUserID()) return;
+      await SessionManager.instance.writeSnapshot('inbox', r);
+    } catch (_) {}
+    if (_closed) return;
+    try {
+      await PageDataCache.instance
+          .load('live_catalog', () => commerceRequest('live/rooms'));
+    } catch (_) {}
   }
+
   Future<void> _ping() async {
-    if (_presenceBusy || _closed || WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) return;
-    if(_lastPing!=null && DateTime.now().difference(_lastPing!)<const Duration(seconds:45))return;
-    _lastPing=DateTime.now();
+    if (_presenceBusy ||
+        _closed ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused)
+      return;
+    if (_lastPing != null &&
+        DateTime.now().difference(_lastPing!) < const Duration(seconds: 45))
+      return;
+    _lastPing = DateTime.now();
     _presenceBusy = true;
     try {
       await ApiProvider().heartbeat().timeout(const Duration(seconds: 12));
-      final count = await ApiProvider().incomingLikesCount().timeout(const Duration(seconds: 12));
-      if (!_closed && count != incomingLikes) { incomingLikes = count; notifyListeners(); }
-    } catch (_) {}
-    finally { _presenceBusy = false; }
+      final count = await ApiProvider()
+          .incomingLikesCount()
+          .timeout(const Duration(seconds: 12));
+      if (!_closed && count != incomingLikes) {
+        incomingLikes = count;
+        notifyListeners();
+      }
+    } catch (_) {
+    } finally {
+      _presenceBusy = false;
+    }
   }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _presenceTimer?.cancel();
     if (state == AppLifecycleState.resumed) {
       _ping();
-      _presenceTimer = Timer.periodic(const Duration(minutes: 2), (_) => _ping());
+      _presenceTimer =
+          Timer.periodic(const Duration(minutes: 2), (_) => _ping());
     }
   }
+
   @override
   void dispose() {
     _closed = true;
@@ -62,6 +102,7 @@ class DashboardScreenViewModel extends BaseViewModel with WidgetsBindingObserver
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
   int pageIndex = 0;
   UserData? userData;
 
@@ -72,7 +113,7 @@ class DashboardScreenViewModel extends BaseViewModel with WidgetsBindingObserver
     didChangeAppLifecycleState(AppLifecycleState.resumed);
     AppBadgePlus.updateBadge(0).catchError((_) {});
     initBranch();
-    userData=SessionManager.instance.getUser();
+    userData = SessionManager.instance.getUser();
     getProfileApiCall();
     _prefetchInbox();
   }
@@ -81,8 +122,8 @@ class DashboardScreenViewModel extends BaseViewModel with WidgetsBindingObserver
     ApiProvider()
         .getProfile(userID: SessionManager.instance.getUserID())
         .then((value) {
-      if(_closed)return;
-      if(value.status==true && value.data!=null)userData = value.data;
+      if (_closed) return;
+      if (value.status == true && value.data != null) userData = value.data;
       notifyListeners();
     });
     notifyListeners();
@@ -115,19 +156,21 @@ class DashboardScreenViewModel extends BaseViewModel with WidgetsBindingObserver
         case ShareKeys.post:
           ApiProvider().callPost(
               completion: (response) {
-                AddPost post = AddPost.fromJson(response);
-                if (post.status == true) {
+                final post = AddPost.fromJson(response);
+                if (post.status == true)
                   Get.to(() => SinglePostScreen(post: post.data));
-                } else {
+                else
                   CommonUI.snackBar(message: post.message ?? '');
-                }
               },
               url: Urls.aFetchPostByPostId,
-              param: {Urls.userId: SessionManager.instance.getUserID().toString(), Urls.aPostId: value});
+              param: {
+                Urls.userId: SessionManager.instance.getUserID().toString(),
+                Urls.aPostId: value
+              });
         case ShareKeys.user:
           Get.to(() => UserDetailScreen(userId: value));
       }
-    });
+    }, onLive: (id) => Get.to(() => LiveRoomsScreen(sharedRoomId: id)));
   }
 
   void onNotificationTap() {
@@ -140,7 +183,7 @@ class DashboardScreenViewModel extends BaseViewModel with WidgetsBindingObserver
   }
 
   void onLivesBtnClick() {
-    Get.to(() => const LiveGridScreen());
+    Get.to(() => const EventsHubScreen());
   }
 
   void onSearchTap() {

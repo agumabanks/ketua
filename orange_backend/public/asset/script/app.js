@@ -157,3 +157,9 @@ $(document).on("click", ".viewVideoPost", function (e) {
     $("#postDesc").text(description);
     $("#viewPostModal").modal("show");
 });
+
+// Confirmation handlers stay outside HTML so CSP can reject inline scripts.
+document.addEventListener('click', function (event) {
+    const control = event.target.closest('[data-confirm]');
+    if (control && !window.confirm(control.dataset.confirm)) event.preventDefault();
+});

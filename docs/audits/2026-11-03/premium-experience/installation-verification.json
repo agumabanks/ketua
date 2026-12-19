@@ -1,0 +1,15 @@
+{
+  "package": "com.sanyu.ketua.qa",
+  "version_name": "1.0.6",
+  "version_code": 4028,
+  "devices": [
+    "OPPO CPH1933",
+    "TPS450M"
+  ],
+  "final_installations": "both succeeded",
+  "final_launches": "both reached signed-in dashboard",
+  "navigation_labels": "single labels verified in native UI",
+  "original_play_installations": "preserved",
+  "native_back_edge_taps": "returned Wallet to Profile on both devices",
+  "real_payment_submitted": false
+}

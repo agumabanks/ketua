@@ -42,6 +42,7 @@ class FindMatchProfileViewModel extends BaseViewModel {
   bool failed = false;
   bool _disposed = false;
   bool hasNoMoreUser = false;
+  int _filterGeneration = 0;
   PageController pageController = PageController();
   int currentUserIndex = 0;
 
@@ -73,14 +74,18 @@ class FindMatchProfileViewModel extends BaseViewModel {
     UserData? data = myUserData;
     if (data == null) return;
     selectedGenderPref = data.genderPreferred;
+    final minAge = (data.agePreferredMin?.toDouble() ?? AppRes.ageMin)
+        .clamp(AppRes.ageMin, AppRes.ageMax);
     selectedAgeRange = RangeValues(
-        data.agePreferredMin?.toDouble() ?? AppRes.ageMin,
-        data.agePreferredMax?.toDouble() ?? AppRes.ageMax);
-    selectedDistance = data.distancePreference?.toDouble() ?? 0.0;
+        minAge,
+        (data.agePreferredMax?.toDouble() ?? AppRes.ageMax)
+            .clamp(minAge, AppRes.ageMax));
+    selectedDistance = (data.distancePreference?.toDouble() ?? 25.0)
+        .clamp(1, AppRes.maximumDistancePreference);
 
     data.interests?.split(',').forEach((id) {
-      final interest = interestList.firstWhereOrNull(
-          (element) => element.id == int.parse(id) && element.isDeleted == 0);
+      final interest = interestList.firstWhereOrNull((element) =>
+          element.id == int.tryParse(id) && element.isDeleted == 0);
       if (interest != null) {
         selectedInterests.add(interest);
       }
@@ -189,6 +194,8 @@ class FindMatchProfileViewModel extends BaseViewModel {
 
   void filteredProfilesApi({bool reset = false}) {
     if (reset == true) {
+      _filterGeneration++;
+      isLoading = false;
       filterUsers.clear();
       currentUserIndex = 0;
       hasNoMoreUser = false;
@@ -197,9 +204,10 @@ class FindMatchProfileViewModel extends BaseViewModel {
     failed = false;
     isLoading = true;
     notifyListeners();
+    final generation = _filterGeneration;
     ApiProvider().callPost(
       completion: (response) {
-        if (_disposed) return;
+        if (_disposed || generation != _filterGeneration) return;
         isLoading = false;
         FilterProfileModel result = FilterProfileModel.fromJson(response);
         failed = !result.status;
@@ -239,7 +247,11 @@ class FindMatchProfileViewModel extends BaseViewModel {
   }
 
   @override
-  void dispose() { _disposed = true; pageController.dispose(); super.dispose(); }
+  void dispose() {
+    _disposed = true;
+    pageController.dispose();
+    super.dispose();
+  }
 
   void hideProfile() {
     Get.dialog(

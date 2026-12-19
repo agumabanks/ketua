@@ -5,12 +5,15 @@
 @endsection
 @section('content')
 
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Live_History') }}</h4>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Live_History') }}</h4>
+                <p>Completed live streams and coins collected</p>
+            </div>
         </div>
-        <div class="card-body">
-            <table class="table table-striped w-100" id="table-22">
+        <div class="card-body tierA-body">
+            <table class="table w-100" id="table-22">
                 <thead>
                     <tr>
                         <th> {{ __('app.User_Image') }}</th>

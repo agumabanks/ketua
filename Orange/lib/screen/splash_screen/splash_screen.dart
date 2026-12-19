@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:ketua_ui/screen/splash_screen/splash_screen_view_model.dart';
 import 'package:ketua_ui/utils/color_res.dart';
 import 'package:ketua_ui/utils/ketua_theme.dart';

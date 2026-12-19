@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:ketua_ui/service/google_auth_service.dart';
 import 'dart:developer';
 import 'dart:io';
 
@@ -23,7 +25,6 @@ import 'package:ketua_ui/screen/create_profile_screen/view/relationship_goal.dar
 import 'package:ketua_ui/screen/create_profile_screen/view/select_interest.dart';
 import 'package:ketua_ui/screen/create_profile_screen/view/select_languages.dart';
 import 'package:ketua_ui/screen/dashboard/dashboard_screen.dart';
-import 'package:ketua_ui/screen/restart_app/restart_app.dart';
 import 'package:ketua_ui/service/firebase_notification_manager.dart';
 import 'package:ketua_ui/service/session_manager.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -35,7 +36,9 @@ class AuthScreenViewModel extends BaseViewModel {
   TextEditingController passwordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
   int pageIndex = 0;
-  final GoogleSignIn signIn = GoogleSignIn.instance;
+  bool googleBusy = false;
+  String? authError;
+  bool _authDisposed = false;
 
   PageController pageController = PageController();
 
@@ -64,44 +67,50 @@ class AuthScreenViewModel extends BaseViewModel {
     Get.to(() => LoginScreen(index: index, viewModel: this));
   }
 
-  void onGoogleTap() async {
-    CommonUI.lottieLoader();
-    UserCredential? credential;
+  Future<void> onGoogleTap() async {
+    if (googleBusy) return;
+    googleBusy = true;
+    authError = null;
+    notifyListeners();
     try {
-      credential = await signInWithGoogle();
-    } catch (e) {
-      log(e.toString());
-      Get.back();
-      CommonUI.snackBar(
-          message: 'Google sign-in could not be completed. Please try again.');
+      final credential = await signInWithGoogle();
+      if (_authDisposed) return;
+      if (credential.user == null) throw StateError('Missing Google account');
+      await registration(
+          email: credential.user!.email ?? '',
+          loginType: LoginType.google.value,
+          fullName: credential.user!.displayName ??
+              credential.user!.email?.split('@').first ??
+              'User');
+    } on GoogleSignInException catch (e) {
+      // Never log account details or provider tokens.
+      log('Google sign-in failed: ${e.code.name}');
+      if (e.code != GoogleSignInExceptionCode.canceled) {
+        authError = e.code ==
+                    GoogleSignInExceptionCode.clientConfigurationError ||
+                e.code == GoogleSignInExceptionCode.providerConfigurationError
+            ? 'Google sign-in is temporarily unavailable. Please continue with phone or try again later.'
+            : 'Google sign-in was interrupted. Please try again.';
+      }
+    } on FirebaseAuthException catch (e) {
+      log('Google Firebase sign-in failed: ${e.code}');
+      authError = e.code == 'network-request-failed'
+          ? 'Check your connection and try Google again.'
+          : e.code == 'account-exists-with-different-credential'
+              ? 'This email uses another sign-in method. Use your original method to continue.'
+              : 'Unable to connect your Google account. Try again or continue with phone.';
+    } on TimeoutException {
+      authError = 'The connection took too long. Please try again.';
+    } catch (_) {
+      authError = 'Unable to connect to Google. Please try again.';
+    } finally {
+      googleBusy = false;
+      if (!_authDisposed) notifyListeners();
     }
-
-    if (credential?.user == null) return;
-    registration(
-      email: credential?.user?.email ?? '',
-      loginType: LoginType.google.value,
-      fullName: credential?.user?.displayName ??
-          credential?.user?.email?.split('@')[0] ??
-          'Unknown',
-    );
   }
 
-  Future<UserCredential> signInWithGoogle() async {
-    await signIn.initialize();
-    // Trigger the authentication flow
-    final GoogleSignInAccount googleUser =
-        await signIn.authenticate(scopeHint: ['email']);
-
-    // Obtain the auth details from the request
-    final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-
-    // Create a new credential
-    final credential =
-        GoogleAuthProvider.credential(idToken: googleAuth.idToken);
-
-    // Once signed in, return the UserCredential
-    return await FirebaseAuth.instance.signInWithCredential(credential);
-  }
+  Future<UserCredential> signInWithGoogle() =>
+      GoogleAuthService.instance.signIn();
 
   Future<void> registration(
       {bool isRegistration = false,
@@ -121,8 +130,10 @@ class AuthScreenViewModel extends BaseViewModel {
           fullName: fullName,
           deviceToken: pushToken ?? '',
           loginType: loginType);
+      if (_authDisposed) return;
       if (Get.isDialogOpen == true) Get.back();
       if (value.status != true || value.data == null) {
+        authError = value.message ?? 'Unable to connect your account.';
         CommonUI.snackBar(
             message: value.message ?? 'Unable to connect your account.');
         return;
@@ -139,8 +150,12 @@ class AuthScreenViewModel extends BaseViewModel {
         SessionManager.instance.setBool(key: SessionKeys.isLogin, value: true);
         await navigateScreen(userData: value.data);
       }
-      notifyListeners();
+      if (!_authDisposed) notifyListeners();
     } catch (error, stack) {
+      if (_authDisposed) return;
+      authError = error is TimeoutException
+          ? 'The connection took too long. Please try again.'
+          : 'Unable to connect your account. Please try again.';
       if (Get.isDialogOpen == true) Get.back();
       log('KETUA account connection failed: ${error.runtimeType}');
       debugPrint(
@@ -274,7 +289,9 @@ class AuthScreenViewModel extends BaseViewModel {
 
 // Helper functions for clarity
   bool _isBasicProfileIncomplete(UserData user) {
-    return user.fullname == null ||
+    return DateTime.tryParse(user.dob ?? '') == null ||
+        user.age < 18 ||
+        user.fullname == null ||
         user.bio == null ||
         user.country == null ||
         user.state == null ||
@@ -412,6 +429,17 @@ class AuthScreenViewModel extends BaseViewModel {
       CommonUI.snackBar(
           message: e.message ?? "An error occurred. Please try again.");
     }
+  }
+
+  @override
+  void dispose() {
+    _authDisposed = true;
+    fullNameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    confirmPasswordController.dispose();
+    pageController.dispose();
+    super.dispose();
   }
 }
 

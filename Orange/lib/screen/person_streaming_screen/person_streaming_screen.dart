@@ -21,8 +21,8 @@ class PersonStreamingScreen extends StatelessWidget {
       onViewModelReady: (model) {
         model.init();
       },
-      viewModelBuilder: () =>
-          PersonStreamingScreenViewModel(liveStreamUser: liveStreamUser, settingAppData: settingAppData),
+      viewModelBuilder: () => PersonStreamingScreenViewModel(
+          liveStreamUser: liveStreamUser, settingAppData: settingAppData),
       builder: (context, model, child) {
         return PopScope(
           canPop: false,

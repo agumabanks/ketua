@@ -1,0 +1,11 @@
+{
+    "qa_event": 7,
+    "price": 1000,
+    "vip_paid": true,
+    "original_starts_at": "2026-11-04 15:00:00",
+    "original_ends_at": "2026-11-04 16:00:00",
+    "test_starts_at": "2026-11-03T01:58:49+00:00",
+    "test_ends_at": "2026-11-03T02:58:49+00:00",
+    "tickets_before_change": 0,
+    "cover_approved": true
+}

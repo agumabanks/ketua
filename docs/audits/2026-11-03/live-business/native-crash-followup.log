@@ -1,0 +1,1 @@
+11-03 04:58:18.505 32013  4822 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 4822 (AudioRecordJava), pid 32013 (.sanyu.ketua.qa)

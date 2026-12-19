@@ -1,0 +1,101 @@
+{
+    "at": "2026-11-03T02:26:12+00:00",
+    "qa_rooms": [
+        {
+            "id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "status": "banned",
+            "ends_at": "2026-11-03 03:36:42"
+        },
+        {
+            "id": "67b969f8-6699-4178-9088-e421dc87fb40",
+            "status": "ended",
+            "ends_at": "2026-11-03 00:23:45"
+        },
+        {
+            "id": "78680376-f4de-4884-b65b-3ca97e5d97b3",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:10:32"
+        },
+        {
+            "id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:42:55"
+        },
+        {
+            "id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "status": "open",
+            "ends_at": "2026-11-03 02:58:49"
+        },
+        {
+            "id": "ccc7372e-e2db-4188-8481-4c5c9e33a2ff",
+            "status": "ended",
+            "ends_at": "2026-11-03 00:35:04"
+        },
+        {
+            "id": "fdcd7a30-6a59-4624-b577-632efc72b1dd",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:58:35"
+        }
+    ],
+    "qa_media_rooms": {
+        "rooms": [
+            {
+                "sid": "RM_mhoSQy6dP2xt",
+                "name": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+                "empty_timeout": 120,
+                "departure_timeout": 20,
+                "max_participants": 101,
+                "creation_time": "1793672683",
+                "creation_time_ms": "1793672683616",
+                "turn_password": "NyUcb1fH8wuszw0eFxUvVbeGeI68Nzm8vjVkjVdopNrB",
+                "enabled_codecs": [
+                    {
+                        "mime": "audio\/PCMU",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "audio\/PCMA",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "audio\/opus",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "audio\/red",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "video\/VP8",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "video\/H264",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "video\/VP9",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "video\/AV1",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "video\/H265",
+                        "fmtp_line": ""
+                    },
+                    {
+                        "mime": "video\/rtx",
+                        "fmtp_line": ""
+                    }
+                ],
+                "metadata": "",
+                "num_participants": 2,
+                "num_publishers": 1,
+                "active_recording": false,
+                "version": null
+            }
+        ]
+    }
+}

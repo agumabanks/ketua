@@ -1,13 +1,97 @@
 @extends('include.app')
 @section('header')
-<script src="{{ asset('asset/script/setting.js') }}"></script>
+<script src="{{ asset('asset/script/setting.js') }}?v=20261203-security"></script>
+<style nonce="{{ $cspNonce ?? '' }}">
+    .ketua-control-center{border:1px solid rgba(17,24,39,.08);border-radius:1rem;background:linear-gradient(135deg,#101827 0%,#1f3a5f 100%);color:#fff;box-shadow:0 12px 32px rgba(15,23,42,.16)}
+    .ketua-control-center .kcc-muted{color:rgba(255,255,255,.72)}
+    .kcc-status{display:inline-flex;align-items:center;gap:.45rem;padding:.3rem .65rem;border-radius:999px;background:rgba(34,197,94,.16);color:#bbf7d0;font-size:.78rem;font-weight:600}
+    .kcc-status:before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:#4ade80;box-shadow:0 0 0 .2rem rgba(74,222,128,.15)}
+    .kcc-metric{height:100%;border:1px solid rgba(255,255,255,.12);border-radius:.8rem;background:rgba(255,255,255,.08);padding:.8rem}
+    .kcc-metric strong{display:block;font-size:1.15rem;color:#fff}.kcc-metric small{color:rgba(255,255,255,.68)}
+    .kcc-action{display:flex;align-items:center;gap:.55rem;min-height:44px;padding:.65rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:.65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.06);transition:.15s ease}
+    .kcc-action:hover{color:#fff;background:rgba(255,255,255,.16);transform:translateY(-1px)}
+    .kcc-action small{display:block;color:rgba(255,255,255,.63)}
+    .kcc-filter{max-width:320px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff}
+    .kcc-filter::placeholder{color:rgba(255,255,255,.65)}
+    .kcc-risk{border-left:4px solid #f59e0b;background:#fffbeb;color:#78350f}
+</style>
 @endsection
 
 @section('content')
 <a class="btn btn-primary mb-3" href="{{ route('planCatalog') }}">Plans and currencies</a>
+<a class="btn btn-dark mb-3 ms-2" href="{{ route('setting.control') }}">Open system control center</a>
 
+<section class="ketua-control-center p-3 p-lg-4 mb-4" aria-labelledby="control-center-title">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <span class="kcc-status">Protected administrator session</span>
+            <h1 id="control-center-title" class="h3 mt-2 mb-1 text-white">KETUA system control center</h1>
+            <p class="kcc-muted mb-0">Manage product rules, safety, payments, release links and the app economy from one place.</p>
+        </div>
+        <div class="text-lg-end">
+            <label class="visually-hidden" for="kcc-filter">Find a setting</label>
+            <input id="kcc-filter" class="form-control kcc-filter" type="search" placeholder="Find a setting…" autocomplete="off">
+            <small class="kcc-muted d-block mt-2">Changes are recorded in the administrator activity log.</small>
+        </div>
+    </div>
+    <div class="row g-2 mb-4">
+        <div class="col-6 col-lg-3"><div class="kcc-metric"><small>App mode</small><strong>{{ ($appdata->is_dating ?? 0) ? 'Dating' : 'Live / social' }}</strong><small>Primary experience</small></div></div>
+        <div class="col-6 col-lg-3"><div class="kcc-metric"><small>SMS registration</small><strong>{{ ($appdata->sms_otp_enabled ?? true) ? 'Protected' : 'Password only' }}</strong><small>Phone verification</small></div></div>
+        <div class="col-6 col-lg-3"><div class="kcc-metric"><small>Live streaming</small><strong>{{ config('ketua.live_enabled') ? 'Configured' : 'Standby' }}</strong><small>Provider credentials</small></div></div>
+        <div class="col-6 col-lg-3"><div class="kcc-metric"><small>Discovery replay</small><strong>{{ config('discovery.replay_enabled') ? 'Pilot on' : 'Off' }}</strong><small>Admin reset safety gate</small></div></div>
+    </div>
+    <div class="row g-2">
+        @php
+            $kccActions = [
+                ['label'=>'System controls','help'=>'Health, switches and audit trail','href'=>Route::has('setting.control') ? route('setting.control') : route('setting'),'icon'=>'⚙️'],
+                ['label'=>'Payment operations','help'=>'Provider routing and reconciliation','href'=>Route::has('payments.admin') ? route('payments.admin') : url('/payment-operations'),'icon'=>'💳'],
+                ['label'=>'User accounts','help'=>'Access, reports and profile controls','href'=>Route::has('users') ? route('users') : url('/users'),'icon'=>'👥'],
+                ['label'=>'Plans and currencies','help'=>'Catalog, prices and supported money','href'=>route('planCatalog'),'icon'=>'◈'],
+                ['label'=>'Gifts and rewards','help'=>'Manage virtual economy items','href'=>route('gifts'),'icon'=>'🎁'],
+            ];
+        @endphp
+        @foreach($kccActions as $action)
+            <div class="col-12 col-md-6 col-xl-3"><a class="kcc-action" href="{{ $action['href'] }}"><span aria-hidden="true">{{ $action['icon'] }}</span><span><strong>{{ $action['label'] }}</strong><small>{{ $action['help'] }}</small></span></a></div>
+        @endforeach
+    </div>
+</section>
 
-<form autocomplete="off" class="appdataForm mb-3" action="" method="post">
+<div class="kcc-risk rounded p-3 mb-3" role="note">
+    <strong>High-impact controls</strong>
+    <span class="d-block small">Payment routing, discovery replay, fake-user visibility, pricing and live access affect users immediately. Use a reason, check the audit trail and verify on a test account before enabling a production change.</span>
+</div>
+
+<section class="card mb-4" aria-labelledby="system-control-heading">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div><h2 id="system-control-heading" class="h5 mb-0">Operational controls</h2><small class="text-muted">Emergency switches are stored server-side and every change is audited.</small></div>
+        <span class="badge {{ ($controlHealth['database'] ?? false) ? 'text-bg-success' : 'text-bg-danger' }}">{{ ($controlHealth['database'] ?? false) ? 'Database healthy' : 'Database unavailable' }}</span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            @foreach($controlDefinitions as $controlKey => $controlDefinition)
+                <div class="col-12 col-md-6">
+                    <form method="post" action="{{ route('setting.control-center.update') }}" class="border rounded p-3 h-100 system-control-form">
+                        @csrf
+                        <input type="hidden" name="key" value="{{ $controlKey }}">
+                        <div class="d-flex justify-content-between gap-2"><strong>{{ $controlDefinition['label'] }}</strong><span class="small text-muted">{{ ($controlDefinition['type'] ?? 'string') === 'boolean' ? (($systemControls[$controlKey] ?? false) ? 'ON' : 'OFF') : 'Text' }}</span></div>
+                        @if(($controlDefinition['type'] ?? 'string') === 'boolean')
+                            <input type="hidden" name="value" value="{{ ($systemControls[$controlKey] ?? false) ? 'false' : 'true' }}">
+                            <p class="small text-muted mb-2">{{ $controlKey === 'maintenance_mode' ? 'Pause new activity while preserving existing status and support access.' : 'Apply this control to new requests only where the service supports it.' }}</p>
+                            <button class="btn btn-sm {{ ($systemControls[$controlKey] ?? false) ? 'btn-outline-danger' : 'btn-outline-success' }}" name="confirmed" value="1" type="submit">{{ ($systemControls[$controlKey] ?? false) ? 'Disable' : 'Enable' }}</button>
+                        @else
+                            <input class="form-control form-control-sm my-2" name="value" maxlength="500" value="{{ $systemControls[$controlKey] ?? '' }}" placeholder="Optional message">
+                            <button class="btn btn-sm btn-outline-primary" name="confirmed" value="1" type="submit">Save message</button>
+                        @endif
+                        <input class="form-control form-control-sm mt-2" name="reason" minlength="5" maxlength="255" required placeholder="Reason for this change">
+                    </form>
+                </div>
+            @endforeach
+        </div>
+        <div class="small text-muted mt-3">PHP {{ $controlHealth['php_version'] ?? PHP_VERSION }} · {{ $controlHealth['app_environment'] ?? 'unknown' }} · Disk {{ $controlHealth['disk_used_percent'] ?? 'unknown' }}%</div>
+    </div>
+</section>
+
+<form autocomplete="off" class="appdataForm mb-3" action="{{ route('updateAppdata') }}" method="post">
     @csrf
 
     <div class="row">
@@ -32,9 +116,6 @@
                         </a>
                         <a class="main-nav-link fw-normal nav-link" id="v-pills-post-setting-tab" data-bs-toggle="pill" href="#v-pills-post-setting" role="tab" aria-controls="v-pills-post-setting" aria-selected="true">
                             {{ __('Post Setting')}}
-                        </a>
-                        <a class="main-nav-link fw-normal nav-link" id="v-pills-admob-tab" data-bs-toggle="pill" href="#v-pills-admob" role="tab" aria-controls="v-pills-admob" aria-selected="true">
-                            {{ __('Admob')}}
                         </a>
                         <a class="main-nav-link fw-normal nav-link" id="v-pills-deep-link-tab" data-bs-toggle="pill" href="#v-pills-deep-link" role="tab" aria-controls="v-pills-deep-link" aria-selected="true">
                             {{ __('Deep Linking')}}
@@ -143,6 +224,14 @@
                             <h5 class="mb-0">Feature Toggles</h5>
                         </div>
                         <div class="card-body">
+                            <div class="form-group">
+                                <label for="sms_otp_enabled">SMS OTP for phone registration</label>
+                                <select class="form-control" name="sms_otp_enabled" id="sms_otp_enabled">
+                                    <option value="0" {{ !($appdata->sms_otp_enabled ?? true) ? 'selected' : '' }}>Off</option>
+                                    <option value="1" {{ ($appdata->sms_otp_enabled ?? true) ? 'selected' : '' }}>On</option>
+                                </select>
+                                <p class="small text-muted mt-2">On requires an SMS code for new phone accounts. Off lets people register with their number and password.</p>
+                            </div>
                             <div class="form-row">
                                 <div class="form-group col-md-4 m-0">
                                     <label class="d-block">{{ __('app.Dating_or_livestream') }}</label>
@@ -222,40 +311,6 @@
                         <button class="btn btn-primary" type="submit">{{ __('app.Save') }}</button>
                     </div>
                 </div>
-                <div class="tab-pane fade" id="v-pills-admob" role="tabpanel" aria-labelledby="v-pills-admob-tab">
-                    <!-- Admob Settings -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0">Admob Ad Units</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label>Admob Banner Ad Unit : Android</label>
-                                    <input type="text" class="form-control" name="admob_banner" value="{{ $appdata->admob_banner }}">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label>Admob Interstitial Ad Unit : Android</label>
-                                    <input type="text" class="form-control" name="admob_int" value="{{ $appdata->admob_int }}">
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label>Admob Banner Ad Unit : iOS</label>
-                                    <input type="text" class="form-control" name="admob_banner_ios" value="{{ $appdata->admob_banner_ios }}">
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label>Admob Interstitial Ad Unit : iOS</label>
-                                    <input type="text" class="form-control" name="admob_int_ios" value="{{ $appdata->admob_int_ios }}">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Save Button -->
-                    <div class="text-left">
-                        <button class="btn btn-primary" type="submit">{{ __('app.Save') }}</button>
-                    </div>
-                </div>
                 <div class="tab-pane fade" id="v-pills-deep-link" role="tabpanel" aria-labelledby="v-pills-deep-link-tab">
                     <!-- Deep Linking Settings -->
                     <div class="card">
@@ -303,6 +358,7 @@
                                 </div>
                                 <div class="card-body px-4">
                                     <form id="androidDeepLinkingForm" method="POST">
+                                        @csrf
                                         <div class="row">
                                             <div class="mb-3">
                                                 <label for="package_name" class="form-label">
@@ -356,6 +412,7 @@
                                 </div>
                                 <div class="card-body px-4">
                                     <form id="iOSDeepLinkingForm" method="POST">
+                                        @csrf
                                         <div class="row">
                                             <div class="mb-3">
                                                 <label for="package_name_ios" class="form-label">{{ __('Bundle Id / Package Name')}}
@@ -440,7 +497,7 @@
 
 </form>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     // Add new SHA field
     $("#addSha").on("click", function() {
         let field = `

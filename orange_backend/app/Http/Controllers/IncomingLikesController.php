@@ -17,6 +17,8 @@ class IncomingLikesController extends Controller
         $hidden=array_filter(explode(',', (string)$me->hidden_user_ids));
         $blocked=array_filter(explode(',', (string)$me->blocked_users));
         $query=DB::table('like_profiles as l')->join('users as u','u.id','=','l.my_user_id')
+            ->whereIn('u.id',\App\Services\ProfileVisibility::query($me)->select('users.id'))
+            ->whereNotExists(fn($q)=>$q->selectRaw('1')->from('like_profiles as outgoing')->whereColumn('outgoing.user_id','u.id')->where('outgoing.my_user_id',$me->id))
             ->where('l.user_id',$me->id)->where('u.is_block',0)->where('u.anonymous',0)
             ->whereNotIn('u.id',array_merge($hidden,$blocked,[$me->id]))
             ->whereRaw('NOT FIND_IN_SET(?, COALESCE(u.blocked_users, ?))',[(string)$me->id,''])
@@ -37,7 +39,7 @@ class IncomingLikesController extends Controller
         $data=$rows->take(20)->map(function ($u) use ($mine) {
             $common=array_values(array_intersect($mine,array_filter(explode(',',(string)$u->interests))));
             return ['id'=>(int)$u->id,'fullname'=>$u->fullname,'username'=>$u->username,
-                'age'=>\Carbon\Carbon::parse($u->dob)->age,'bio'=>$u->bio,'interests'=>$u->interests,
+                'age'=>(\App\Services\PremiumAccess::plan($u->id)!=='free' && DB::table('premium_usage')->where('user_id',$u->id)->value('hide_age')) ? null : \Carbon\Carbon::parse($u->dob)->age,'bio'=>$u->bio,'interests'=>$u->interests,
                 'relationship_goal_id'=>$u->relationship_goal_id,'is_verified'=>(int)$u->is_verified,
                 'star'=>(bool)$u->star,'common_interests'=>$common,'is_like'=>false,
                 'images'=>Images::where('user_id',$u->id)->get(['id','user_id','image'])];

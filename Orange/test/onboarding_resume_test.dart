@@ -25,4 +25,13 @@ void main() {
     expect(model.images.length, 1);
     expect(model.userData?.city, 'Kampala');
   });
+  test('missing or invalid saved birthdays do not crash or count as confirmed', () {
+    for (final dob in ['', 'invalid']) {
+      final model = CreateProfileScreenViewModel();
+      model.init(UserData.fromJson({'id': 39, 'dob': dob}));
+      expect(model.dobConfirmed, isFalse);
+      expect(model.selectedDob.year, DateTime.now().year - 18);
+      model.dispose();
+    }
+  });
 }

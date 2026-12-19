@@ -45,7 +45,9 @@ class SearchScreenViewModel extends BaseViewModel {
       () {
         if (scrollController.offset >=
                 scrollController.position.maxScrollExtent &&
-            !isLoading) {
+            !isLoading &&
+            hasMore &&
+            searchError == null) {
           if (selectedTab.isEmpty) {
             getSearchByUser();
           } else {
@@ -56,50 +58,57 @@ class SearchScreenViewModel extends BaseViewModel {
     );
   }
 
-  void getSearchByUser() async {
+  bool _closed = false;
+  int _generation = 0;
+  String? searchError;
+  bool hasMore = true;
+  void getSearchByUser() => _search();
+  void getSearchById(int interestId) => _search(interestId: interestId);
+  void retry() =>
+      selectedTab.isEmpty ? getSearchByUser() : getSearchById(selectedTabId);
+  void _search({int? interestId}) {
+    final generation = ++_generation;
+    final query = searchController.text;
+    final offset = searchUsers.length;
+    final owner = SessionManager.instance.getUserID();
     isLoading = true;
+    searchError = null;
     notifyListeners();
-
     _timer?.cancel();
     _timer = Timer(const Duration(milliseconds: 300), () async {
-      final response = await ApiProvider().searchUser(
-        searchKeyword: searchController.text,
-        start: searchUsers.length,
-      );
-      if (response.data != null) {
-        for (var element in response.data!) {
-          if (!searchUsers.any((user) => user.id == element.id)) {
-            searchUsers.add(element);
-          }
+      try {
+        List<UserData> rows;
+        if (interestId == null) {
+          final response = await ApiProvider()
+              .searchUser(searchKeyword: query, start: offset)
+              .timeout(const Duration(seconds: 15));
+          if (response.status != true)
+            throw StateError(response.message ?? 'Search unavailable');
+          rows = response.data ?? [];
+        } else {
+          final response = await ApiProvider()
+              .searchUserById(
+                  searchKeyword: query, interestId: interestId, start: offset)
+              .timeout(const Duration(seconds: 15));
+          if (response.status != true)
+            throw StateError(response.message ?? 'Search unavailable');
+          rows = response.data ?? [];
+        }
+        if (_closed ||
+            generation != _generation ||
+            owner != SessionManager.instance.getUserID()) return;
+        final known = searchUsers.map((u) => u.id).toSet();
+        searchUsers.addAll(rows.where((u) => known.add(u.id)));
+        hasMore = rows.isNotEmpty;
+      } catch (_) {
+        if (!_closed && generation == _generation)
+          searchError = 'Search could not load. Your query is kept.';
+      } finally {
+        if (!_closed && generation == _generation) {
+          isLoading = false;
+          notifyListeners();
         }
       }
-
-      isLoading = false;
-      notifyListeners();
-    });
-  }
-
-  void getSearchById(int interestId) async {
-    isLoading = true;
-    notifyListeners();
-    _timer?.cancel();
-    _timer = Timer(const Duration(milliseconds: 300), () async {
-      ApiProvider()
-          .searchUserById(
-              searchKeyword: searchController.text,
-              interestId: interestId,
-              start: searchUsers.length)
-          .then((value) {
-        List<String> list =
-            searchUsers.map((e) => e.id?.toString() ?? '').toList();
-        value.data?.forEach((element) {
-          if (!list.contains(element.id?.toString())) {
-            searchUsers.add(element);
-          }
-        });
-        isLoading = false;
-        notifyListeners();
-      });
     });
   }
 
@@ -109,13 +118,20 @@ class SearchScreenViewModel extends BaseViewModel {
     } else {
       selectedTab = '';
       searchUsers = [];
+      hasMore = true;
       getSearchByUser();
       notifyListeners();
     }
   }
 
+  void clearSearch() {
+    searchController.clear();
+    onSearchingUser('');
+  }
+
   void onSearchingUser(String value) {
     searchUsers = [];
+    hasMore = true;
     if (searchController.text.isEmpty) {
       searchController.clear();
     }
@@ -134,6 +150,7 @@ class SearchScreenViewModel extends BaseViewModel {
     selectedTab = value.title ?? '';
     selectedTabId = value.id ?? -1;
     searchUsers = [];
+    hasMore = true;
     getSearchById(selectedTabId);
     notifyListeners();
   }
@@ -142,9 +159,11 @@ class SearchScreenViewModel extends BaseViewModel {
     Get.to(() => UserDetailScreen(userData: data));
   }
 
-
   @override
   void dispose() {
+    _closed = true;
+    _generation++;
+    searchController.dispose();
     scrollController.dispose();
     _timer?.cancel();
     super.dispose();

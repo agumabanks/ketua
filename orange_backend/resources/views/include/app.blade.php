@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-    <title>{!! Session::get('app_name') !!}</title>
+    <title>{{ Session::get('app_name', 'KETUA') }} · Admin</title>
     {{-- Jquery --}}
     <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> -->
     <script src="{{ asset('asset/js/jquery-3.7.1.min.js') }}"></script>
@@ -23,189 +23,21 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css" />
     <link rel="stylesheet" href="{{ asset('asset/style/app.css') }}">
     <link rel="stylesheet" href="{{ asset('asset/css/style.css') }}">
+    {{-- Tier A admin module shell — shared tokens for all admin surfaces --}}
+    <link rel="stylesheet" href="{{ asset('asset/css/tierA.css') }}?v=20261013-1">
+    <link rel="stylesheet" href="{{ asset('asset/css/admin-workspace.css') }}?v={{ filemtime(public_path('asset/css/admin-workspace.css')) }}">
 
+    <link rel="stylesheet" href="{{ asset('asset/css/admin-launcher.css') }}?v={{ filemtime(public_path('asset/css/admin-launcher.css')) }}">
 </head>
 
-<body>
+<body class="admin-workspace">
+    <a class="admin-skip" href="#admin-main">Skip to content</a>
     <div class="loader"></div>
     <div id="app">
         <div class="main-wrapper main-wrapper-1">
-            <div class="navbar-bg"></div>
-            <nav class="navbar navbar-expand-lg main-navbar sticky">
-                <div class="form-inline mr-auto">
-                    <ul class="navbar-nav mr-3">
-                        <li>
-                            <a href="#" data-toggle="sidebar" class="nav-link nav-link-lg collapse-btn">
-                                <i data-feather="align-justify"></i>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-                <ul class="navbar-nav navbar-right">
-                    <li class="dropdown">
-                        <a href="#" data-toggle="dropdown" class="nav-link dropdown-toggle nav-link-lg nav-link-user">
-                            <span class="d-sm-none d-lg-inline-block btn btn-light"> {{ __('app.Logout') }} </span>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-right pullDown">
-                            <a href="{{ route('logout') }}" class="dropdown-item has-icon text-danger">
-                                <i class="fas fa-sign-out-alt"></i>
-                                {{ __('app.Logout') }}
-                            </a>
-                        </div>
-                    </li>
-                </ul>
-            </nav>
-            <div class="main-sidebar sidebar-style-2">
-                <aside id="sidebar-wrapper">
-                    <div class="sidebar-brand">
-                        <a href="{{ route('index') }}">
-                            <span class="logo-name"> {!! Session::get('app_name') !!} </span>
-                        </a>
-                    </div>
-                    <ul class="sidebar-menu">
-<li><a href="{{route('premiumCommerce')}}"><i data-feather="star"></i><span>Premium, ads & paid content</span></a></li>
-<li><a href="{{route('planCatalog')}}"><i data-feather="credit-card"></i><span>Plans & currencies</span></a></li>
-<li><a href="{{route('earnings.admin')}}"><i data-feather="credit-card"></i><span>Earnings & withdrawals</span></a></li>
-<li><a href="{{ route('places.admin') }}"><i data-feather="map-pin"></i><span>Places &amp; reservations</span></a></li>
-<li><a href="{{ route('experiences.admin') }}"><i data-feather="calendar"></i><span>Experiences & tickets</span></a></li>
-                        <li class="sideBarli indexSideA">
-                            <a href="{{ route('index') }}" class="nav-link">
-                                <i class="fas fa-tachometer-alt pt-1"></i>
-                                <span> {{ __('app.Dashboard') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli usersSideA">
-                            <a href="{{ route('users') }}" class="nav-link">
-                                <i class="fas fa-users"></i>
-                                <span>{{ __('app.Users') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli postSideA">
-                            <a href="{{ route('posts') }}" class="nav-link">
-                                <i class="fas fa-image"></i>
-                                <span> {{ __('app.Posts') }} </span>
-                            </a>
-                        </li>
-                        <li class="sideBarli storySideA">
-                            <a href="{{ route('viewStories') }}" class="nav-link">
-                                <i class="fas fa-compact-disc"></i>
-                                <span> {{ __('stories') }} </span>
-                            </a>
-                        </li>
-                        <hr>
-                        <li class="sideBarli onboardingSideA">
-                            <a href="{{ route('onboarding') }}" class="nav-link">
-                                <i class="fas fa-handshake"></i>
-                                <span>{{ __('app.Onboarding') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli interestsSideA">
-                            <a href="{{ route('interest') }}" class="nav-link">
-                                <i class="fas fa-heart"></i>
-                                <span>{{ __('app.Interests') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli relationshipGoalSideA">
-                            <a href="{{ route('relationshipGoals') }}" class="nav-link">
-                                <i class="fas fa-bullseye"></i>
-                                <span>{{ __('app.RelationshipGoals') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli religionSideA">
-                            <a href="{{ route('religions') }}" class="nav-link">
-                                <i class="fas fa-cross"></i>
-                                <span>{{ __('app.Religions') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli languageSideA">
-                            <a href="{{ route('languages') }}" class="nav-link">
-                                <i class="fas fa-language"></i>
-                                <span>{{ __('app.Languages') }}</span>
-                            </a>
-                        </li>
-                        <hr>
-                        <li class="sideBarli liveapplicationSideA">
-                            <a href="{{ route('liveapplication') }}" class="nav-link">
-                                <i class="fas fa-rss"></i>
-                                <span>{{ __('app.Live_applications') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli livehistorySideA">
-                            <a href="{{ route('livehistory') }}" class="nav-link">
-                            <i class="fas fa-life-ring"></i>
-                                <span>{{ __('app.Live_History') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli redeemrequestsSideA">
-                            <a href="{{ route('redeemrequests') }}" class="nav-link"><i class="fas fa-university"></i><span>{{ __('app.Redeem_Requests') }}</span></a>
-                        </li>
-                        {{-- <li class="sideBarli packageSideA">
-                            <a href="{{ route('package') }}" class="nav-link">
-                        <i class="fas fa-box"></i>
-                        <span>{{ __('app.Subscriptions') }}</span>
-                        </a>
-                        </li> --}}
-                        <li class="sideBarli diamondpackSideA">
-                            <a href="{{ route('diamondpacks') }}" class="nav-link">
-                                <i class="fas fa-box"></i>
-                                <span>{{ __('app.Diamond_packs') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli giftSideA">
-                            <a href="{{ route('gifts') }}" class="nav-link">
-                                <i class="fas fa-gift"></i>
-                                <span>{{ __('app.Gifts') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli verificationRequestSideA">
-                            <a href="{{ route('verificationrequests') }}" class="nav-link">
-                                <i class="fas fa-check-circle"></i>
-                                <span>{{ __('app.Verification') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli reportSideA">
-                            <a href="{{ route('report') }}" class="nav-link">
-                                <i class="fas fa-question"></i>
-                                <span>{{ __('app.Report') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli notificationSideA">
-                            <a href="{{ route('notifications') }}" class="nav-link">
-                                <i class="fas fa-bell"></i>
-                                <span>{{ __('app.Notifications') }}</span>
-                            </a>
-                        </li>
-
-                        <li class="sideBarli otherSideA">
-                            <a href="{{ route('setting') }}">
-                                <i class="fas fa-cog pt-1"></i>
-                                <span>{{ __('app.Setting') }}</span>
-                            </a>
-                        </li>
-                        <li class="menu-header">{{ __('Pages') }}</li>
-                        <li class="sideBarli  privacySideA">
-                            <a href="{{ route('viewPrivacy') }}" class="nav-link">
-                                <i class="fas fa-info"></i>
-                                <span>{{ __('Privacy Policy') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli  termsSideA">
-                            <a href="{{ route('viewTerms') }}" class="nav-link">
-                                <i class="fas fa-info"></i>
-                                <span>{{ __('Terms Of Use') }}</span>
-                            </a>
-                        </li>
-                        <li class="sideBarli dataDeletionAdminSideA">
-                            <a href="{{ route('dataDeletion.admin') }}" class="nav-link">
-                                <i class="fas fa-user-shield"></i>
-                                <span>{{ __('Data Deletion Requests') }}</span>
-                            </a>
-                        </li>
-                    </ul>
-                </aside>
-            </div>
+            @include('include.admin-navigation')
             <!-- Main Content -->
-            <div class="main-content">
+            <div class="main-content" id="admin-main" tabindex="-1">
                 @yield('content')
                 <form action="">
                     <input type="hidden" id="user_type" value="{{ session('user_type') }}">
@@ -228,13 +60,14 @@
     <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
     <script src="{{ asset('asset/js/page/datatables.js') }}"></script>
     <script src="{{ asset('asset/js/scripts.js') }}"></script>
-    <script src="{{ asset('asset/script/app.js') }}"></script>
+    <script src="{{ asset('asset/script/app.js') }}?v=20261203-security"></script>
 
 
+    <script src="{{ asset('asset/script/admin-workspace.js') }}?v={{ filemtime(public_path('asset/script/admin-workspace.js')) }}"></script>
     <!-- include summernote css/js -->
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         $('#app_name').keyup(function() {
             let appName = $(this).val();
             $('.logo-name').text(appName);

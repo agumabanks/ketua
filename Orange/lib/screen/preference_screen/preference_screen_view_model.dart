@@ -31,10 +31,19 @@ class PreferenceScreenViewModel extends BaseViewModel {
 
     selectedGenderPref = userData!.genderPreferred;
     selectedAgeRange = RangeValues(
-      (userData?.agePreferredMin ?? AppRes.ageMin).toDouble().clamp(AppRes.ageMin, AppRes.ageMax),
-      (userData?.agePreferredMax ?? AppRes.ageMax).toDouble().clamp((userData?.agePreferredMin ?? AppRes.ageMin).toDouble().clamp(AppRes.ageMin,AppRes.ageMax), AppRes.ageMax),
+      (userData?.agePreferredMin ?? AppRes.ageMin)
+          .toDouble()
+          .clamp(AppRes.ageMin, AppRes.ageMax),
+      (userData?.agePreferredMax ?? AppRes.ageMax).toDouble().clamp(
+          (userData?.agePreferredMin ?? AppRes.ageMin)
+              .toDouble()
+              .clamp(AppRes.ageMin, AppRes.ageMax),
+          AppRes.ageMax),
     );
-    selectedDistance = (userData?.distancePreference ?? AppRes.defaultDistancePreference).toDouble().clamp(0, AppRes.maximumDistancePreference);
+    selectedDistance =
+        (userData?.distancePreference ?? AppRes.defaultDistancePreference)
+            .toDouble()
+            .clamp(1, AppRes.maximumDistancePreference);
 
     notifyListeners();
   }
@@ -57,20 +66,29 @@ class PreferenceScreenViewModel extends BaseViewModel {
   bool saving = false;
   Future<void> onSaveTap() async {
     if (saving) return;
-    saving=true; notifyListeners();
+    saving = true;
+    notifyListeners();
     try {
-    final value = await ApiProvider()
-        .updateProfile(
-      genderPreferred: selectedGenderPref.value,
-      ageMin: selectedAgeRange.start,
-      ageMax: selectedAgeRange.end,
-      distancePreference: selectedDistance,
-    )
-        ;
+      final value = await ApiProvider().updateProfile(
+        genderPreferred: selectedGenderPref.value,
+        ageMin: selectedAgeRange.start,
+        ageMax: selectedAgeRange.end,
+        distancePreference: selectedDistance,
+      );
       if (value.status == true && value.data != null) {
-        SessionManager.instance.setUser(value.data); Get.back(result:true);
-      } else { CommonUI.snackBar(message:value.message??'Could not save preferences.'); }
-    } catch(_) { CommonUI.snackBar(message:'Connection interrupted. Your choices are still here; retry saving.'); }
-    finally { saving=false;notifyListeners(); }
+        SessionManager.instance.setUser(value.data);
+        Get.back(result: true);
+      } else {
+        CommonUI.snackBar(
+            message: value.message ?? 'Could not save preferences.');
+      }
+    } catch (_) {
+      CommonUI.snackBar(
+          message:
+              'Connection interrupted. Your choices are still here; retry saving.');
+    } finally {
+      saving = false;
+      notifyListeners();
+    }
   }
 }

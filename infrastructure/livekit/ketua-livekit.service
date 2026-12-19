@@ -1,0 +1,19 @@
+[Unit]
+Description=KETUA self-hosted LiveKit media
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=ketua-livekit
+Group=ketua-livekit
+ExecStart=/opt/ketua-livekit/livekit-server --config /opt/ketua-livekit/config.yaml
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+LimitNOFILE=65536
+[Install]
+WantedBy=multi-user.target

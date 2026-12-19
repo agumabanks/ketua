@@ -1,0 +1,20 @@
+{
+  "package": "com.sanyu.ketua",
+  "version_name": "1.0.2",
+  "version_code": 4024,
+  "bytes": 190799384,
+  "sha256": "2367ce2e34d1b38bcfe3e63fed452e61144203ae08d237f7df16f1ff9a32bac9",
+  "upload_certificate_sha256": "b9771d8dcf9aa45a69e0c9db809ca74efeec89fe8a2ce5d9a43a8b88d7334450",
+  "zip_integrity": "passed",
+  "private_signing_files_packaged": false,
+  "release_manifest": "passed",
+  "arm64_x86_64_libraries_with_16kb_elf_alignment": 66,
+  "store_publication": "not_uploaded_no_publishing_connection",
+  "ios_build": "not_built_linux_host",
+  "bundletool_validation": "passed",
+  "jar_signature_verification": "passed_with_standard_warnings",
+  "application_source_sha256": "8770971d3e49c0c327377514c667b4e0c362d17788f0e6adf691164ec34ac4ad",
+  "flutter_tests": 40,
+  "backend_tests": 75,
+  "backend_assertions": 386
+}

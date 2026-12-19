@@ -32,13 +32,42 @@ class SearchScreen extends StatelessWidget {
                 viewModel: model,
               ),
               const SizedBox(height: 11),
-              model.isLoading && model.searchUsers.isEmpty
-                  ? Expanded(child: CommonUI.lottieWidget())
-                  : UserList(
-                      controller: model.scrollController,
-                      userList: model.searchUsers,
-                      onUserTap: model.onUserTap,
-                    ),
+              if (model.searchError != null)
+                TextButton(
+                    onPressed: model.retry,
+                    child: Text('${model.searchError} Retry')),
+              if (!model.isLoading &&
+                  model.searchError == null &&
+                  model.searchUsers.isEmpty)
+                Expanded(
+                    child: Center(
+                        child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.search_off_rounded, size: 44),
+                    const SizedBox(height: 12),
+                    const Text('No people found',
+                        style: TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    const Text('Try another name or clear your search.',
+                        textAlign: TextAlign.center),
+                    if (model.searchController.text.isNotEmpty)
+                      TextButton(
+                          onPressed: model.clearSearch,
+                          child: const Text('Clear search')),
+                  ]),
+                ))),
+              if (model.isLoading ||
+                  model.searchError != null ||
+                  model.searchUsers.isNotEmpty)
+                model.isLoading && model.searchUsers.isEmpty
+                    ? Expanded(child: CommonUI.lottieWidget())
+                    : UserList(
+                        controller: model.scrollController,
+                        userList: model.searchUsers,
+                        onUserTap: model.onUserTap,
+                      ),
               const SizedBox(height: 10),
             ],
           ),

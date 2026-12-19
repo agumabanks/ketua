@@ -1,0 +1,53 @@
+{
+    "room": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+    "private": true,
+    "cover_status": "approved",
+    "wallets": [
+        {
+            "id": 50,
+            "wallet": "1440",
+            "total_collected": "440"
+        },
+        {
+            "id": 51,
+            "wallet": "660",
+            "total_collected": null
+        }
+    ],
+    "requests": [
+        {
+            "id": "51162ff1-1062-4ccc-8ecf-df52abccae2c",
+            "sender_id": 51,
+            "recipient_id": 50,
+            "topic": "QA acoustic VIP",
+            "status": "scheduled",
+            "experience_id": 7
+        }
+    ],
+    "events": [
+        {
+            "id": 5,
+            "title": "QA live review",
+            "category": "live",
+            "private": 0,
+            "review_status": "approved",
+            "starts_at": "2026-11-03 00:10:32"
+        },
+        {
+            "id": 6,
+            "title": "QA creator stage",
+            "category": "live",
+            "private": 0,
+            "review_status": "approved",
+            "starts_at": "2026-11-03 00:42:55"
+        },
+        {
+            "id": 7,
+            "title": "QA acoustic VIP",
+            "category": "live",
+            "private": 1,
+            "review_status": "approved",
+            "starts_at": "2026-11-03 01:58:49"
+        }
+    ]
+}

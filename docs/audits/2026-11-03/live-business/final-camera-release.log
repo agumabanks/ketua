@@ -1,0 +1,56 @@
+6-Number of public camera devices visible to API1: 2
+7-    Device 0 maps to "0"
+8-    Device 1 maps to "1"
+9:Active Camera Clients:
+10-[]
+11-Allowed user IDs: 0
+12-
+13-== Camera service events log (most recent at top): ==
+14:  11-03 05:27:10 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+15:  11-03 05:24:47 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+16:  11-03 05:23:45 : DISCONNECT device 0 client for package com.sanyu.ketua.qa (PID 10082)
+17:  11-03 05:23:20 : CONNECT device 0 client for package com.sanyu.ketua.qa (PID 10082)
+18:  11-03 05:23:20 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+19:  11-03 05:23:16 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+20:  11-03 05:23:07 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+21:  11-03 05:22:35 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+22:  11-03 05:21:13 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+23:  11-03 05:19:51 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 10082)
+24:  11-03 05:12:14 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 5161)
+25:  11-03 05:03:59 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 5161)
+26:  11-03 04:58:19 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 32013)
+27-  11-03 04:58:19 : DIED client(s) with PID 1218, reason: (Binder died unexpectedly)
+28:  11-03 04:58:16 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 32013)
+29:  11-03 04:42:03 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 25926)
+30:  11-03 04:36:49 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 25926)
+31:  11-03 04:03:21 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 18198)
+32:  11-03 03:58:42 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 18198)
+33:  11-03 03:56:08 : DISCONNECT device 0 client for package com.sanyu.ketua.qa (PID 0)
+34-  11-03 03:56:07 : DIED client(s) with PID 1218, reason: (Binder died unexpectedly)
+35:  11-03 03:53:00 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 11010)
+36:  11-03 03:46:03 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 11010)
+37:  11-03 03:45:51 : CONNECT device 0 client for package com.sanyu.ketua.qa (PID 11010)
+38:  11-03 03:45:51 : DISCONNECT device 0 client for package com.sanyu.ketua.qa (PID 11010)
+39:  11-03 03:44:10 : CONNECT device 0 client for package com.sanyu.ketua.qa (PID 11010)
+40:  11-03 03:44:09 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 11010)
+41:  11-03 03:43:01 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 11010)
+42:  11-03 03:26:04 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 2280)
+43:  11-03 03:10:37 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 2280)
+44:  11-03 01:40:27 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 9366)
+45:  11-03 01:35:08 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 9366)
+46:  11-03 01:27:03 : DISCONNECT device 1 client for package com.sanyu.ketua.qa (PID 15842)
+47:  11-03 01:24:25 : CONNECT device 1 client for package com.sanyu.ketua.qa (PID 15842)
+48-  11-02 23:31:33 : DISCONNECT device 0 client for package com.tinder (PID 24696)
+49-  11-02 23:31:31 : CONNECT device 0 client for package com.tinder (PID 24696)
+50-  11-02 18:58:26 : DISCONNECT device 0 client for package com.oppo.camera (PID 6502)
+51-  11-02 18:58:22 : CONNECT device 0 client for package com.oppo.camera (PID 6502)
+52-  11-02 18:41:29 : Torch for camera id 0 turned off for client PID 1593
+53-  11-02 18:41:28 : Torch for camera id 0 turned on for client PID 1593
+54-  11-02 18:41:27 : Torch for camera id 0 turned off for client PID 1593
+55-  11-02 18:41:27 : Torch for camera id 0 turned on for client PID 1593
+56-  11-02 18:41:26 : Torch for camera id 0 turned off for client PID 1593
+57-  11-02 18:41:26 : Torch for camera id 0 turned on for client PID 1593
+58-  11-02 18:41:25 : Torch for camera id 0 turned off for client PID 1593
+59-  11-02 18:41:25 : Torch for camera id 0 turned on for client PID 1593
+60-  11-02 18:41:24 : Torch for camera id 0 turned off for client PID 1593
+61-  11-02 18:41:24 : Torch for camera id 0 turned on for client PID 1593

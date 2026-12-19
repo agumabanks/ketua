@@ -1,6 +1,6 @@
 @extends('include.app')
 @section('header')
-    <script src="{{ asset('asset/script/package.js') }}"></script>
+    <script src="{{ asset('asset/script/package.js') }}?v=20261203-security"></script>
 @endsection
 @section('content')
     <div class="modal fade" id="addcat" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">

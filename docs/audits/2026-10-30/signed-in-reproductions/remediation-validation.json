@@ -1,0 +1,17 @@
+{
+  "version": "1.0.2+4024",
+  "application_source_sha256": "8770971d3e49c0c327377514c667b4e0c362d17788f0e6adf691164ec34ac4ad",
+  "backend_tests": 75,
+  "backend_assertions": 386,
+  "flutter_tests": 40,
+  "analysis_errors": 0,
+  "analysis_warnings": 0,
+  "migration": "2026_10_30_210000_mobile_reliability",
+  "admin_browser_pages": 8,
+  "production_view_renders": 8,
+  "physical_device": "OPPO",
+  "installed_device_build": 4022,
+  "new_build_installed_on_device": false,
+  "outbound_payouts_automated": false,
+  "withdrawals_enabled_changed": false
+}

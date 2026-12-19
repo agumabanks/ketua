@@ -1,0 +1,91 @@
+{
+    "at": "2026-11-03T00:46:21+00:00",
+    "room": {
+        "id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+        "host_id": 50,
+        "title": "QA creator stage",
+        "private": 0,
+        "experience_id": 6,
+        "status": "open",
+        "ends_at": "2026-11-03 02:42:55",
+        "host_seen_at": "2026-11-03 00:46:05",
+        "created_at": "2026-11-03 00:42:55",
+        "updated_at": "2026-11-03 00:46:05",
+        "comments_enabled": 1
+    },
+    "members": [
+        {
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 50,
+            "invited": 0,
+            "created_at": "2026-11-03 00:42:56",
+            "updated_at": "2026-11-03 00:42:56",
+            "admitted_at": "2026-11-03 00:42:56",
+            "chat_muted": 0,
+            "removed": 0
+        },
+        {
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "invited": 0,
+            "created_at": "2026-11-03 00:44:20",
+            "updated_at": "2026-11-03 00:44:20",
+            "admitted_at": "2026-11-03 00:44:20",
+            "chat_muted": 0,
+            "removed": 0
+        }
+    ],
+    "events": [
+        {
+            "id": 1,
+            "room_id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "user_id": 51,
+            "type": "comment",
+            "body": "Great audio and video",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 00:45:06",
+            "updated_at": "2026-11-03 00:45:06"
+        }
+    ],
+    "gifts": [],
+    "wallets": [
+        {
+            "id": 50,
+            "wallet": "1080",
+            "total_collected": "80",
+            "qa_coin_mode": 1
+        },
+        {
+            "id": 51,
+            "wallet": "1020",
+            "total_collected": null,
+            "qa_coin_mode": 1
+        }
+    ],
+    "tickets": [
+        {
+            "id": 3,
+            "experience_id": 6,
+            "user_id": 51,
+            "ticket_code": "7673f948-9648-46c3-9df8-0e7a3464471e",
+            "status": "confirmed",
+            "created_at": "2026-11-03 00:44:17",
+            "updated_at": "2026-11-03 00:44:17",
+            "checked_in_at": null,
+            "payment_order_id": "4f205fdc-b364-41e0-8b39-08795bd7b60e"
+        }
+    ],
+    "qa_cash": [
+        {
+            "user_id": 50,
+            "pending_minor": 0
+        },
+        {
+            "user_id": 51,
+            "pending_minor": 0
+        }
+    ]
+}

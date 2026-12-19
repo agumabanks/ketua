@@ -1,0 +1,10 @@
+{
+  "lib/common/ketua_navigation.dart": true,
+  "lib/common/button/app_back_button.dart": true,
+  "lib/common/button/round_icon_button.dart": true,
+  "lib/screen/self_hosted_live/live_rooms_screen.dart": true,
+  "lib/service/bootstrap_data.dart": true,
+  "lib/screen/message_screen/server_chat_screen.dart": true,
+  "lib/common/dashboard_top_bar.dart": true,
+  "lib/screen/like_profiles_screen/incoming_likes_screen.dart": true
+}

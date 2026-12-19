@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
@@ -6,7 +7,6 @@ import 'package:get/get.dart';
 import 'package:ketua_ui/common/custom_image.dart';
 import 'package:ketua_ui/generated/l10n.dart';
 import 'package:ketua_ui/screen/user_report_screen/report_sheet_view_model.dart';
-import 'package:ketua_ui/utils/asset_res.dart';
 import 'package:ketua_ui/utils/color_res.dart';
 import 'package:ketua_ui/utils/font_res.dart';
 import 'package:ketua_ui/utils/style_res.dart';
@@ -19,7 +19,8 @@ class ReportCard extends StatelessWidget {
   final ReportSheetViewModel model;
   final int reportType;
 
-  const ReportCard({super.key,
+  const ReportCard(
+      {super.key,
       required this.fullName,
       required this.profileImage,
       required this.address,
@@ -48,22 +49,21 @@ class ReportCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                    InkWell(
-                      onTap: () {
-                        Get.back();
-                      },
-                      child: Image.asset(AssetRes.backArrow,
-                          height: 25, width: 25),
-                    ),
+                    AppBackButton(
+                        onPressed: () => Get.back(), color: ColorRes.white),
                     Center(
-                      child: Text(
-                          reportType == 1
-                              ? S.current.reportUser
-                              : S.of(context).reportPost,
-                          style: const TextStyle(
-                              color: ColorRes.white,
-                              fontFamily: FontRes.bold,
-                              fontSize: 16)),
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 64),
+                          child: Text(
+                              reportType == 1
+                                  ? S.current.reportUser
+                                  : S.of(context).reportPost,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: ColorRes.white,
+                                  fontFamily: FontRes.bold,
+                                  fontSize: 16))),
                     )
                   ],
                 ),
@@ -125,9 +125,10 @@ class ReportCard extends StatelessWidget {
                                                       TextOverflow.ellipsis,
                                                 ),
                                               ),
-                                              Text(' ($age) ',
-                                                  style: const TextStyle(
-                                                      color: ColorRes.white)),
+                                              if (age != null)
+                                                Text(' ($age) ',
+                                                    style: const TextStyle(
+                                                        color: ColorRes.white)),
                                             ],
                                           ),
                                           Text(address,

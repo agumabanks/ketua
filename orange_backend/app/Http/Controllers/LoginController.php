@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Admin;
 use App\Models\AppData;
+use App\Models\DataDeletionRequest;
 use App\Models\DiamondPacks;
 use App\Models\Gifts;
 use App\Models\GlobalFunction;
@@ -38,6 +39,7 @@ class LoginController extends Controller
         $reports = Report::count();
         $interests = Interest::count();
         $totalPosts = Post::count();
+        $pendingDeletions = DataDeletionRequest::where('status', 'pending')->count();
         return view('index')->with([
             'totalUsers' => $totalUsers,
             'liveStreamUsers' => $liveStreamUsers,
@@ -51,14 +53,13 @@ class LoginController extends Controller
             'reports' => $reports,
             'interests' => $interests,
             'totalPosts' => $totalPosts,
+            'pendingDeletions' => $pendingDeletions,
         ]);
     }
-    function login()
+    public function login(Request $request)
     {
-        Artisan::call('storage:link');
-
-        if (Session::get('user_name')) {
-            return redirect('index');
+        if ($request->hasSession() && \App\Services\AdminMfa::verified($request)) {
+            return redirect()->route(\App\Models\Admin::isMarketingType($request->session()->get('user_type')) ? 'marketing.dashboard' : 'index');
         }
 
         return  view('login.login');
@@ -93,18 +94,22 @@ class LoginController extends Controller
 
     public function checkLogin(Request $request)
     {
+        $request->validate(['user_name'=>'required|string|max:255', 'user_password'=>'required|string|max:1024']);
         $data = Admin::where('user_name', $request->user_name)->first();
 
         // K14: passwords are bcrypt hashes. Legacy rows still hold a reversible
         // Crypt blob — those are accepted once and transparently upgraded to
         // bcrypt on successful login, so the reversible form is phased out.
         if ($data && $this->verifyAdminPassword($data, $request->user_password)) {
-            $request->session()->put('user_name', $data['user_name']);
-            $request->session()->put('user_type', $data['user_type']);
-
+            if (!in_array((int) $data->user_type, [Admin::TYPE_ADMIN, Admin::TYPE_MARKETING], true)) {
+                return response()->json(['status' => false, 'message' => 'Invalid credentials'], 401);
+            }
+            \App\Services\AdminMfa::begin($request, $data);
             return response()->json([
                 'status' => true,
-                'message' => 'Login successful'
+                'mfa_required' => true,
+                'redirect' => route('admin.mfa'),
+                'message' => 'Continue with your authenticator.'
             ]);
         }
 
@@ -169,14 +174,12 @@ class LoginController extends Controller
             return GlobalFunction::sendSimpleResponse(false, 'Admin user not found.');
         }
 
-        // Verify the current password before allowing a change.
-        $currentOk = false;
-        try {
-            $currentOk = hash_equals(Crypt::decrypt($admin->user_password), $request->current_password);
-        } catch (\Throwable $e) {
-            $currentOk = false;
-        }
-        if (!$currentOk) {
+        // Verify the current password before allowing a change. Use the same
+        // dual-mode verifier as login (bcrypt OR legacy Crypt) so this works
+        // regardless of how the stored password is encoded. The previous
+        // Crypt::decrypt()-only check always failed on bcrypt hashes, making
+        // password change impossible.
+        if (!$this->verifyAdminPassword($admin, (string) $request->current_password)) {
             return GlobalFunction::sendSimpleResponse(false, 'Current password is incorrect.');
         }
 
@@ -188,9 +191,8 @@ class LoginController extends Controller
 
     function logout()
     {
-        session()->pull('user_name');
-        session()->pull('user_password');
-        session()->pull('user_type');
+        session()->invalidate();
+        session()->regenerateToken();
         return  redirect(url('/admin/login'));
     }
 

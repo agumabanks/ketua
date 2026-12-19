@@ -233,6 +233,7 @@ class PostController extends Controller
                 ->get()
                 ->pluck('user');
 
+            $followingUsers = \App\Services\ProfileVisibility::query(auth('app_users')->user(), Users::with('images'))->whereIn('id', $followingUsers->filter()->pluck('id'))->get();
             foreach ($followingUsers as $followingUser) {
                 $stories = Story::where('user_id', $followingUser->id)
                     ->where('created_at', '>=', now()->subDay()->toDateTimeString())
@@ -363,7 +364,7 @@ class PostController extends Controller
         $validator = Validator::make($request->all(), [
             'user_id' => 'required',
             'post_id' => 'required',
-            'description' => 'required',
+            'description' => 'required|string|max:5000',
         ]);
 
         if ($validator->fails()) {
@@ -372,6 +373,8 @@ class PostController extends Controller
             return response()->json(['status' => false, 'message' => $msg]);
         }
 
+        $owner = Users::find(Post::where('id', $request->post_id)->value('user_id'));
+        if (!\App\Services\ProfileVisibility::allows(auth('app_users')->user(), $owner)) return response()->json(['status'=>false,'message'=>'Post unavailable.'],404);
         $user = Users::where('id', $request->user_id)->where('is_block', 0)->first();
 
         if ($user) {
@@ -434,7 +437,10 @@ class PostController extends Controller
             return response()->json(['status' => false, 'message' => $msg]);
         }
 
+        $owner = Users::find(Post::where('id', $request->post_id)->value('user_id'));
+        if (!\App\Services\ProfileVisibility::allows(auth('app_users')->user(), $owner)) return response()->json(['status'=>false,'message'=>'Post unavailable.'],404);
         $fetchComment = Comment::where('post_id', $request->post_id)
+                ->whereIn('user_id', function ($q) { $visible = \App\Services\ProfileVisibility::query(auth('app_users')->user())->select('id'); $q->select('id')->from('users')->where('id', auth('app_users')->id())->orWhereIn('id', $visible->toBase()); })
             ->with(['user', 'user.stories', 'user.images'])
             ->whereRelation('user', 'is_block', 0)
             ->orderBy('id', 'DESC')
@@ -507,6 +513,8 @@ class PostController extends Controller
             return response()->json(['status' => false, 'message' => $msg]);
         }
 
+        $owner = Users::find(Post::where('id', $request->post_id)->value('user_id'));
+        if (!\App\Services\ProfileVisibility::allows(auth('app_users')->user(), $owner)) return response()->json(['status'=>false,'message'=>'Post unavailable.'],404);
         $user = Users::where('is_block', 0)
             ->where('id', $request->user_id)
             ->first();
@@ -575,6 +583,8 @@ class PostController extends Controller
             $msg = $messages[0];
             return response()->json(['status' => false, 'message' => $msg]);
         }
+        $owner = Users::find(Post::where('id', $request->post_id)->value('user_id'));
+        if (!\App\Services\ProfileVisibility::allows(auth('app_users')->user(), $owner)) return response()->json(['status'=>false,'message'=>'Post unavailable.'],404);
         $user = Users::where('is_block', 0)
             ->where('id', $request->user_id)
             ->first();
@@ -619,8 +629,8 @@ class PostController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'post_id' => 'required',
-            'reason' => 'required',
-            'description' => 'required',
+            'reason' => 'required|string|max:1000',
+            'description' => 'required|string|max:5000',
         ]);
 
         if ($validator->fails()) {
@@ -721,9 +731,10 @@ class PostController extends Controller
 
             $myUser = Users::where('id', $request->my_user_id)->first();
             $blockUserIds = Users::where('id', $request->my_user_id)->pluck('blocked_users')->first();
-            $hiddenUserIds = Users::where('id', $request->my_user_id)->pluck('blocked_users')->first();
+            $hiddenUserIds = Users::where('id', $request->my_user_id)->pluck('hidden_user_ids')->first();
 
             $fetchPosts = Post::where('user_id', $request->user_id)
+                ->whereIn('user_id', function ($q) { $visible = \App\Services\ProfileVisibility::query(auth('app_users')->user())->select('id'); $q->select('id')->from('users')->where('id', auth('app_users')->id())->orWhereIn('id', $visible->toBase()); })
                 ->whereNotIn('user_id', explode(',', $blockUserIds))
                 ->whereNotIn('user_id', explode(',', $hiddenUserIds))
                 ->with(['content', 'user', 'user.stories', 'user.images'])
@@ -788,6 +799,7 @@ class PostController extends Controller
             $hiddenUserIds = explode(',', $user->hidden_user_ids);
 
             $hashtagPosts = Post::whereRelation('user', 'is_block', 0)
+                ->whereIn('user_id', function ($q) { $visible = \App\Services\ProfileVisibility::query(auth('app_users')->user())->select('id'); $q->select('id')->from('users')->where('id', auth('app_users')->id())->orWhereIn('id', $visible->toBase()); })
                 ->whereRaw('find_in_set(?, hashtags)', [$request->hashtag])
                 ->whereNotIn('user_id', $blockUserIds)
                 ->whereNotIn('user_id', $hiddenUserIds)
@@ -839,6 +851,7 @@ class PostController extends Controller
             $hiddenUserIds = explode(',', $user->hidden_user_ids);
 
             $post = Post::where('id', $request->post_id)
+                ->whereIn('user_id', function ($q) { $visible = \App\Services\ProfileVisibility::query(auth('app_users')->user())->select('id'); $q->select('id')->from('users')->where('id', auth('app_users')->id())->orWhereIn('id', $visible->toBase()); })
                 ->whereRelation('user', 'is_block', 0)
                 ->whereNotIn('user_id', $blockUserIds)
                 ->whereNotIn('user_id', $hiddenUserIds)

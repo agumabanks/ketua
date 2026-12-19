@@ -24,8 +24,8 @@ class CheckHeader
             return new JsonResponse($data, 500);
         }
 
-        if (isset($_SERVER['HTTP_APIKEY'])) {
-            $providedKey = $_SERVER['HTTP_APIKEY'];
+        if ($request->hasHeader('apikey')) {
+            $providedKey = (string) $request->header('apikey');
             if (hash_equals($apiKey, $providedKey)) {
                 return $next($request);
             }

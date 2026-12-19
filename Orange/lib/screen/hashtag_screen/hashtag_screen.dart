@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ketua_ui/screen/feed_screen/feed_screen_view_model.dart';
@@ -27,15 +28,12 @@ class HashtagScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(10.0),
                 child: Stack(
                   children: [
-                    InkWell(
-                      onTap: Get.back,
-                      child: const Icon(Icons.arrow_back_rounded,
-                          color: ColorRes.davyGrey),
-                    ),
+                    AppBackButton(
+                        onPressed: Get.back, color: ColorRes.davyGrey),
                     Align(
                       alignment: Alignment.center,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 40.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 64.0),
                         child: Text(
                           hashtagName,
                           style: const TextStyle(

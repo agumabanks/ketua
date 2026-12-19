@@ -6,15 +6,18 @@
 
 @section('content')
    
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Interests') }}</h4>
-            <a class="btn btn-primary InterestsaddModalbtn ml-auto" href="" data-bs-toggle="modal"
-                data-bs-target="#addInterest">{{ __('app.AddInterest') }}
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Interests') }}</h4>
+                <p>Interests users select to improve matching</p>
+            </div>
+            <a class="btn btn-light InterestsaddModalbtn" href="" data-bs-toggle="modal"
+                data-bs-target="#addInterest"><i class="fas fa-plus mr-1"></i>{{ __('app.AddInterest') }}
             </a>
         </div>
-        <div class="card-body">
-            <table class="table table-striped w-100" id="interestTable">
+        <div class="card-body tierA-body">
+            <table class="table w-100" id="interestTable">
                 <thead>
                     <tr>
                         <th>{{ __('app.Title') }}</th>

@@ -1,0 +1,12 @@
+[
+  {
+    "device": "adb-7aef1a4c-zWDYI7._adb-tls-connect._tcp",
+    "installed_apk_matches_final_source_verified_apk": true,
+    "sha256": "029fa1eec6dece7add0092c076a78e41e950625ad4dd078b1c740ef3ce7b3eac"
+  },
+  {
+    "device": "192.168.1.65:5555",
+    "installed_apk_matches_final_source_verified_apk": true,
+    "sha256": "029fa1eec6dece7add0092c076a78e41e950625ad4dd078b1c740ef3ce7b3eac"
+  }
+]

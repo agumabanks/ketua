@@ -1,132 +1,30 @@
 @extends('include.app')
 @section('header')
-    <script src="{{ asset('asset/script/users.js') }}"></script>
+<script src="{{ asset('asset/script/admin-users.js') }}?v=20261030-1" defer></script>
 @endsection
-
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <div class="d-flex align-items-center">
-                <h4>{{ __('app.Users') }}</h4>
-                <div class="ms-3 card-tab">
-                    <ul class="nav nav-tabs" id="myTab" role="tablist">
-                        <li role="presentation" class="nav-item">
-                        <a class="nav-link pointer active" href="#Section1"
-                            aria-controls="home" role="tab" data-toggle="tab">{{ __('app.All_Users') }}<span
-                                class="badge badge-transparent total_open_complaint"></span></a>
-                    </li>
-
-                    <li role="presentation" class="nav-item"><a class="nav-link pointer" href="#Section2" role="tab"
-                            data-toggle="tab">{{ __('app.Streamers') }}
-                            <span class="badge badge-transparent total_close_complaint"></span></a>
-                    </li>
-
-                    <li role="presentation" class="nav-item"><a class="nav-link pointer" href="#Section3" role="tab"
-                            data-toggle="tab">{{ __('app.Fake_Users') }}
-                            <span class="badge badge-transparent total_close_complaint"></span></a>
-                    </li>
-                    </ul>
-                </div>
-            </div>
-            <a href="{{ route('addFakeUser') }}" id="add-fake-user" class="ml-auto btn btn-primary">{{ __('app.Add_fake_user') }}</a>
-        </div>
-
-        <div class="card-body">
-
-            <div class="tab" role="tabpanel">
-                <div class="tab-content tabs" id="home">
-                    {{-- Section 1 --}}
-                    <div role="tabpanel" class="tab-pane active" id="Section1">
-                        <table class="table table-striped w-100" id="UsersTable">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('app.User_Image') }}</th>
-                                    <th>{{ __('app.Identity') }}</th>
-                                    <th>{{ __('app.Full_Name') }}</th>
-                                    <th>{{ __('app.Wallet') }}</th>
-                                    <th>{{ __('app.Live_eligible') }}</th>
-                                    <th>{{ __('app.Age') }}</th>
-                                    <th>{{ __('app.Gender') }}</th>
-                                    <th>{{ __('app.BlockUser') }}</th>
-                                    <th>{{ __('app.ViewDetails') }}</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
-                    {{-- Section 2 --}}
-                    <div role="tabpanel" class="tab-pane" id="Section2">
-                        <table class="table table-striped w-100" id="StreamersTable">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('app.User_Image') }}</th>
-                                    <th>{{ __('app.Identity') }}</th>
-                                    <th>{{ __('app.Full_Name') }}</th>
-                                    <th>{{ __('app.Live_eligible') }}</th>
-                                    <th>{{ __('app.Age') }}</th>
-                                    <th>{{ __('app.Gender') }}</th>
-                                    <th>{{ __('app.BlockUser') }}</th>
-                                    <th>{{ __('app.ViewDetails') }}</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
-                    {{-- Section 3 --}}
-                    <div role="tabpanel" class="tab-pane" id="Section3">
-                        <table class="table table-striped w-100" id="FakeUsersTable">
-                            <thead>
-                                <tr>
-                                    <th>{{ __('app.User_Image') }}</th>
-                                    <th>{{ __('app.Full_Name') }}</th>
-                                    <th>{{ __('app.Identity') }}</th>
-                                    <th>{{ __('app.Password') }}</th>
-                                    <th>{{ __('app.Age') }}</th>
-                                    <th>{{ __('app.Gender') }}</th>
-                                    <th>{{ __('app.BlockUser') }}</th>
-                                    <th>{{ __('app.ViewDetails') }}</th>
-                                </tr>
-                            </thead>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Add coins Modal --}}
-    <div class="modal fade" id="addCoinsModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-
-                <h5>{{ __('Add Coins') }}</h5>
-
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-
-                <form action="" method="post" enctype="multipart/form-data" class="add_category" id="addCoinsForm"
-                    autocomplete="off">
-                    @csrf
-
-                    <input type="hidden" name="id" id="userId" value="">
-
-                    <div class="form-group">
-                        <label for="coins">Coins</label>
-                        <input required type="number" class="form-control" id="coins" name="coins"
-                            placeholder="Enter Coin Amount">
-                    </div>
-
-                    <div class="form-group">
-                        <input class="btn btn-primary mr-1" type="submit" value=" {{ __('app.Submit') }}">
-                    </div>
-
-                </form>
-            </div>
-
-        </div>
-    </div>
+<div class="aw-heading"><div><span class="aw-kicker">People</span><h1>Users</h1><p>Find a member, review their profile, and manage account access.</p></div><div class="aw-actions"><a class="btn btn-outline-primary" href="{{ route('earnings.applications') }}">Review earning applications</a><a class="btn btn-light" href="{{ route('addFakeUser') }}">Add demo profile</a></div></div>
+<div class="aw-stats">
+    @foreach(['all'=>['Total users','fas fa-users'],'active'=>['Active accounts','fas fa-user-check'],'verified'=>['Identity verified','fas fa-id-card'],'blocked'=>['Blocked accounts','fas fa-ban']] as $key=>$item)
+    <a class="aw-stat" href="{{ route('users',['status'=>$key]) }}"><span class="aw-stat-top">{{ $item[0] }}<i class="{{ $item[1] }}" aria-hidden="true"></i></span><strong>{{ number_format($counts[$key]) }}</strong><small>{{ $key === 'all' ? 'All registered profiles' : 'View these accounts' }}</small></a>
+    @endforeach
 </div>
+<section class="aw-panel" id="user-directory" data-bulk-url="{{ route('users.bulk') }}">
+    <div class="aw-panel-head"><div><h2>User directory <span class="aw-pill">{{ number_format($users->total()) }} results</span></h2><p>Newest accounts first. Open a profile for contact details, photos, and activity.</p></div></div>
+    <form class="aw-filter" method="get" action="{{ route('users') }}">
+        <div class="aw-search"><label for="user-search">Search people</label><input class="form-control" id="user-search" name="q" placeholder="Name, username, email or user ID" maxlength="100" value="{{ $filter['q'] ?? '' }}"></div>
+        <div><label for="user-status">Account status</label><select class="form-control" id="user-status" name="status">@foreach(['all'=>'All statuses','active'=>'Active','blocked'=>'Blocked','verified'=>'Verified'] as $key=>$label)<option value="{{ $key }}" @selected(($filter['status'] ?? 'all') === $key)>{{ $label }}</option>@endforeach</select></div>
+        <div><label for="user-type">Profile type</label><select class="form-control" id="user-type" name="type">@foreach(['all'=>'All profiles','real'=>'Real users','demo'=>'Demo profiles','hosts'=>'Approved live hosts'] as $key=>$label)<option value="{{ $key }}" @selected(($filter['type'] ?? 'all') === $key)>{{ $label }}</option>@endforeach</select></div>
+        <button class="btn btn-primary" type="submit">Apply filters</button><a href="{{ route('users') }}" class="btn btn-light">Reset</a>
+    </form>
+    @if($errors->any())<div class="alert alert-danger mx-3">{{ $errors->first() }}</div>@endif
+    <div class="aw-bulk"><label class="mb-0"><input type="checkbox" id="select-visible-users" aria-label="Select users on this page"> Select this page</label><span id="selected-user-count">0 selected</span><select id="bulk-user-action" class="form-control form-control-sm" aria-label="Bulk account action"><option value="">Bulk action</option><option value="block">Block accounts</option><option value="unblock">Unblock accounts</option><option value="delete">Delete accounts</option></select><button id="apply-user-action" class="btn btn-light btn-sm" type="button" disabled>Apply</button><span id="bulk-user-status" role="status"></span></div>
+    <div class="aw-table-wrap"><table class="aw-table"><thead><tr><th style="width:34px;"><span class="sr-only">Select</span></th><th>Member</th><th>Account</th><th>Verification</th><th>Coins</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+    @forelse($users as $user)
+    <tr><td><input type="checkbox" class="select-user" value="{{ $user->id }}" aria-label="Select user {{ $user->id }}"></td><td><a class="aw-person" href="{{ route('viewUserDetails',$user->id) }}">@if($user->images->isNotEmpty())<img class="aw-avatar" src="{{ preg_match('~^https?://~i',$user->images->first()->image) ? $user->images->first()->image : url('public/storage/'.ltrim($user->images->first()->image,'/')) }}" alt="" loading="lazy">@else<span class="aw-avatar">{{ mb_strtoupper(mb_substr($user->fullname ?: 'U',0,1)) }}</span>@endif<span><strong>{{ $user->fullname ?: 'Unnamed user' }}</strong><small>{{ $user->username ? '@'.$user->username.' · ' : '' }}#{{ $user->id }}{{ $user->is_fake ? ' · Demo' : '' }}</small></span></a></td>
+    <td><span class="aw-pill {{ $user->is_block ? 'bad' : 'good' }}">{{ $user->is_block ? 'Blocked' : 'Active' }}</span>@if((int)$user->can_go_live===2)<div class="mt-1"><span class="aw-pill">Live host</span></div>@endif</td><td><span class="aw-pill {{ (int)$user->is_verified===2 ? 'good' : 'warn' }}">{{ [0=>'Not verified',1=>'Pending review',2=>'Verified'][(int)$user->is_verified] ?? 'Not verified' }}</span></td><td>{{ number_format((int)$user->wallet) }}</td><td style="white-space:nowrap;color:#8a97a9;">{{ $user->created_at ? \Carbon\Carbon::parse($user->created_at,'UTC')->setTimezone('Africa/Kampala')->format('d M Y') : 'Not recorded' }}</td><td><div class="aw-row-actions"><a href="{{ route('viewUserDetails',$user->id) }}" class="btn btn-light">View</a><a href="{{ route('editUser',$user->id) }}" class="btn btn-outline-primary">Edit</a></div></td></tr>
+    @empty<tr><td colspan="7"><div class="aw-empty"><strong>No users match these filters.</strong><p class="mb-0 mt-2">Try another name, or reset the filters to see everyone.</p></div></td></tr>@endforelse
+    </tbody></table></div>
+    <div class="aw-pagination"><span>{{ $users->total() ? 'Showing '.$users->firstItem().'–'.$users->lastItem().' of '.number_format($users->total()).' users' : 'No results' }}</span><div class="d-flex align-items-center" style="gap:12px;">@if($users->previousPageUrl())<a class="btn btn-light btn-sm" href="{{ $users->previousPageUrl() }}">Previous</a>@endif<span>Page {{ $users->currentPage() }} of {{ $users->lastPage() }}</span>@if($users->nextPageUrl())<a class="btn btn-light btn-sm" href="{{ $users->nextPageUrl() }}">Next</a>@endif</div></div>
+</section>
 @endsection

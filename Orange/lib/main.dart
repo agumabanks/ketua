@@ -1,4 +1,8 @@
+import 'package:ketua_ui/common/connection_gate.dart';
+import 'package:ketua_ui/service/private_media_store.dart';
 import 'dart:async';
+import 'package:ketua_ui/service/screen_privacy.dart';
+import 'package:ketua_ui/service/privacy_navigation.dart';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -8,6 +12,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:ketua_ui/generated/l10n.dart';
 import 'package:ketua_ui/screen/countries/select_country_controller.dart';
 import 'package:ketua_ui/screen/languages_screen/languages_screen_view_model.dart';
@@ -43,6 +49,14 @@ Future<void> main() async {
   ));
 
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(ScreenPrivacy.instance.initialize().catchError((_) {}));
+  final imagePickerImplementation = ImagePickerPlatform.instance;
+  if (imagePickerImplementation is ImagePickerAndroid) {
+    imagePickerImplementation.useAndroidPhotoPicker = true;
+  }
+  try {
+    await PrivateMediaStore.cleanup();
+  } catch (_) {}
   await Firebase.initializeApp();
   await GetStorage.init('KETUA');
   await SessionManager.instance.initializeSecureSession();
@@ -87,6 +101,7 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      navigatorObservers: [PrivacyNavigation.instance],
       localizationsDelegates: const [
         S.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -96,8 +111,8 @@ class _MyAppState extends State<MyApp> {
       onInit: () {
         Get.put(SelectCountryController(), permanent: true);
       },
-      builder: (context, child) =>
-          ScrollConfiguration(behavior: MyBehavior(), child: child!),
+      builder: (context, child) => ConnectionGate(
+          child: ScrollConfiguration(behavior: MyBehavior(), child: child!)),
       supportedLocales: S.delegate.supportedLocales,
       locale: Locale(LanguagesScreenViewModel.selectedLanguage),
       debugShowCheckedModeBanner: false,
@@ -107,7 +122,6 @@ class _MyAppState extends State<MyApp> {
       home: const SplashScreen(),
     );
   }
-
 }
 
 class MyBehavior extends ScrollBehavior {

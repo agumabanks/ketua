@@ -1,0 +1,20 @@
+{
+    "at": "2026-11-03T02:24:01+00:00",
+    "rooms": [],
+    "allowances": {
+        "50": {
+            "limit": 3,
+            "used": 0,
+            "remaining": 3,
+            "unlimited": false,
+            "resets_at": "2026-11-03T21:00:00+00:00"
+        },
+        "51": {
+            "limit": 3,
+            "used": 1,
+            "remaining": 2,
+            "unlimited": false,
+            "resets_at": "2026-11-03T21:00:00+00:00"
+        }
+    }
+}

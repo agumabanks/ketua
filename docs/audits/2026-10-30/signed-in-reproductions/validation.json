@@ -1,0 +1,30 @@
+{
+  "review_date": "2026-10-30",
+  "timezone": "Africa/Kampala",
+  "physical_android_devices": 1,
+  "device_app_version": "1.0.0 (4022)",
+  "source_release_version": "1.0.1 (4023)",
+  "baseline_flutter_tests_passed": 31,
+  "baseline_backend_tests_passed": 62,
+  "baseline_backend_assertions": 341,
+  "mobile_defect_reproductions_passed": 2,
+  "backend_defect_reproductions_passed": 1,
+  "backend_defect_reproduction_assertions": 2,
+  "observed_preference_radius_km": 25,
+  "observed_home_suggestion_distance_km": 5160,
+  "host_creator_bps": 10000,
+  "withdrawals_enabled": false,
+  "published_approved_places": 0,
+  "published_real_unended_experiences": 0,
+  "production_application_fixes_applied_in_this_audit": false,
+  "live_charges_bookings_messages_submitted": false,
+  "app_reinstalled_or_data_cleared": false,
+  "device_evidence_directory": "/tmp/ketua-device-audit/",
+  "device_ui_captures": 35,
+  "final_recent_log_marker_counts": {
+    "FATAL EXCEPTION": 0,
+    "Unhandled Exception": 0,
+    "RenderFlex overflowed": 0
+  },
+  "device_returned_to_home": true
+}

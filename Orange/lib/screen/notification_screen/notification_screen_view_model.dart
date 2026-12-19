@@ -40,7 +40,9 @@ class NotificationScreenViewModel extends BaseViewModel {
     final snapshot = await session.readSnapshot('notification_personal');
     if (_disposed) return;
     if (snapshot != null) {
-      userNotification = UserNotificationModel.fromJson(snapshot).data ?? [];
+      userNotification = (UserNotificationModel.fromJson(snapshot).data ?? [])
+          .map((n) => n.type == 4 ? UserNotificationData(id:n.id, type:4,
+              locked:true, createdAt:n.createdAt, message:'Someone liked you. Unlock Likes to see who.') : n).toList();
       changed();
     }
     await getUserNotificationApiCall(reset: true);

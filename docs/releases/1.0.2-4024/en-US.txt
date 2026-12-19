@@ -1,0 +1,5 @@
+Discovery now respects your distance preference.
+Improved search, photo retries, Likes refresh and message history.
+Manage and resubmit your stays, venues, spa services and events.
+Clearer booking payment deadlines and account shortcuts.
+Includes payment reliability and navigation improvements.

@@ -125,7 +125,8 @@ class StoryProfileView extends StatelessWidget {
   final EdgeInsets? margin;
   final double borderWidth;
 
-  const StoryProfileView({super.key,
+  const StoryProfileView(
+      {super.key,
       required this.userData,
       this.widthHeight = 70,
       this.cornerRadius,

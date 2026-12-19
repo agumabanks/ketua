@@ -1,0 +1,197 @@
+{
+    "at": "2026-11-03T02:25:13+00:00",
+    "rooms": [
+        {
+            "id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "title": "QA acoustic VIP",
+            "host_id": 50,
+            "private": true,
+            "experience_id": 7,
+            "host_seen_at": "2026-11-03 02:24:48",
+            "ends_at": "2026-11-03 02:58:49",
+            "participants": [
+                {
+                    "sid": "PA_9kdnfZMjssAi",
+                    "identity": "user-50",
+                    "state": "ACTIVE",
+                    "tracks": [
+                        {
+                            "sid": "TR_AMKEgYRmgDPwRT",
+                            "type": "AUDIO",
+                            "name": "microphone",
+                            "muted": false,
+                            "width": 0,
+                            "height": 0,
+                            "simulcast": false,
+                            "disable_dtx": false,
+                            "source": "MICROPHONE",
+                            "layers": [],
+                            "mime_type": "audio/opus",
+                            "mid": "1",
+                            "codecs": [
+                                {
+                                    "mime_type": "audio/opus",
+                                    "mid": "1",
+                                    "cid": "de6f9129-41c6-4fe6-916e-3a744ba8dfa2",
+                                    "layers": [],
+                                    "video_layer_mode": "ONE_SPATIAL_LAYER_PER_STREAM",
+                                    "sdp_cid": ""
+                                }
+                            ],
+                            "stereo": false,
+                            "disable_red": true,
+                            "encryption": "NONE",
+                            "stream": "camera",
+                            "version": {
+                                "unix_micro": "1793672687180906",
+                                "ticks": 0
+                            },
+                            "audio_features": [],
+                            "backup_codec_policy": "SIMULCAST",
+                            "packet_trailer_features": []
+                        },
+                        {
+                            "sid": "TR_VCvsNAZoQQfoVH",
+                            "type": "VIDEO",
+                            "name": "camera",
+                            "muted": false,
+                            "width": 1280,
+                            "height": 720,
+                            "simulcast": true,
+                            "disable_dtx": false,
+                            "source": "CAMERA",
+                            "layers": [
+                                {
+                                    "quality": "LOW",
+                                    "width": 320,
+                                    "height": 180,
+                                    "bitrate": 160000,
+                                    "ssrc": 3264049926,
+                                    "spatial_layer": 0,
+                                    "rid": "q",
+                                    "repair_ssrc": 3276645983
+                                },
+                                {
+                                    "quality": "MEDIUM",
+                                    "width": 640,
+                                    "height": 360,
+                                    "bitrate": 450000,
+                                    "ssrc": 902311666,
+                                    "spatial_layer": 1,
+                                    "rid": "h",
+                                    "repair_ssrc": 4049013820
+                                },
+                                {
+                                    "quality": "HIGH",
+                                    "width": 1280,
+                                    "height": 720,
+                                    "bitrate": 1700000,
+                                    "ssrc": 1704414716,
+                                    "spatial_layer": 2,
+                                    "rid": "f",
+                                    "repair_ssrc": 0
+                                }
+                            ],
+                            "mime_type": "video/VP8",
+                            "mid": "2",
+                            "codecs": [
+                                {
+                                    "mime_type": "video/VP8",
+                                    "mid": "2",
+                                    "cid": "3898fc1a-94f2-4db5-9bff-bccef5285c42",
+                                    "layers": [
+                                        {
+                                            "quality": "LOW",
+                                            "width": 320,
+                                            "height": 180,
+                                            "bitrate": 160000,
+                                            "ssrc": 3264049926,
+                                            "spatial_layer": 0,
+                                            "rid": "q",
+                                            "repair_ssrc": 3276645983
+                                        },
+                                        {
+                                            "quality": "MEDIUM",
+                                            "width": 640,
+                                            "height": 360,
+                                            "bitrate": 450000,
+                                            "ssrc": 902311666,
+                                            "spatial_layer": 1,
+                                            "rid": "h",
+                                            "repair_ssrc": 4049013820
+                                        },
+                                        {
+                                            "quality": "HIGH",
+                                            "width": 1280,
+                                            "height": 720,
+                                            "bitrate": 1700000,
+                                            "ssrc": 1704414716,
+                                            "spatial_layer": 2,
+                                            "rid": "f",
+                                            "repair_ssrc": 0
+                                        }
+                                    ],
+                                    "video_layer_mode": "ONE_SPATIAL_LAYER_PER_STREAM",
+                                    "sdp_cid": ""
+                                }
+                            ],
+                            "stereo": false,
+                            "disable_red": false,
+                            "encryption": "NONE",
+                            "stream": "camera",
+                            "version": {
+                                "unix_micro": "1793672689098077",
+                                "ticks": 0
+                            },
+                            "audio_features": [],
+                            "backup_codec_policy": "PREFER_REGRESSION",
+                            "packet_trailer_features": []
+                        }
+                    ],
+                    "metadata": "",
+                    "joined_at": "1793672684",
+                    "joined_at_ms": "1793672684644",
+                    "name": "QA Host",
+                    "version": 7,
+                    "permission": {
+                        "can_subscribe": true,
+                        "can_publish": true,
+                        "can_publish_data": false,
+                        "can_publish_sources": [],
+                        "hidden": false,
+                        "recorder": false,
+                        "can_update_metadata": false,
+                        "agent": false,
+                        "can_subscribe_metrics": false,
+                        "can_manage_agent_session": false
+                    },
+                    "region": "",
+                    "is_publisher": true,
+                    "kind": "STANDARD",
+                    "attributes": [],
+                    "disconnect_reason": "UNKNOWN_REASON",
+                    "kind_details": [],
+                    "data_tracks": [],
+                    "client_protocol": 1,
+                    "capabilities": []
+                }
+            ]
+        }
+    ],
+    "allowances": {
+        "50": {
+            "limit": 3,
+            "used": 0,
+            "remaining": 3,
+            "unlimited": false,
+            "resets_at": "2026-11-03T21:00:00+00:00"
+        },
+        "51": {
+            "limit": 3,
+            "used": 1,
+            "remaining": 2,
+            "unlimited": false,
+            "resets_at": "2026-11-03T21:00:00+00:00"
+        }
+    }
+}

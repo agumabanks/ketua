@@ -1,0 +1,2 @@
+{"identity":"qa-host","can_publish":true,"tracks":[{"type":"AUDIO","source":"MICROPHONE"},{"type":"VIDEO","source":"CAMERA"}]}
+{"identity":"qa-viewer","can_publish":false,"tracks":[]}

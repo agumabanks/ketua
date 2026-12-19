@@ -1,0 +1,16 @@
+[
+  {
+    "device": "adb-7aef1a4c-zWDYI7._adb-tls-connect._tcp",
+    "qa_package": "com.sanyu.ketua.qa",
+    "version": "1.0.11 (4033)",
+    "sha256": "cc138f1381d9b0a7571c7d7af836a7d55d78e9f1b8c345f1ac9f9ad03577296d",
+    "matches_final_compiled_sources": true
+  },
+  {
+    "device": "192.168.1.65:5555",
+    "qa_package": "com.sanyu.ketua.qa",
+    "version": "1.0.11 (4033)",
+    "sha256": "cc138f1381d9b0a7571c7d7af836a7d55d78e9f1b8c345f1ac9f9ad03577296d",
+    "matches_final_compiled_sources": true
+  }
+]

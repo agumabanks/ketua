@@ -30,7 +30,17 @@ class FeedScreen extends StatelessWidget {
                         child: Column(
                           children: [
                             FeedStoryBar(model: model),
-                            ListTile(leading:const Icon(Icons.lock_open_rounded),title:const Text('Creator exclusives'),trailing:const Icon(Icons.arrow_forward_rounded),onTap:()=>Get.to(()=>const PaidContentScreen())),
+                            if (model.refreshError != null)
+                              TextButton(
+                                  onPressed: model.fetchFeedData,
+                                  child: Text(model.refreshError!)),
+                            ListTile(
+                                leading: const Icon(Icons.lock_open_rounded),
+                                title: const Text('Creator exclusives'),
+                                trailing:
+                                    const Icon(Icons.arrow_forward_rounded),
+                                onTap: () =>
+                                    Get.to(() => const PaidContentScreen())),
                             const CommunityAds(),
                             model.postList.isEmpty
                                 ? const SizedBox()
@@ -49,7 +59,9 @@ class FeedScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      model.postList.isEmpty ? CommonUI.noData() : Container()
+                      model.postList.isEmpty && model.refreshError == null
+                          ? CommonUI.noData()
+                          : Container()
                     ],
                   ),
             Align(
@@ -72,7 +84,6 @@ class FeedScreen extends StatelessWidget {
           ],
         );
       },
-
     );
   }
 }

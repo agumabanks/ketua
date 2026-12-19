@@ -64,21 +64,28 @@ class CreateProfileScreenViewModel extends BaseViewModel {
             ? p.locality!
             : (p.subLocality ?? '');
       }
-      locationMessage =
-          'Location detected (about ${fix.accuracy.round()} m accuracy). Check your district and town.';
+      locationMessage = 'Area found. Check it before you continue.';
     } catch (_) {
       locationMessage = locationFix == null
-          ? 'Location unavailable. Turn on device location or enter your area below.'
-          : 'GPS detected. Enter your country, district and town below.';
+          ? 'We couldn’t find your area. You can choose it yourself.'
+          : 'Choose your area to finish.';
     } finally {
       locating = false;
       notifyListeners();
     }
   }
 
+  void selectArea(String country, String district, String town) {
+    countryText.text = country;
+    districtText.text = district;
+    townText.text = town;
+    locationFix = null;
+    locationMessage = null;
+    notifyListeners();
+  }
+
   bool dobConfirmed = false;
-  DateTime selectedDob =
-      DateTime.now().subtract(const Duration(days: 365 * 18));
+  DateTime selectedDob = DateTime(DateTime.now().year - 18);
   static const profileGenders = [GenderType.male, GenderType.female];
   List<GenderType> genderTypes = profileGenders;
   List<GenderType> preferredGenderTypes = GenderType.values;
@@ -112,7 +119,7 @@ class CreateProfileScreenViewModel extends BaseViewModel {
     bioController = TextEditingController(text: userData.bio ?? '');
     aboutController = TextEditingController(text: userData.about ?? '');
     selectedDob = userData.ageToDateTime;
-    dobConfirmed = userData.dob?.isNotEmpty == true;
+    dobConfirmed = DateTime.tryParse(userData.dob ?? '') != null;
     settingData = SessionManager.instance.getSettings();
     images.clear();
     deletedImages.clear();
@@ -319,8 +326,7 @@ class CreateProfileScreenViewModel extends BaseViewModel {
     if (countryText.text.trim().isEmpty ||
         districtText.text.trim().isEmpty ||
         townText.text.trim().isEmpty) {
-      return CommonUI.snackBar(
-          message: 'Enter your country, district/region and town.');
+      return CommonUI.snackBar(message: 'Choose your area to continue.');
     }
 
     if (settingData?.appdata?.isDating == 1) {
@@ -428,8 +434,7 @@ class CreateProfileScreenViewModel extends BaseViewModel {
     if (countryText.text.trim().isEmpty ||
         districtText.text.trim().isEmpty ||
         townText.text.trim().isEmpty) {
-      return CommonUI.snackBar(
-          message: 'Enter your country, district/region and town.');
+      return CommonUI.snackBar(message: 'Choose your area to continue.');
     }
 
     if (selectedInterest.isEmpty) {

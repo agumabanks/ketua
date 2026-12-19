@@ -1,0 +1,30 @@
+<?php
+require dirname(__DIR__, 2).'/vendor/autoload.php';
+$app=require dirname(__DIR__, 2).'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+config(['database.default'=>'sqlite','database.connections.sqlite.database'=>':memory:']);
+use Illuminate\Support\Facades\DB;
+use App\Services\Commerce;
+DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY)');
+DB::statement('CREATE TABLE currencies (code TEXT, decimals INTEGER)');
+DB::statement("CREATE TABLE commerce_orders (id TEXT PRIMARY KEY, user_id INTEGER, kind TEXT, currency_code TEXT, amount_minor INTEGER, snapshot TEXT, status TEXT, updated_at TEXT)");
+DB::statement('CREATE TABLE cash_wallets (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, currency_code TEXT, balance_minor INTEGER DEFAULT 0, frozen INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT, UNIQUE(user_id,currency_code))');
+DB::statement('CREATE TABLE cash_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE, user_id INTEGER, currency_code TEXT, amount_minor INTEGER, kind TEXT, created_at TEXT, updated_at TEXT)');
+DB::table('users')->insert(['id'=>1]);
+DB::table('currencies')->insert(['code'=>'UGX','decimals'=>0]);
+DB::table('commerce_orders')->insert(['id'=>'payment-test','user_id'=>1,'kind'=>'topup','currency_code'=>'UGX','amount_minor'=>10000,'snapshot'=>'{}','status'=>'pending']);
+$p=['merchant_reference'=>'payment-test','currency'=>'UGX','amount'=>10000,'status_code'=>1];
+try { Commerce::reconcile('payment-test',array_merge($p,['amount'=>9999])); throw new RuntimeException('Wrong amount accepted'); } catch (DomainException $e) {}
+Commerce::reconcile('payment-test',$p);
+Commerce::reconcile('payment-test',$p);
+if(DB::table('cash_wallets')->value('balance_minor')!==10000 || DB::table('cash_ledger')->count()!==1) throw new RuntimeException('Duplicate or missing credit');
+Commerce::reconcile('payment-test',array_merge($p,['status_code'=>3]));
+Commerce::reconcile('payment-test',array_merge($p,['status_code'=>3]));
+if(DB::table('cash_wallets')->value('balance_minor')!==0 || DB::table('cash_ledger')->count()!==2) throw new RuntimeException('Reversal regression');
+echo "PASS: mismatched payment rejected, verified payment credited once, reversal applied once (SQLite memory only).\n";
+$alias=str_repeat('a',64).'@phone.ketua.local';
+$billing=App\Services\KetuaPesapal::billingEmail($alias);
+if(strlen($billing)>60 || !filter_var($billing,FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Legacy phone billing alias invalid');
+if(App\Services\KetuaPesapal::billingEmail('person@example.com')!=='person@example.com') throw new RuntimeException('Real customer email changed');
+if(App\Services\KetuaPesapal::trustedUrl('https://pay.pesapal.com:8443/checkout')) throw new RuntimeException('Unexpected payment port accepted');
+echo "PASS: legacy phone billing alias fits provider limit; real email preserved; unsafe checkout port rejected.\n";

@@ -1,0 +1,27 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sanyu.ketua",
+      "sha256_cert_fingerprints": [
+        "A0:48:9B:3A:5C:16:98:EB:26:E7:A6:A9:B5:58:50:40:B7:6C:DF:91:51:04:76:F9:72:6F:1E:14:D2:A1:E8:62",
+        "B9:77:1D:8D:CF:9A:A4:5A:69:E0:C9:DB:80:9C:A7:4E:FE:EC:89:FE:8A:2C:E5:D9:A4:3A:8B:88:D7:33:44:50"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sanyu.ketua.qa",
+      "sha256_cert_fingerprints": [
+        "83:A1:76:03:30:64:9B:8D:E6:34:58:3D:DE:0A:3E:C8:53:75:1F:CD:DD:EA:41:FB:F2:CF:02:63:15:96:07:29"
+      ]
+    }
+  }
+]

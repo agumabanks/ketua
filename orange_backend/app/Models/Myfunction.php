@@ -12,7 +12,20 @@ class Myfunction extends Model
 {
     use HasFactory;
 
-    public static function sendPushToUser($title, $message, $token)
+    /** Private chat/payment previews stay generic. Only server-defined service decisions name a category. */
+    public static function pushPayload(string $token,array $publicUpdate=[]):array {
+        $notification=['title'=>'KETUA','body'=>'You have a new update. Open KETUA to view it.'];
+        $data=[];$category=$publicUpdate['category']??null;$status=$publicUpdate['status']??null;
+        if(($publicUpdate['action']??null)==='earn' && isset(\App\Services\EarnerAccess::CATEGORIES[$category]) && in_array($status,['approved','rejected','suspended'],true)){
+            $label=\App\Services\EarnerAccess::CATEGORIES[$category];
+            $notification=['title'=>$status==='approved'?'Service approved':'Earn application update',
+                'body'=>$status==='approved'?"$label is approved. Open Earn to get started.":"$label: ".($status==='rejected'?'please review your application.':'earning access is paused.')];
+            $data=['action'=>'earn','category'=>$category,'status'=>$status];
+        }
+        return ['message'=>['token'=>$token,'notification'=>$notification]+($data?['data'=>$data]:[])];
+    }
+
+    public static function sendPushToUser($title, $message, $token, array $publicUpdate = [])
     {
 
         try {
@@ -24,6 +37,7 @@ class Myfunction extends Model
         }
 
         $client = new Client();
+        $client->setHttpClient(new \GuzzleHttp\Client(['connect_timeout'=>5,'timeout'=>15]));
         $client->setAuthConfig($credentialsPath);
         $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
         $client->fetchAccessTokenWithAssertion();
@@ -36,16 +50,7 @@ class Myfunction extends Model
         // Log::info($accessToken);
 
         $url = 'https://fcm.googleapis.com/v1/projects/'.$json['project_id'].'/messages:send';
-        $notificationArray = array('title' => $title, 'body' => $message);
-
-        $device_token = $token;
-
-        $fields = array(
-            'message'=> [
-                'token'=> $device_token,
-                'notification' => $notificationArray,       
-            ]
-        );
+        $fields = self::pushPayload($token, $publicUpdate);
 
         $headers = array(
             'Content-Type:application/json',

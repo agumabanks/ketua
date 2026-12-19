@@ -1,256 +1,171 @@
+@php($playStoreUrl = 'https://play.google.com/store/apps/details?id=com.sanyu.ketua')
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KETUA — Meet. Vibe. Connect.</title>
-<meta name="description" content="KETUA is where real connections begin. Discover people nearby, go live, and vibe with your community.">
-<link rel="icon" type="image/x-icon" href="{{ asset('asset/img/favicon.png') }}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#0e0e13; --bg2:#16161f; --card:#1c1c28; --line:#2a2a3a;
-  --pink:#ff3975; --pink2:#ff6b9d; --purple:#a259ff; --text:#f2f2f7; --muted:#9a97ad;
-  --grad:linear-gradient(120deg,#ff3975,#a259ff);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
-img{max-width:100%}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:50;backdrop-filter:blur(14px);background:rgba(14,14,19,.72);border-bottom:1px solid rgba(255,255,255,.06)}
-.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:.5px}
-.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--grad);box-shadow:0 0 14px var(--pink)}
-.nav-links{display:flex;align-items:center;gap:28px;font-size:15px;font-weight:500}
-.nav-links a{color:var(--muted);transition:color .2s}
-.nav-links a:hover{color:var(--text)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:12px;font-weight:700;font-size:15px;transition:transform .15s,box-shadow .2s;border:none;cursor:pointer}
-.btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(255,57,117,.35)}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,57,117,.45)}
-.btn-ghost{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--line)}
-.btn-ghost:hover{background:rgba(255,255,255,.1)}
-.nav-toggle{display:none;background:none;border:none;color:var(--text);font-size:26px;cursor:pointer}
-
-/* HERO */
-.hero{position:relative;padding:150px 0 90px;text-align:center;overflow:hidden}
-.hero::before{content:"";position:absolute;top:-180px;left:50%;transform:translateX(-50%);width:820px;height:820px;background:radial-gradient(circle,rgba(255,57,117,.22),transparent 62%);pointer-events:none}
-.hero::after{content:"";position:absolute;bottom:-260px;right:-160px;width:620px;height:620px;background:radial-gradient(circle,rgba(162,89,255,.18),transparent 62%);pointer-events:none}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;background:rgba(255,57,117,.12);border:1px solid rgba(255,57,117,.3);color:var(--pink2);font-size:13px;font-weight:600;margin-bottom:26px}
-.hero h1{font-size:clamp(38px,6vw,68px);font-weight:800;line-height:1.08;letter-spacing:-1px;margin-bottom:20px}
-.hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{font-size:clamp(16px,2.2vw,20px);color:var(--muted);max-width:560px;margin:0 auto 36px}
-.hero-cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.hero-stats{display:flex;gap:44px;justify-content:center;margin-top:60px;flex-wrap:wrap}
-.hero-stats .num{font-size:30px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero-stats .lbl{font-size:13px;color:var(--muted)}
-
-/* phone mock */
-.phone{width:250px;height:500px;border-radius:40px;border:8px solid #26263a;background:var(--bg2);margin:56px auto 0;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
-.phone .notch{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:90px;height:22px;background:#000;border-radius:20px;z-index:2}
-.phone .screen{position:absolute;inset:0;background:linear-gradient(160deg,#1f1f30,#12121c);display:flex;flex-direction:column;padding:52px 16px 16px}
-.pcard{flex:1;border-radius:20px;background:linear-gradient(160deg,#2a1a2e,#1a1428);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
-.pcard .pfill{position:absolute;inset:0;background:radial-gradient(circle at 60% 30%,rgba(255,57,117,.25),transparent 60%),radial-gradient(circle at 30% 80%,rgba(162,89,255,.25),transparent 60%)}
-.pcard .pname{position:absolute;bottom:14px;left:16px;font-weight:700}
-.pcard .pname small{display:block;color:var(--muted);font-weight:500;font-size:12px}
-.pactions{display:flex;justify-content:center;gap:14px;margin-top:16px}
-.pact{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--card);border:1px solid var(--line)}
-.pact.like{background:var(--grad);border:none}
-
-/* FEATURES */
-section{padding:84px 0}
-.sec-head{text-align:center;margin-bottom:52px}
-.sec-head .tag{color:var(--pink2);font-weight:700;font-size:14px;letter-spacing:1px;text-transform:uppercase}
-.sec-head h2{font-size:clamp(28px,4vw,42px);font-weight:800;margin-top:10px;letter-spacing:-.5px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-.feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px;transition:transform .2s,border-color .2s}
-.feat:hover{transform:translateY(-4px);border-color:rgba(255,57,117,.4)}
-.feat .ic{width:52px;height:52px;border-radius:14px;background:rgba(255,57,117,.14);display:grid;place-items:center;font-size:24px;margin-bottom:18px}
-.feat h3{font-size:19px;font-weight:700;margin-bottom:8px}
-.feat p{color:var(--muted);font-size:15px}
-
-/* DOWNLOAD */
-.dl{background:linear-gradient(160deg,#1a1226,#0e0e13);border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
-.dl-box{max-width:640px;margin:0 auto}
-.dl h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:14px}
-.dl p{color:var(--muted);margin-bottom:30px;font-size:17px}
-.dl .btn{font-size:17px;padding:15px 34px}
-.dl .meta{margin-top:16px;font-size:13px;color:var(--muted)}
-
-/* FOOTER */
-footer{padding:56px 0 34px;background:#0b0b10}
-.f-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-bottom:40px}
-.f-brand p{color:var(--muted);font-size:14px;margin-top:12px;max-width:280px}
-.f-col h4{font-size:14px;font-weight:700;margin-bottom:14px;letter-spacing:.5px}
-.f-col a{display:block;color:var(--muted);font-size:14px;padding:5px 0;transition:color .2s}
-.f-col a:hover{color:var(--text)}
-.f-bottom{border-top:1px solid var(--line);padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:13px}
-.f-social{display:flex;gap:14px}
-.f-social a{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:15px;transition:border-color .2s}
-.f-social a:hover{border-color:var(--pink)}
-
-@media(max-width:820px){
-  .nav-links{position:fixed;top:68px;right:0;left:0;background:var(--bg2);flex-direction:column;padding:20px;gap:18px;border-bottom:1px solid var(--line);transform:translateY(-140%);transition:transform .25s}
-  .nav-links.open{transform:translateY(0)}
-  .nav-toggle{display:block}
-  .grid3{grid-template-columns:1fr}
-  .f-grid{grid-template-columns:1fr 1fr}
-}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f8f5">
+    <title>KETUA — A little hello. A meaningful connection.</title>
+    <meta name="description" content="A space to discover people, share your world, and start a meaningful conversation. Meet. Vibe. Connect. Download KETUA on Google Play. For adults 18+.">
+    <link rel="canonical" href="{{ url('/') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="KETUA">
+    <meta property="og:title" content="KETUA — A little hello. A meaningful connection.">
+    <meta property="og:description" content="Discover people. Share your world. See where a conversation takes you. Meet. Vibe. Connect.">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:image" content="{{ asset('asset/landing/app-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('asset/landing/app-icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('asset/landing/app-icon.png') }}">
+    <link rel="preload" href="{{ asset('asset/font/scandia/Scandia-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ asset('asset/landing/instrument-serif.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('asset/landing/landing.css') }}?v=20261203-2">
+    <script src="{{ asset('asset/landing/landing.js') }}?v=20261203" defer></script>
 </head>
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <symbol id="icon-play" viewBox="0 0 24 26">
+            <path fill="#00d0ff" d="M1 1.2v23.6L13 13z"/>
+            <path fill="#30d17b" d="m1 1.2 15.3 8.6L13 13z"/>
+            <path fill="#ff4155" d="M1 24.8 16.3 16.2 13 13z"/>
+            <path fill="#ffce00" d="m16.3 9.8 5 2.8c.4.2.4.6 0 .8l-5 2.8L13 13z"/>
+        </symbol>
+        <symbol id="icon-discover" viewBox="0 0 32 32">
+            <circle cx="16" cy="16" r="11"/><path d="m20.5 11.5-2.7 6.3-6.3 2.7 2.7-6.3z"/>
+        </symbol>
+        <symbol id="icon-moments" viewBox="0 0 32 32">
+            <rect x="5" y="7" width="22" height="20" rx="3"/><path d="m6 22 6-7 6 6 4-4 5 5M10 3h12"/><circle cx="21.5" cy="12.5" r="1"/>
+        </symbol>
+        <symbol id="icon-conversation" viewBox="0 0 32 32">
+            <path d="M27 15.5C27 21.3 22.1 26 16 26c-1.6 0-3.1-.3-4.5-.9L5 27l1.8-6A10.1 10.1 0 0 1 5 15.5C5 9.7 9.9 5 16 5s11 4.7 11 10.5Z"/><path d="M11 13h10M11 18h6"/>
+        </symbol>
+        <symbol id="icon-shield" viewBox="0 0 32 32">
+            <path d="m16 3 10 4v8c0 6-4 10-10 14C10 25 6 21 6 15V7z"/><path d="m11 15 3.5 3.5L21 12"/>
+        </symbol>
+    </svg>
 
-<nav>
-  <div class="wrap nav-in">
-    <a href="{{ url('/') }}" class="brand"><span class="dot"></span>KETUA</a>
-    <button class="nav-toggle" onclick="document.getElementById('navlinks').classList.toggle('open')">☰</button>
-    <div class="nav-links" id="navlinks">
-      <a href="#features">Features</a>
-      <a href="{{ route('privacypolicy') }}">Privacy</a>
-      <a href="{{ route('termsOfUse') }}">Terms</a>
-      <a href="{{ route('csae') }}">Safety</a>
-      <a href="{{ $downloadUrl }}" class="btn btn-primary" style="padding:9px 18px">Get the App</a>
-    </div>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap">
-    <span class="hero-badge">🔥 Now live — meet people nearby</span>
-    <h1>Meet. Vibe.<br><span class="grad">Connect.</span></h1>
-    <p>KETUA is where real connections begin. Discover people around you, go live, chat, and build your community — all in one place.</p>
-    <div class="hero-cta">
-      <a href="{{ $downloadUrl }}" class="btn btn-primary">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        Download for Android
-      </a>
-      <a href="#features" class="btn btn-ghost">Explore features</a>
-    </div>
-
-    <div class="hero-stats">
-      <div><div class="num">18+</div><div class="lbl">Community</div></div>
-      <div><div class="num">Live</div><div class="lbl">Streaming</div></div>
-      <div><div class="num">100%</div><div class="lbl">Private &amp; secure</div></div>
-    </div>
-
-    <div class="phone">
-      <div class="notch"></div>
-      <div class="screen">
-        <div class="pcard">
-          <div class="pfill"></div>
-          <div class="pname">Amani, 27<small>~3 km away · Kampala</small></div>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url('/') }}" aria-label="Ketua home">KETUA<span class="brand-period">.</span></a>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" hidden>
+                <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
+            </button>
+            <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+                <a href="#experience">The experience</a>
+                <a href="#your-space">Your space</a>
+                <a class="button button-small" href="{{ $playStoreUrl }}">Get the app <svg aria-hidden="true"><use href="#icon-play"/></svg></a>
+            </nav>
         </div>
-        <div class="pactions">
-          <div class="pact">↩</div>
-          <div class="pact">✕</div>
-          <div class="pact like">♥</div>
+    </header>
+
+    <main id="main">
+        <section class="hero container" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Meet. Vibe. Connect.</p>
+                <h1 id="hero-title">A little hello.<br>A meaningful<br><em>connection.</em></h1>
+                <p class="hero-description">There’s a world of people worth knowing.<br class="desktop-break"> Discover them. Share your world. Be yourself.</p>
+                <div class="hero-actions">
+                    <a class="store-button" href="{{ $playStoreUrl }}" aria-label="Get KETUA on Google Play">
+                        <svg aria-hidden="true"><use href="#icon-play"/></svg>
+                        <span><span class="store-caption">GET IT ON</span><span class="store-name">Google Play</span></span>
+                    </a>
+                    <a class="text-link" href="#experience">Discover Ketua</a>
+                </div>
+                <p class="availability">Made for Android. For adults 18+.</p>
+            </div>
+            <div class="hero-visual">
+                <div class="portrait portrait-main">
+                    <img src="{{ asset('asset/landing/connection.webp') }}" alt="A woman sharing a warm, spontaneous smile" width="900" height="1350" fetchpriority="high">
+                    <div class="portrait-caption"><span>COME AS YOU ARE</span><p>Be seen.<br>Be yourself.</p></div>
+                </div>
+                <div class="portrait portrait-detail">
+                    <img src="{{ asset('asset/landing/moment.webp') }}" alt="A candid moment of laughter" width="560" height="840">
+                </div>
+                <div class="visual-signature" aria-hidden="true">a little more human.</div>
+                <p class="visual-note">Real moments. New possibilities.</p>
+            </div>
+        </section>
+
+        <div class="brand-note container" aria-label="Our philosophy">
+            <span>A SPACE FOR CONNECTION</span>
+            <p>Less noise. <em>More possibility.</em></p>
+            <span>BY SANAA</span>
         </div>
-      </div>
-    </div>
-  </div>
-</header>
 
-<section id="features">
-  <div class="wrap">
-    <div class="sec-head">
-      <div class="tag">Why KETUA</div>
-      <h2>Everything you need to connect</h2>
-    </div>
-    <div class="grid3">
-      <div class="feat">
-        <div class="ic">💫</div>
-        <h3>Smart discovery</h3>
-        <p>Swipe through profiles matched to your interests, preferences and how close you are.</p>
-      </div>
-      <div class="feat">
-        <div class="ic">🎥</div>
-        <h3>Go live</h3>
-        <p>Broadcast to your community, join live rooms, and interact in real time.</p>
-      </div>
-      <div class="feat">
-        <div class="ic">💬</div>
-        <h3>Real-time chat</h3>
-        <p>Message your matches instantly with fast, secure conversations.</p>
-      </div>
-      <div class="feat">
-        <div class="ic">🎁</div>
-        <h3>Gifts &amp; rewards</h3>
-        <p>Send gifts, climb the leaderboards, and earn as a creator.</p>
-      </div>
-      <div class="feat">
-        <div class="ic">📍</div>
-        <h3>Nearby map</h3>
-        <p>See who's around you on an interactive map and filter by distance.</p>
-      </div>
-      <div class="feat">
-        <div class="ic">🔒</div>
-        <h3>Safe by design</h3>
-        <p>Blocking, reporting and moderation keep the community respectful.</p>
-      </div>
-    </div>
-  </div>
-</section>
+        <section class="experience container" id="experience" aria-labelledby="experience-title">
+            <div class="section-heading">
+                <p class="eyebrow">The Ketua experience</p>
+                <h2 id="experience-title">Life is better<br>with <em>connection.</em></h2>
+                <p>A new perspective. A shared interest. A conversation that stays with you. Make room for the people you haven’t met yet.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature">
+                    <svg class="line-icon" aria-hidden="true"><use href="#icon-discover"/></svg>
+                    <h3>Find your kind of people.</h3>
+                    <p>Explore profiles and set your discovery preferences. Find someone who sparks your curiosity.</p>
+                    <span class="feature-label">DISCOVER</span>
+                </article>
+                <article class="feature">
+                    <svg class="line-icon" aria-hidden="true"><use href="#icon-moments"/></svg>
+                    <h3>Let your world show.</h3>
+                    <p>Share photos, videos, and the little moments that make you, you. Get to know people beyond a profile.</p>
+                    <span class="feature-label">SHARE</span>
+                </article>
+                <article class="feature">
+                    <svg class="line-icon" aria-hidden="true"><use href="#icon-conversation"/></svg>
+                    <h3>See where hello takes you.</h3>
+                    <p>Start a conversation. Find common ground. Take the time to build a connection at your own pace.</p>
+                    <span class="feature-label">CONNECT</span>
+                </article>
+            </div>
+        </section>
 
-<section class="dl">
-  <div class="wrap dl-box">
-    <h2>Get KETUA on your phone</h2>
-    <p>Download the app and start meeting people near you today. Free to install.</p>
-    <a href="{{ $downloadUrl }}" class="btn btn-primary">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      Download APK
-    </a>
-    <div class="meta">Android 7.0+ · ~80 MB · Direct install</div>
-  </div>
-</section>
+        <section class="your-space" id="your-space" aria-labelledby="space-title">
+            <div class="container space-inner">
+                <div class="space-intro">
+                    <svg class="line-icon" aria-hidden="true"><use href="#icon-shield"/></svg>
+                    <p class="eyebrow">Your space. Your pace.</p>
+                    <h2 id="space-title">Connection begins<br>with <em>feeling comfortable.</em></h2>
+                    <p>You decide what you share and who you connect with. Your boundaries belong here, too.</p>
+                    <a class="text-link" href="{{ route('csae') }}">Our safety standards</a>
+                </div>
+                <div class="space-details">
+                    <div><h3>You’re in control.</h3><p>Manage your profile, privacy preferences, and discovery settings in the app.</p></div>
+                    <div><h3>Your boundaries matter.</h3><p>Use reporting and blocking tools when an interaction doesn’t feel right.</p></div>
+                    <div><h3>A space for adults.</h3><p>Ketua is for people aged 18 and over. Respect is part of every connection.</p></div>
+                    <a class="text-link" href="{{ route('privacypolicy') }}">Read our privacy policy</a>
+                </div>
+            </div>
+        </section>
 
-<footer>
-  <div class="wrap">
-    <div class="f-grid">
-      <div class="f-brand">
-        <a href="{{ url('/') }}" class="brand"><span class="dot"></span>KETUA</a>
-        <p>Meet. Vibe. Connect. The community app for real connections.</p>
-      </div>
-      <div class="f-col">
-        <h4>App</h4>
-        <a href="{{ $downloadUrl }}">Download APK</a>
-        <a href="#features">Features</a>
-      </div>
-      <div class="f-col">
-        <h4>Legal</h4>
-        <a href="{{ route('privacypolicy') }}">Privacy Policy</a>
-        <a href="{{ route('termsOfUse') }}">Terms of Use</a>
-        <a href="{{ route('csae') }}">Child Safety</a>
-      </div>
-      <div class="f-col">
-        <h4>Your data</h4>
-        <a href="{{ route('dataDeletion.create') }}">Request deletion</a>
-        <a href="mailto:support@ketua.sanaa.co">Contact support</a>
-        <a href="{{ url('/admin/login') }}">Admin login</a>
-      </div>
-    </div>
-    <div class="f-bottom">
-      <div>© {{ date('Y') }} KETUA. All rights reserved.</div>
-      <div class="f-social">
-        <a href="#" aria-label="Instagram">ig</a>
-        <a href="#" aria-label="X">x</a>
-        <a href="#" aria-label="TikTok">tt</a>
-      </div>
-    </div>
-  </div>
-</footer>
+        <section class="download container" id="download" aria-labelledby="download-title">
+            <img class="app-icon" src="{{ asset('asset/landing/app-icon.png') }}" alt="" width="64" height="64">
+            <p class="eyebrow">Your next chapter</p>
+            <h2 id="download-title">It starts with <em>hello.</em></h2>
+            <p>A new connection could be closer than you think.</p>
+            <a class="store-button" href="{{ $playStoreUrl }}" aria-label="Download KETUA on Google Play">
+                <svg aria-hidden="true"><use href="#icon-play"/></svg>
+                <span><span class="store-caption">GET IT ON</span><span class="store-name">Google Play</span></span>
+            </a>
+            <p class="download-note">Free to download · Android · 18+</p>
+            <p class="install-note">Prefer a direct download? <a href="{{ $downloadUrl }}">Download the Android APK</a></p>
+        </section>
+    </main>
 
-<script>
-document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const t=document.querySelector(a.getAttribute('href'));
-    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'});document.getElementById('navlinks').classList.remove('open');}
-  });
-});
-</script>
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-main">
+                <div><a class="brand" href="{{ url('/') }}" aria-label="Ketua home">KETUA<span class="brand-period">.</span></a><p>Meet. Vibe. Connect.</p></div>
+                <nav class="footer-links" aria-label="Legal and support">
+                    <a href="{{ route('privacypolicy') }}">Privacy</a>
+                    <a href="{{ route('termsOfUse') }}">Terms</a>
+                    <a href="{{ route('csae') }}">Safety</a>
+                    <a href="{{ route('dataDeletion.create') }}">Delete my data</a>
+                    <a href="mailto:info@sanaa.co">Contact</a>
+                </nav>
+            </div>
+            <div class="footer-bottom"><p>© {{ date('Y') }} KETUA. All rights reserved.</p><p>A little more human. <span>By Sanaa.</span></p></div>
+        </div>
+    </footer>
 </body>
 </html>

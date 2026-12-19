@@ -1,0 +1,29 @@
+{
+    "at": "2026-11-03T02:31:39+00:00",
+    "services": [
+        {
+            "id": 2,
+            "category": "creator",
+            "status": "approved"
+        },
+        {
+            "id": 3,
+            "category": "live_host",
+            "status": "approved"
+        }
+    ],
+    "listings": [],
+    "reservations": [],
+    "wallets": [
+        {
+            "user_id": 50,
+            "currency_code": "UGX",
+            "balance_minor": 90000
+        },
+        {
+            "user_id": 51,
+            "currency_code": "UGX",
+            "balance_minor": 95000
+        }
+    ]
+}

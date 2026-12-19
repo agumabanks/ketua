@@ -1,0 +1,52 @@
+--- a/orange_backend/tests/Feature/MarketingStaffTest.php
++++ b/orange_backend/tests/Feature/MarketingStaffTest.php
+@@ -14,7 +14,8 @@
+         parent::setUp();
+         DB::statement('CREATE TABLE admin_user (id INTEGER PRIMARY KEY, user_name TEXT, user_password TEXT, user_type INTEGER)');
+         DB::statement('CREATE TABLE admin_security (admin_id INTEGER PRIMARY KEY, secret TEXT, recovery_hashes TEXT, last_counter INTEGER, confirmed_at TEXT)');
+-        foreach (['email', 'created_at', 'updated_at', 'username', 'country', 'city', 'login_type', 'device_type', 'can_go_live', 'is_fake', 'is_verified'] as $column) {
++        foreach (['name','password','email', 'created_at', 'updated_at', 'username', 'country', 'city', 'login_type', 'device_type', 'can_go_live', 'is_fake', 'is_verified'] as $column) {
++            if (\Illuminate\Support\Facades\Schema::hasColumn("users",$column)) continue;
+             DB::statement("ALTER TABLE users ADD COLUMN $column TEXT");
+         }
+         DB::table('admin_user')->insert([
+@@ -24,7 +25,7 @@
+         DB::table('users')->insert([
+             ['id' => 10, 'fullname' => 'New Client', 'username' => 'newclient', 'email' => 'new@example.com', 'is_fake' => 0, 'is_block' => 0, 'is_verified' => 2, 'can_go_live' => 0, 'gender' => 2, 'country' => 'Uganda', 'city' => 'Kampala', 'login_type' => '1', 'device_type' => '1', 'created_at' => now()->toDateTimeString(), 'phone_number' => 'secret-phone'],
+             ['id' => 11, 'fullname' => 'Old Client', 'username' => 'oldclient', 'email' => 'old@example.com', 'is_fake' => 0, 'is_block' => 0, 'is_verified' => 0, 'can_go_live' => 0, 'gender' => 1, 'country' => 'Uganda', 'city' => 'Gulu', 'login_type' => '4', 'device_type' => '', 'created_at' => null, 'phone_number' => 'secret-phone-2'],
+-            ['id' => 12, 'fullname' => 'Demo Profile', 'username' => 'demo', 'email' => 'demo@example.com', 'is_fake' => 1, 'is_block' => 0, 'gender' => 1, 'country' => 'Uganda', 'city' => 'Nowhere', 'login_type' => '1', 'created_at' => now()->toDateTimeString()],
++            ['id' => 12, 'fullname' => 'Demo Profile', 'username' => 'demo', 'email' => 'demo@example.com', 'is_fake' => 1, 'is_block' => 0, 'gender' => 1, 'country' => 'Uganda', 'city' => 'Nowhere', 'login_type' => '1', 'device_type' => '', 'can_go_live' => 0, 'is_verified' => 0, 'phone_number' => null, 'created_at' => now()->toDateTimeString()],
+         ]);
+         DB::table('images')->insert(['id' => 1, 'user_id' => 10, 'sort_order' => 0, 'image' => 'x.png']);
+     }
+--- a/orange_backend/tests/Feature/PhoneRegistrationPolicyTest.php
++++ b/orange_backend/tests/Feature/PhoneRegistrationPolicyTest.php
+@@ -34,6 +34,7 @@
+ 
+     public function test_disabled_policy_registers_without_sms_and_keeps_number_unverified(): void
+     {
++        Schema::table("users",fn(Blueprint $t)=>$t->timestamps());
+         foreach (['name','email','password','firebase_uid','phone_verified_at','device_token','device_type','login_type'] as $column) {
+             Schema::table('users', fn(Blueprint $t) => $t->string($column)->nullable());
+         }
+--- a/orange_backend/tests/Feature/VerifiedPhoneTest.php
++++ b/orange_backend/tests/Feature/VerifiedPhoneTest.php
+@@ -95,6 +95,7 @@
+     }
+     public function test_matching_verified_number_creates_an_account_without_identity_badge(): void
+     {
++        Schema::table("users",fn(Blueprint $t)=>$t->timestamps());
+         foreach (['name','email','password','firebase_uid','phone_verified_at','device_token','device_type','login_type'] as $column) Schema::table('users',fn(Blueprint $t)=>$t->string($column)->nullable());
+         foreach (['total_collected','coins','can_go_live'] as $column) Schema::table('users',fn(Blueprint $t)=>$t->integer($column)->default(0));
+         DB::statement('CREATE TABLE personal_access_tokens (id INTEGER PRIMARY KEY AUTOINCREMENT, tokenable_type TEXT, tokenable_id INTEGER, name TEXT, token TEXT, abilities TEXT, last_used_at TEXT, expires_at TEXT, created_at TEXT, updated_at TEXT)');
+--- a/orange_backend/resources/views/marketing/clients.blade.php
++++ b/orange_backend/resources/views/marketing/clients.blade.php
+@@ -33,7 +33,7 @@
+ @forelse($clients as $client)
+ <tr>
+     <td>{{ $client->id }}</td>
+-    <td><strong>{{ $client->fullname ?: 'Unnamed user' }}</strong>@if($client->username)<br><small style="color:#8a97a9;">@{{ $client->username }}</small>@endif</td>
++    <td><strong>{{ $client->fullname ?: 'Unnamed user' }}</strong>@if($client->username)<br><small style="color:#8a97a9;">&#64;{{ $client->username }}</small>@endif</td>
+     <td>{{ \App\Http\Controllers\MarketingController::genderLabel($client->gender) }}</td>
+     <td>{{ $client->country ?: '—' }}</td>
+     <td>{{ $client->city ?: '—' }}</td>

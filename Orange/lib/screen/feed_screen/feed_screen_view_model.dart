@@ -28,13 +28,20 @@ class FeedScreenViewModel extends BaseViewModel {
   List<Post> postList = [];
   List<UserData> headerStories = [];
   bool isLoading = true;
-  bool _closed=false;
-  final int _owner=SessionManager.instance.getUserID();
+  bool _closed = false, _fetching = false, hasMore = true;
+  int? _cursor;
+  String? refreshError;
+  final int _owner = SessionManager.instance.getUserID();
   ScrollController scrollController = ScrollController();
   MoreBtnValue moreBtnValue = MoreBtnValue.share;
   UserData? myUserData;
 
-  @override void dispose(){_closed=true;scrollController.dispose();super.dispose();}
+  @override
+  void dispose() {
+    _closed = true;
+    scrollController.dispose();
+    super.dispose();
+  }
 
   // init Camera description
 
@@ -47,25 +54,45 @@ class FeedScreenViewModel extends BaseViewModel {
   }
 
   Future<void> _restoreFeed() async {
-    final saved=await SessionManager.instance.readSnapshot('community');
-    if(_closed || _owner!=SessionManager.instance.getUserID())return;
-    if(saved!=null) { final feed=Feed.fromJson(saved); postList=feed.data?.posts??[];headerStories=feed.data?.usersStories??[];isLoading=false;notifyListeners(); }
+    final saved = await SessionManager.instance.readSnapshot('community');
+    if (_closed || _owner != SessionManager.instance.getUserID()) return;
+    if (saved != null) {
+      final feed = Feed.fromJson(saved);
+      postList = feed.data?.posts ?? [];
+      headerStories = feed.data?.usersStories ?? [];
+      isLoading = false;
+      notifyListeners();
+    }
     fetchFeedData();
   }
-  void fetchFeedData({bool more=false}) {
-    if(_closed)return;
+
+  void fetchFeedData({bool more = false}) {
+    if (_closed || _fetching || (more && !hasMore)) return;
+    _fetching = true;
+    refreshError = null;
     isLoading = postList.isEmpty && headerStories.isEmpty;
     ApiProvider().callPost(
         completion: (response) {
-          if(_closed || _owner!=SessionManager.instance.getUserID())return;
+          if (_closed || _owner != SessionManager.instance.getUserID()) return;
+          _fetching = false;
+          final raw = Map<String, dynamic>.from(response as Map);
+          _cursor = raw['next_cursor'] as int?;
+          hasMore = raw['has_more'] == true;
           Feed feed = Feed.fromJson(response);
-          if(feed.status!=true && feed.message!='Posts not Available') {isLoading=false;notifyListeners();return;}
-          if (!more && feed.status == true) SessionManager.instance.writeSnapshot('community',feed.toJson());
+          if (feed.status != true && feed.message != 'Posts not Available') {
+            refreshError = 'Community could not refresh. Retry.';
+            isLoading = false;
+            notifyListeners();
+            return;
+          }
+          if (!more && feed.status == true)
+            SessionManager.instance.writeSnapshot('community', feed.toJson());
           if (!more) {
             postList = feed.data?.posts ?? [];
           } else {
-            final known=postList.map((p)=>p.id).toSet();
-            postList.addAll((feed.data?.posts??[]).where((p)=>!known.contains(p.id)));
+            final known = postList.map((p) => p.id).toSet();
+            postList.addAll(
+                (feed.data?.posts ?? []).where((p) => !known.contains(p.id)));
           }
           headerStories = feed.data?.usersStories ?? [];
           headerStories.sort((a, b) {
@@ -80,6 +107,8 @@ class FeedScreenViewModel extends BaseViewModel {
         url: Urls.aFetchHomePageData,
         param: {
           Urls.myUserId: SessionManager.instance.getUserID().toString(),
+          'cursor_mode': 1,
+          if (more && _cursor != null) 'before_id': _cursor,
         });
   }
 
@@ -129,7 +158,7 @@ class FeedScreenViewModel extends BaseViewModel {
       if (scrollController.offset ==
           scrollController.position.maxScrollExtent) {
         if (!isLoading) {
-          fetchFeedData(more:true);
+          fetchFeedData(more: true);
         }
       }
     });
@@ -199,7 +228,8 @@ class FeedScreenViewModel extends BaseViewModel {
   }
 
   void sharePost(Post post) async {
-    ShareManager.shared.shareTheContent(key: ShareKeys.post, value: post.id ?? -1);
+    ShareManager.shared
+        .shareTheContent(key: ShareKeys.post, value: post.id ?? -1);
   }
 
   void prefData() async {
@@ -210,8 +240,9 @@ class FeedScreenViewModel extends BaseViewModel {
     getProfile();
   }
 
-  onProfilePictureClick({required List<UserData> userStories,
-    Function(UserData? data)? onCallback,
+  onProfilePictureClick(
+      {required List<UserData> userStories,
+      Function(UserData? data)? onCallback,
       required int userIndex}) {
     Get.bottomSheet<UserData?>(
       StoryViewScreen(stories: userStories, userIndex: userIndex),

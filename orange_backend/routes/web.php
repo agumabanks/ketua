@@ -32,23 +32,33 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'landing'])->name('landing');
 Route::get('admin/login', [LoginController::class, 'login'])->name('admin.login');
-Route::post('loginForm', [LoginController::class, 'checkLogin'])->name('loginForm');
+Route::get('admin/mfa', [\App\Http\Controllers\AdminMfaController::class, 'show'])->name('admin.mfa');
+Route::post('admin/mfa', [\App\Http\Controllers\AdminMfaController::class, 'verify'])->middleware('throttle:admin-mfa')->name('admin.mfa.verify');
+Route::post('loginForm', [LoginController::class, 'checkLogin'])->middleware('throttle:admin-login')->name('loginForm');
 Route::post('forgotPasswordForm', [LoginController::class, 'forgotPasswordForm'])->middleware(['checkLogin', 'admin'])->name('forgotPasswordForm');
-Route::post('changePassword', [SettingController::class, 'changePassword'])->middleware(['checkLogin', 'admin'])->name('changePassword');
+Route::post('changePassword', [SettingController::class, 'changePassword'])->middleware(['checkLogin'])->name('changePassword');
 
 // Route::post('loginForm', [LoginController::class, 'checklogin'])->middleware(['checkLogin', 'admin'])->name('loginForm');
 Route::post('updateProflie', [LoginController::class, 'updateProflie'])->middleware(['checkLogin', 'admin'])->name('updateProflie');
 
-Route::get('index', [LoginController::class, 'index'])->middleware(['checkLogin', 'admin'])->name('index');
-Route::get('logout', [LoginController::class, 'logout'])->middleware(['checkLogin', 'admin'])->name('logout');
+Route::get('index', [\App\Http\Controllers\AdminWorkspaceController::class, 'index'])->middleware(['checkLogin', 'admin'])->name('index');
 
-Route::get('deleteStoryFromWeb', [PostController::class, 'deleteStoryFromWeb'])->middleware(['checkLogin', 'admin'])->name('deleteStoryFromWeb');
+// Marketing staff (user_type 3): client growth dashboard + basic client list only.
+// These routes use the positive-allow-list `marketing` middleware; every other
+// admin route above/below stays behind `admin` (user_type 1), so a marketing
+// session is denied there by default.
+Route::get('marketing', [\App\Http\Controllers\MarketingController::class, 'dashboard'])->middleware(['checkLogin', 'marketing'])->name('marketing.dashboard');
+Route::get('marketing/index', [\App\Http\Controllers\MarketingController::class, 'dashboard'])->middleware(['checkLogin', 'marketing'])->name('marketing.index');
+Route::get('marketing/clients', [\App\Http\Controllers\MarketingController::class, 'clients'])->middleware(['checkLogin', 'marketing'])->name('marketing.clients');
+Route::post('logout', [LoginController::class, 'logout'])->middleware(['checkLogin'])->name('logout');
+
+Route::post('deleteStoryFromWeb', [PostController::class, 'deleteStoryFromWeb'])->middleware(['checkLogin', 'admin'])->name('deleteStoryFromWeb');
 
 /*|--------------------------------------------------------------------------|
   | users  Route                                                           |
   |--------------------------------------------------------------------------|*/
 
-Route::view('users', 'users')->middleware(['checkLogin', 'admin'])->name('users');
+Route::get('users', [\App\Http\Controllers\AdminWorkspaceController::class, 'users'])->middleware(['checkLogin', 'admin'])->name('users');
 Route::view('addFakeUser', 'addFakeUser')->middleware(['checkLogin', 'admin'])->name('addFakeUser');
 
 Route::post('fetchAllUsers', [UsersController::class, 'fetchAllUsers'])->middleware(['checkLogin', 'admin'])->name('fetchAllUsers');
@@ -60,9 +70,12 @@ Route::post('fetchFakeUsers', [UsersController::class, 'fetchFakeUsers'])->middl
 Route::post('addCoinsToUserWalletFromAdmin', [UsersController::class, 'addCoinsToUserWalletFromAdmin'])->middleware(['checkLogin', 'admin'])->name('addCoinsToUserWalletFromAdmin');
 
 Route::post('blockUser', [UsersController::class, 'blockUser'])->middleware(['checkLogin', 'admin'])->name('blockUser');
-Route::get('deleteUserImage/{id}', [UsersController::class, 'deleteUserImage'])->middleware(['checkLogin', 'admin'])->name('deleteUserImage');
+Route::post('deleteUserImage/{id}', [UsersController::class, 'deleteUserImage'])->middleware(['checkLogin', 'admin'])->name('deleteUserImage');
+Route::post('users/bulk', [UsersController::class, 'bulkAction'])->middleware(['checkLogin', 'admin'])->name('users.bulk');
 Route::post('unblockUser', [UsersController::class, 'unblockUser'])->middleware(['checkLogin', 'admin'])->name('unblockUser');
-Route::get('viewUserDetails/{id}', [UsersController::class, 'viewUserDetails'])->middleware(['checkLogin', 'admin'])->name('viewUserDetails');
+Route::get('viewUserDetails/{id}', [\App\Http\Controllers\AdminUserProfileController::class, 'show'])->middleware(['checkLogin', 'admin'])->name('viewUserDetails');
+Route::get('editUser/{id}', [\App\Http\Controllers\AdminUserProfileController::class, 'edit'])->middleware(['checkLogin', 'admin'])->name('editUser');
+Route::post('editUser/{id}', [\App\Http\Controllers\AdminUserProfileController::class, 'update'])->middleware(['checkLogin', 'admin'])->name('admin.users.update');
 Route::post('allowLiveToUser', [UsersController::class, 'allowLiveToUser'])->middleware(['checkLogin', 'admin'])->name('allowLiveToUser');
 Route::post('restrictLiveToUser', [UsersController::class, 'restrictLiveToUser'])->middleware(['checkLogin', 'admin'])->name('restrictLiveToUser');
 
@@ -75,7 +88,7 @@ Route::post('fetchAllPackage', [PackageController::class, 'fetchAllPackage'])->m
 Route::post('addPackage', [PackageController::class, 'addPackage'])->middleware(['checkLogin', 'admin'])->name('addPackage');
 Route::post('updatePackage', [PackageController::class, 'updatePackage'])->middleware(['checkLogin', 'admin'])->name('updatePackage');
 Route::get('getPackageById/{id}', [PackageController::class, 'getPackageById'])->middleware(['checkLogin', 'admin'])->name('getPackageById');
-Route::get('deletePackage/{id}', [PackageController::class, 'deletePackage'])->middleware(['checkLogin', 'admin'])->name('deletePackage');
+Route::post('deletePackage/{id}', [PackageController::class, 'deletePackage'])->middleware(['checkLogin', 'admin'])->name('deletePackage');
 
 
 
@@ -166,12 +179,17 @@ Route::post('deleteLanguage', [LanguageController::class, 'deleteLanguage'])->na
   |--------------------------------------------------------------------------|*/
 
 Route::get('setting', [SettingController::class, 'setting'])->name('setting')->middleware(['checkLogin', 'admin']);
+Route::get('setting/control-center', [\App\Http\Controllers\SystemControlController::class, 'show'])->name('setting.control-center')->middleware(['checkLogin', 'admin']);
+Route::post('setting/control-center', [\App\Http\Controllers\SystemControlController::class, 'update'])->name('setting.control-center.update')->middleware(['checkLogin', 'admin','throttle:30,1']);
+Route::get('setting/control', [\App\Http\Controllers\SystemControlCenterController::class, 'index'])->name('setting.control')->middleware(['checkLogin', 'admin']);
+Route::post('setting/control/feature', [\App\Http\Controllers\SystemControlCenterController::class, 'feature'])->name('control.feature')->middleware(['checkLogin', 'admin']);
+Route::get('setting/control/health', [\App\Http\Controllers\SystemControlCenterController::class, 'health'])->name('control.health')->middleware(['checkLogin', 'admin']);
 Route::post('updateAppdata', [SettingController::class, 'updateAppdata'])->middleware(['checkLogin', 'admin'])->name('updateAppdata');
 Route::post('androidDeepLinking', [SettingController::class, 'androidDeepLinking'])->middleware(['checkLogin', 'admin'])->name('androidDeepLinking');
 Route::post('iOSDeepLinking', [SettingController::class, 'iOSDeepLinking'])->middleware(['checkLogin', 'admin'])->name('iOSDeepLinking');
-Route::get('changeFromDatingAppToLivestreamApp/{value}', [SettingController::class, 'changeFromDatingAppToLivestreamApp'])->name('changeFromDatingAppToLivestreamApp')->middleware(['checkLogin', 'admin']);
-Route::get('changeFromSocialMedia/{value}', [SettingController::class, 'changeFromSocialMedia'])->name('changeFromSocialMedia')->middleware(['checkLogin', 'admin']);
-Route::get('includeFakeUserInMatching/{value}', [SettingController::class, 'includeFakeUserInMatching'])->name('includeFakeUserInMatching')->middleware(['checkLogin', 'admin']);
+Route::post('changeFromDatingAppToLivestreamApp/{value}', [SettingController::class, 'changeFromDatingAppToLivestreamApp'])->name('changeFromDatingAppToLivestreamApp')->middleware(['checkLogin', 'admin'])->where('value', '[01]');
+Route::post('changeFromSocialMedia/{value}', [SettingController::class, 'changeFromSocialMedia'])->name('changeFromSocialMedia')->middleware(['checkLogin', 'admin'])->where('value', '[01]');
+Route::post('includeFakeUserInMatching/{value}', [SettingController::class, 'includeFakeUserInMatching'])->name('includeFakeUserInMatching')->middleware(['checkLogin', 'admin'])->where('value', '[01]');
 
 /*|--------------------------------------------------------------------------|
   | Diamond Pack  Route
@@ -255,6 +273,10 @@ Route::get('data-deletion-admin', [\App\Http\Controllers\DataDeletionController:
 Route::post('data-deletion-admin/status/{id}', [\App\Http\Controllers\DataDeletionController::class, 'updateStatus'])->middleware(['checkLogin', 'admin'])->name('dataDeletion.updateStatus');
 Route::get('data-deletion-admin/lookup', [\App\Http\Controllers\DataDeletionController::class, 'lookupUser'])->middleware(['checkLogin', 'admin'])->name('dataDeletion.lookupUser');
 
+// Admin Activity Log Routes
+Route::get('admin-activity-log', [\App\Http\Controllers\AdminActivityLogController::class, 'index'])->middleware(['checkLogin', 'admin'])->name('adminActivityLog.index');
+Route::delete('admin-activity-log/{id}', [\App\Http\Controllers\AdminActivityLogController::class, 'destroy'])->middleware(['checkLogin', 'admin'])->name('adminActivityLog.destroy');
+
 Route::get('plan-catalog', [\App\Http\Controllers\PlanCatalogController::class, 'index'])->middleware(['checkLogin','admin'])->name('planCatalog');
 Route::post('plan-catalog/currency', [\App\Http\Controllers\PlanCatalogController::class, 'currency'])->middleware(['checkLogin','admin'])->name('planCatalog.currency');
 Route::post('plan-catalog/price', [\App\Http\Controllers\PlanCatalogController::class, 'price'])->middleware(['checkLogin','admin'])->name('planCatalog.price');
@@ -288,3 +310,51 @@ Route::middleware(['checkLogin','admin'])->group(function(){
 });
 
 Route::post('earnings-admin/policy',[\App\Http\Controllers\EarningsController::class,'policy'])->middleware(['checkLogin','admin'])->name('earnings.policy');
+
+Route::get('earning-applications',[\App\Http\Controllers\EarningsController::class,'admin'])->middleware(['checkLogin','admin'])->name('earnings.applications');
+
+Route::get('airstay-admin',[\App\Http\Controllers\PlaceController::class,'admin'])->middleware(['checkLogin','admin'])->name('places.airstay');
+
+Route::middleware(['checkLogin','admin'])->group(function(){
+ Route::post('users/moderation',[\App\Http\Controllers\ExploreOperationsController::class,'moderate'])->name('users.moderation');
+ Route::get('experience-tickets',[\App\Http\Controllers\ExploreOperationsController::class,'tickets'])->name('experiences.tickets');
+ Route::post('experience-tickets/review',[\App\Http\Controllers\ExploreOperationsController::class,'ticketReview'])->name('experiences.tickets.review');
+ Route::post('place-slot/review',[\App\Http\Controllers\ExploreOperationsController::class,'slotReview'])->name('places.slot.review');
+ Route::get('payment-operations',[\App\Http\Controllers\ExploreOperationsController::class,'payments'])->name('payments.admin');
+ Route::get('short-video-moderation',[\App\Http\Controllers\ExploreOperationsController::class,'videos'])->name('videos.admin');
+ Route::post('short-video-moderation',[\App\Http\Controllers\ExploreOperationsController::class,'videoReview'])->name('videos.review');
+});
+Route::post('payment-operations/reconcile',[\App\Http\Controllers\ExploreOperationsController::class,'reconcile'])->middleware(['checkLogin','admin','throttle:10,1'])->name('payments.reconcile');
+
+Route::get('premium-commerce/content/{id}/preview',[\App\Http\Controllers\CommerceAdminController::class,'previewContent'])->whereNumber('id')->middleware(['checkLogin','admin'])->name('premiumCommerce.preview');
+Route::post('premium-commerce/content/review',[\App\Http\Controllers\CommerceAdminController::class,'reviewContent'])->middleware(['checkLogin','admin'])->name('premiumCommerce.review');
+
+Route::middleware(['checkLogin','admin'])->group(function(){
+ Route::get('live-moderation',[\App\Http\Controllers\LiveModerationController::class,'index'])->name('lives.moderation');
+ Route::post('live-moderation/room',[\App\Http\Controllers\LiveModerationController::class,'room'])->name('lives.moderation.room');
+ Route::post('live-moderation/discovery',[\App\Http\Controllers\LiveModerationController::class,'discovery'])->name('lives.moderation.discovery');
+});
+
+Route::middleware(['checkLogin','admin'])->group(function(){
+ Route::get('event-covers/{kind}/{id}',[\App\Http\Controllers\EventCoverController::class,'preview'])->name('covers.admin.preview');
+ Route::post('event-covers/review',[\App\Http\Controllers\EventCoverController::class,'review'])->name('covers.admin.review');
+});
+
+Route::post('earning-applications/approval-rules',[\App\Http\Controllers\EarningsController::class,'approvalRules'])->middleware(['checkLogin','admin'])->name('earnings.approvalRules');
+
+Route::get('live/{id}',function(string $id){
+ $package=request()->boolean('qa')?'com.sanyu.ketua.qa':'com.sanyu.ketua';
+ $store='https://play.google.com/store/apps/details?id=com.sanyu.ketua';
+ $intent='intent://ketua.sanaa.co/live/'.$id.'#Intent;scheme=https;package='.$package.';S.browser_fallback_url='.rawurlencode($store).';end';
+ return response('<!doctype html><html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open KETUA live</title><body style="background:#16121d;color:white;font-family:system-ui;margin:60px 24px"><h1>Your live is on KETUA</h1><p>Sign in to join. A ticket is required for paid shows.</p><a style="display:inline-block;padding:18px 26px;border-radius:18px;background:#ed81a6;color:#17111d;text-decoration:none" href="'.htmlspecialchars($intent,ENT_QUOTES).'">Open KETUA</a><p><a style="color:#ed81a6" href="https://play.google.com/store/apps/details?id=com.sanyu.ketua">Get or update KETUA</a></p><p>Ask the host for an updated link if the show has ended.</p></body></html>')->header('Cache-Control','no-store')->header('Referrer-Policy','no-referrer')->header('X-Content-Type-Options','nosniff');
+})->whereUuid('id');
+
+Route::middleware(['checkLogin', 'admin'])->prefix('admin/users/{id}/discovery')->where(['id'=>'[0-9]+'])->group(function () {
+    Route::get('preview', [\App\Http\Controllers\DiscoveryAdminController::class, 'preview'])->name('discovery.preview');
+    Route::post('resets', [\App\Http\Controllers\DiscoveryAdminController::class, 'reset'])->name('discovery.reset');
+});
+
+Route::middleware(['checkLogin','admin','throttle:10,1'])->group(function () {
+    Route::post('payment-operations/providers/check', [\App\Http\Controllers\PaymentRoutingController::class, 'check'])->name('payments.providers.check');
+    Route::post('payment-operations/providers', [\App\Http\Controllers\PaymentRoutingController::class, 'update'])->name('payments.providers.update');
+});

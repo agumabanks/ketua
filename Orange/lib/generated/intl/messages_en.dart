@@ -68,9 +68,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "and": MessageLookupByLibrary.simpleMessage("and"),
     "annual": MessageLookupByLibrary.simpleMessage("Annual"),
     "annually": MessageLookupByLibrary.simpleMessage("Annually"),
-    "anonymous": MessageLookupByLibrary.simpleMessage("Go Annonymous"),
+    "anonymous": MessageLookupByLibrary.simpleMessage("Hide my profile"),
     "anonymousData": MessageLookupByLibrary.simpleMessage(
-      "Turn On, if you don\'t want to be seen anywhere in the app.Like: Search,Card Stack.",
+      "Hide your profile from Search and Swipe.",
     ),
     "appLanguages": MessageLookupByLibrary.simpleMessage("App Languages"),
     "application": MessageLookupByLibrary.simpleMessage(" APPLICATION"),

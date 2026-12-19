@@ -200,35 +200,40 @@ class ProfileImageArea extends StatelessWidget {
                           ),
                           Padding(
                             padding: const EdgeInsets.only(right: 10),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: onMoreBtnTap,
-                              child: ClipSmoothRect(
-                                radius: SmoothBorderRadius(
-                                    cornerRadius: 10, cornerSmoothing: 1),
-                                child: BackdropFilter(
-                                  filter:
-                                      ImageFilter.blur(sigmaY: 6, sigmaX: 6),
-                                  child: Container(
-                                    height: 48,
-                                    width: 56,
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      color:
-                                          ColorRes.black.withValues(alpha: 0.4),
-                                    ),
-                                    child: Center(
-                                      child: Image.asset(
-                                        AssetRes.moreHorizontal,
-                                        color: ColorRes.white,
-                                        fit: BoxFit.cover,
+                            child: Semantics(
+                                label: 'Settings & account',
+                                button: true,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(10),
+                                  onTap: onMoreBtnTap,
+                                  // The icon is announced by its labeled semantic child.
+                                  child: ClipSmoothRect(
+                                    radius: SmoothBorderRadius(
+                                        cornerRadius: 10, cornerSmoothing: 1),
+                                    child: BackdropFilter(
+                                      filter: ImageFilter.blur(
+                                          sigmaY: 6, sigmaX: 6),
+                                      child: Container(
+                                        height: 48,
+                                        width: 56,
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                          color: ColorRes.black
+                                              .withValues(alpha: 0.4),
+                                        ),
+                                        child: Center(
+                                          child: Image.asset(
+                                            AssetRes.moreHorizontal,
+                                            color: ColorRes.white,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ),
+                                )),
                           ),
                         ],
                       ),

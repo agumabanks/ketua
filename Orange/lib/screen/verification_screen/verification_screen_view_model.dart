@@ -1,3 +1,4 @@
+import 'package:ketua_ui/model/verification.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,8 @@ import 'package:ketua_ui/model/user/registration_user.dart';
 import 'package:stacked/stacked.dart';
 
 class VerificationScreenViewModel extends BaseViewModel {
+  final Future<Verification> Function()? submitApplication;
+  VerificationScreenViewModel({this.submitApplication});
   void init() {
     userData = Get.arguments;
   }
@@ -68,7 +71,9 @@ class VerificationScreenViewModel extends BaseViewModel {
     notifyListeners();
   }
 
-  void onSubmitBtnClick() {
+  bool submitting = false;
+  Future<void> onSubmitBtnClick() async {
+    if (submitting) return;
     if (fullNameController.text.trim().isEmpty) {
       return CommonUI.snackBar(message: S.current.pleaseEnterYourName);
     }
@@ -80,14 +85,25 @@ class VerificationScreenViewModel extends BaseViewModel {
     if (selfieImage == null) {
       return CommonUI.snackBarWidget(S.current.pleaseAddSelfiePhoto);
     }
-    CommonUI.lottieLoader();
-    ApiProvider()
-        .applyForVerification(
-            selfieImage, docFile, fullNameController.text, docType)
-        .then((value) {
-      Get.back();
-      Get.back(result: 1);
-      CommonUI.snackBarWidget(value.message ?? '');
-    });
+    submitting = true;
+    CommonUI.lottieLoader(isBarrierDismissible: false);
+    bool accepted = false;
+    String message =
+        'Unable to submit verification. Your documents are kept. Please try again.';
+    try {
+      final result = await (submitApplication?.call() ??
+              ApiProvider().applyForVerification(
+                  selfieImage, docFile, fullNameController.text, docType))
+          .timeout(const Duration(seconds: 30));
+      accepted = result.status == true;
+      message = result.message ?? message;
+    } catch (_) {
+      // Keep the application and files available for retry.
+    } finally {
+      submitting = false;
+      if (Get.isDialogOpen == true) Get.back();
+    }
+    if (accepted) Get.back(result: 1);
+    CommonUI.snackBarWidget(message);
   }
 }

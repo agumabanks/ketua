@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ketua_ui/common/button/round_icon_button.dart';
 import 'package:ketua_ui/common/custom_text_field.dart';
-import 'package:ketua_ui/generated/l10n.dart';
 import 'package:ketua_ui/model/setting_model.dart';
 import 'package:ketua_ui/screen/search_screen/search_screen_view_model.dart';
 import 'package:ketua_ui/service/session_manager.dart';
@@ -54,7 +53,7 @@ class SearchBarArea extends StatelessWidget {
               RoundIconButton(onTap: onBackBtnTap, icon: AssetRes.backArrow),
               Expanded(
                   child: CustomTextField(
-                      hintText: S.current.searching,
+                      hintText: 'Search people',
                       controller: searchController,
                       onChanged: onSearchBtnTap)),
               if (isDating)
@@ -136,7 +135,9 @@ class SearchBarArea extends StatelessWidget {
         Container(
             margin: const EdgeInsets.all(10),
             child: CustomTextField(
-                hintText: S.current.searching, onChanged: onSearchBtnTap)),
+                hintText: 'Search people',
+                controller: searchController,
+                onChanged: onSearchBtnTap)),
       ],
     );
   }

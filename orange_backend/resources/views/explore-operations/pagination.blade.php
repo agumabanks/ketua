@@ -1,0 +1,1 @@
+<div class="aw-pagination"><span>{{ $page->total() }} records · Page {{ $page->currentPage() }} of {{ $page->lastPage() }}</span><div>@if($page->previousPageUrl())<a class="btn btn-light" href="{{ $page->previousPageUrl() }}">Previous</a>@endif @if($page->nextPageUrl())<a class="btn btn-light" href="{{ $page->nextPageUrl() }}">Next</a>@endif</div></div>

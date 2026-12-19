@@ -43,23 +43,27 @@ class UserNotificationModel {
 }
 
 class UserNotificationData {
+  bool locked;
   int? id;
   int? myUserId;
   int? userId;
   int? itemId;
   int? type;
   String? message;
+  String? action;
   DateTime? createdAt;
   DateTime? updatedAt;
   UserData? user;
 
   UserNotificationData({
+    this.locked = false,
     this.id,
     this.myUserId,
     this.userId,
     this.itemId,
     this.type,
     this.message,
+    this.action,
     this.createdAt,
     this.updatedAt,
     this.user,
@@ -67,12 +71,14 @@ class UserNotificationData {
 
   factory UserNotificationData.fromJson(Map<String, dynamic> json) =>
       UserNotificationData(
+        locked: json["locked"] == true,
         id: json["id"],
         myUserId: json["my_user_id"],
         userId: json["user_id"],
         itemId: json["item_id"],
         type: json["type"],
         message: json["message"],
+        action: json["action"],
         createdAt: json["created_at"] == null
             ? null
             : DateTime.tryParse(json["created_at"]),
@@ -83,12 +89,14 @@ class UserNotificationData {
       );
 
   Map<String, dynamic> toJson() => {
+        "locked": locked,
         "id": id,
         "my_user_id": myUserId,
         "user_id": userId,
         "item_id": itemId,
         "type": type,
         "message": message,
+        "action": action,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),

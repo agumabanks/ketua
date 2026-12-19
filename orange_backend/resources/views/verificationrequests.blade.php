@@ -1,14 +1,21 @@
 @extends('include.app')
 @section('header')
     <script src="{{ asset('asset/script/verificationrequests.js') }}"></script>
+    <style>
+        .tierA-hero { background: linear-gradient(135deg,#3dc9b3 0%,#3abaf4 100%); }
+        .tierA-hero .btn-light { color: #3dc9b3; }
+    </style>
 @endsection
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Verification_requests') }}</h4>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Verification_requests') }}</h4>
+                <p>Identity verification requests — review selfies and documents</p>
+            </div>
         </div>
-        <div class="card-body">
-            <table class="table table-striped w-100" id="verificationRequestTable">
+        <div class="card-body tierA-body">
+            <table class="table w-100" id="verificationRequestTable">
                 <thead>
                     <tr>
                         <th>{{ __('User Image') }}</th>

@@ -21,7 +21,8 @@ class BottomPurchaseShirt extends StatelessWidget {
   final int? diamond;
   final UserData? userData;
 
-  const BottomPurchaseShirt({super.key,
+  const BottomPurchaseShirt(
+      {super.key,
       required this.giftList,
       required this.onAddDiamonds,
       required this.onGiftTap,
@@ -52,7 +53,7 @@ class BottomPurchaseShirt extends StatelessWidget {
                 const SizedBox(height: 17),
                 Expanded(
                   child: GridView.builder(
-                    itemCount: giftList?.length,
+                    itemCount: giftList?.length ?? 0,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 4,
@@ -67,7 +68,9 @@ class BottomPurchaseShirt extends StatelessWidget {
                             giftList![index].coinPrice! <=
                                     (diamond ?? 0).toInt()
                                 ? onGiftTap(giftList?[index])
-                                : () {};
+                                : CommonUI.snackBar(
+                                    message:
+                                        'Not enough gift coins. Add coins to send this gift.');
                           } else {
                             if (Get.isBottomSheetOpen == true) {
                               Get.back();

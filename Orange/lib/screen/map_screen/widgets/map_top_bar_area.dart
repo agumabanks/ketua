@@ -42,7 +42,9 @@ class MapTopBarArea extends StatelessWidget {
                   const SizedBox(width: 10),
                   Image.asset(AssetRes.themeLabel, height: 25, width: 75),
                   const SizedBox(width: 4),
-                  Text(S.current.map, style: const TextStyle(color: ColorRes.black, fontSize: 15)),
+                  Text(S.current.map,
+                      style:
+                          const TextStyle(color: ColorRes.black, fontSize: 15)),
                   const Spacer(),
                   Container(
                     padding:

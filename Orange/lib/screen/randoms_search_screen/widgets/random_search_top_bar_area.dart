@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:ketua_ui/generated/l10n.dart';
 import 'package:ketua_ui/utils/asset_res.dart';
@@ -20,22 +21,7 @@ class RandomSearchTopBarArea extends StatelessWidget {
         child: Stack(
           alignment: Alignment.centerLeft,
           children: [
-            InkWell(
-              onTap: onBackBtnTap,
-              borderRadius: BorderRadius.circular(30),
-              child: Container(
-                height: 37,
-                width: 37,
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: ColorRes.themeColor.withValues(alpha: 0.06),
-                ),
-                child: Image.asset(
-                  AssetRes.backArrow,
-                ),
-              ),
-            ),
+            AppBackButton(onPressed: onBackBtnTap, color: ColorRes.themeColor),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

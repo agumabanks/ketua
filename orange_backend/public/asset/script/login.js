@@ -15,10 +15,10 @@ $(document).ready(function () {
                 "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr("content"),
             },
             success: function (response) {
-                console.log("Server response:", response);
+
 
                 if (response.status) {
-                    window.location.href = `${domainUrl}index`;
+                    window.location.href = response.redirect || `${domainUrl}index`;
                 } else {
                     iziToast.error({
                         title: `${app.Error}!`,

@@ -1,30 +1,40 @@
 @extends('include.app')
 @section('header')
     <script src="{{ asset('asset/script/report.js') }}"></script>
+    <style>
+        .tierA-hero { background: linear-gradient(135deg,#fc544b 0%,#ffa426 100%); }
+        .tierA-hero .btn-light { color: #fc544b; }
+        .tierA-hero .nav-tabs .nav-link { color: rgba(255,255,255,.7); border:none; border-bottom:2px solid transparent; font-weight:600; font-size:13px; padding:10px 16px; background:transparent; }
+        .tierA-hero .nav-tabs .nav-link.active { color:#fff; border-bottom-color:#fff; }
+        .tierA-hero .nav-tabs { border-bottom:1px solid rgba(255,255,255,.25); margin-top:10px; }
+    </style>
 @endsection
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Reports') }}</h4>
-            <div class="ms-3 card-tab">
-                <ul class="nav nav-tabs" id="myTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="userReportTab" data-bs-toggle="tab"
-                            data-bs-target="#userReport-pane" type="button" role="tab"
-                            aria-controls="userReport-panel" aria-selected="true">  {{ __('User reports')}} </button>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Reports') }}</h4>
+                <p>User and content reports — keep the community safe</p>
+                <div class="ms-3 card-tab" style="margin-left:0;">
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                        <a class="nav-link active" id="userReportTab" data-bs-toggle="tab"
+                            data-bs-target="#userReport-pane" role="tab"
+                            aria-controls="userReport-panel" aria-selected="true">{{ __('User reports')}}</a>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="postReport-tab" data-bs-toggle="tab"
-                        data-bs-target="#postReport-pane" type="button" role="tab"
-                        aria-controls="postReport-pane" aria-selected="false">  {{ __('Post reports')}} </button>
+                        <a class="nav-link" id="postReport-tab" data-bs-toggle="tab"
+                        data-bs-target="#postReport-pane" role="tab"
+                        aria-controls="postReport-pane" aria-selected="false">{{ __('Post reports')}}</a>
                     </li>
-                </ul>
+                    </ul>
+                </div>
             </div>
         </div>
-        <div class="card-body">
+        <div class="card-body tierA-body">
             <div class="tab-content" id="myTabContent">
                 <div class="tab-pane show active" id="userReport-pane" role="tabpanel" tabindex="0">
-                    <table class="table table-striped w-100" style="width: 100% !important;" id="UsersTable">
+                    <table class="table w-100" style="width: 100% !important;" id="UsersTable">
                         <thead>
                             <tr>
                                 <th>{{ __('app.Image') }} </th>
@@ -38,7 +48,7 @@
                     </table>
                 </div>
                 <div class="tab-pane" id="postReport-pane" role="tabpanel" tabindex="0">
-                    <table class="table table-striped w-100" id="fetchPostReport">
+                    <table class="table w-100" id="fetchPostReport">
                         <thead>
                             <tr>
                                 <th style="width: 200px"> {{ __('Post')}} </th>

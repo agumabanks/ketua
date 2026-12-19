@@ -1,0 +1,18 @@
+{
+  "package": "com.sanyu.ketua",
+  "version_name": "1.0.1",
+  "version_code": 4023,
+  "bytes": 190698124,
+  "sha256": "a9fbd3dbe111108ce1f4a79221c3e4f2d683603cdc7261d4f6b3e72da47a434a",
+  "upload_certificate_sha256": "b9771d8dcf9aa45a69e0c9db809ca74efeec89fe8a2ce5d9a43a8b88d7334450",
+  "zip_integrity": "passed",
+  "private_signing_files_packaged": false,
+  "release_manifest": "passed",
+  "arm64_x86_64_libraries_with_16kb_elf_alignment": 66,
+  "store_publication": "not_uploaded_no_publishing_connection",
+  "ios_build": "not_built_linux_host",
+  "bundletool_validation": "passed",
+  "jar_signature_verification": "passed_with_warnings",
+  "streaming_manifest_warning_also_present_in_previous_4022": true,
+  "previous_4022_upload_certificate_matches": true
+}

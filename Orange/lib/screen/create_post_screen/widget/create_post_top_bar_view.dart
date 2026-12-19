@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:ketua_ui/generated/l10n.dart';
 import 'package:ketua_ui/screen/create_post_screen/create_post_screen_view_model.dart';
@@ -22,39 +23,49 @@ class CreatePostTopBarView extends StatelessWidget {
             padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                InkWell(onTap: model.onBackTap, child: const Icon(Icons.arrow_back_rounded, color: ColorRes.davyGrey)),
+                AppBackButton(
+                    onPressed: model.onBackTap, color: ColorRes.davyGrey),
                 Expanded(
                   child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 10.0),
                       child: Text(S.of(context).createPost,
-                          style:
-                              const TextStyle(fontFamily: FontRes.semiBold, fontSize: 18, color: ColorRes.davyGrey))),
+                          style: const TextStyle(
+                              fontFamily: FontRes.semiBold,
+                              fontSize: 18,
+                              color: ColorRes.davyGrey))),
                 ),
                 InkWell(
                   onTap: () {
-                    if (model.imagesFile.isNotEmpty || model.detectableTextFieldController.text.isNotEmpty) {
+                    if (model.imagesFile.isNotEmpty ||
+                        model.detectableTextFieldController.text.isNotEmpty) {
                       model.onNextClick(type);
                     }
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 17),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 6, horizontal: 17),
                     decoration: ShapeDecoration(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30)),
                         color: model.imagesFile.isNotEmpty ||
-                                model.detectableTextFieldController.text.isNotEmpty ||
+                                model.detectableTextFieldController.text
+                                    .isNotEmpty ||
                                 model.pageType == 1
                             ? null
                             : ColorRes.aquaHaze,
                         gradient: model.imagesFile.isNotEmpty ||
-                                model.detectableTextFieldController.text.isNotEmpty ||
+                                model.detectableTextFieldController.text
+                                    .isNotEmpty ||
                                 model.pageType == 1
                             ? StyleRes.linearGradient
                             : null),
                     child: Text(
-                      (type == 0 ? S.of(context).next : S.of(context).post).toUpperCase(),
+                      (type == 0 ? S.of(context).next : S.of(context).post)
+                          .toUpperCase(),
                       style: TextStyle(
                           color: model.imagesFile.isNotEmpty ||
-                                  model.detectableTextFieldController.text.isNotEmpty ||
+                                  model.detectableTextFieldController.text
+                                      .isNotEmpty ||
                                   model.pageType == 1
                               ? ColorRes.white
                               : ColorRes.dimGrey5,

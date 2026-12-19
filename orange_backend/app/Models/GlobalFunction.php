@@ -163,10 +163,10 @@ class GlobalFunction extends Model
             $size = @getimagesize($file->getRealPath());
             if (!$size || $size[0] * $size[1] > 25000000) throw new \InvalidArgumentException('Invalid image or image resolution exceeds 25 megapixels.');
         }
-        if (!in_array($disk, ['public','local'], true) || !in_array($directory, ['uploads','verification'], true)) {
+        if (!in_array($disk, ['public','local'], true) || !in_array($directory, ['uploads','verification','premium-content'], true)) {
             throw new \InvalidArgumentException('Invalid media storage destination.');
         }
-        if ($directory === 'verification' && $disk !== 'local') throw new \InvalidArgumentException('Verification media must stay private.');
+        if (in_array($directory,['verification','premium-content'],true) && $disk !== 'local') throw new \InvalidArgumentException('Verification media must stay private.');
 
         // Store under a random name with a safe extension only.
         $safeName = time() . '_' . bin2hex(random_bytes(8)) . '.' . $extension;

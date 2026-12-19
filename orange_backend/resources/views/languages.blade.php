@@ -3,15 +3,18 @@
 <script src="{{ asset('asset/script/language.js') }}"></script>
 @endsection
 @section('content')
-<div class="card">
-    <div class="card-header">
-        <h4>{{ __('app.Languages') }}</h4>
-        <a class="btn btn-primary addModalBtn ml-auto" data-bs-toggle="modal" data-bs-target="#addLanguageModal"
-            href="">{{ __('app.AddLanguage') }}
+<div class="card tierA-card">
+    <div class="tierA-hero">
+        <div>
+            <h4>{{ __('app.Languages') }}</h4>
+            <p>Language options shown in user profiles</p>
+        </div>
+        <a class="btn btn-light addModalBtn" data-bs-toggle="modal" data-bs-target="#addLanguageModal"
+            href=""><i class="fas fa-plus mr-1"></i>{{ __('app.AddLanguage') }}
         </a>
     </div>
-    <div class="card-body">
-        <table class="table table-striped w-100" id="languageTable">
+    <div class="card-body tierA-body">
+        <table class="table w-100" id="languageTable">
             <thead>
                 <tr>
                     <th class="w-100"> {{ __('app.Title') }}</th>

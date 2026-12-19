@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:ketua_ui/utils/color_res.dart';
 import 'commerce_api.dart';
@@ -22,7 +23,12 @@ class _StarsState extends State<SuperLikesScreen> {
   Future<void> load() async {
     try {
       final r = await commerceRequest('premium/status');
-      if (mounted) setState(() => data = r);
+      if (r['status'] != true) throw StateError('Unavailable');
+      if (mounted)
+        setState(() {
+          data = r;
+          error = null;
+        });
     } catch (_) {
       if (mounted) setState(() => error = 'Unable to load Super Likes.');
     }
@@ -45,6 +51,11 @@ class _StarsState extends State<SuperLikesScreen> {
         Text(
             '${data?['data']?['super_likes_remaining'] ?? '…'} Super Likes available',
             textAlign: TextAlign.center),
+        if (data?['data']?['purchased_stars_remaining'] != null)
+          Text(
+              '${data!['data']['purchased_stars_remaining']} purchased · ${data!['data']['included_stars_remaining']} included'),
+        const Text(
+            'Funded paid Stars can create held earnings for their recipient at the creator share. Included Stars do not create cash earnings.'),
         if (error != null) TextButton(onPressed: load, child: Text(error!)),
         for (final p in data?['packs'] ?? [])
           Padding(
@@ -56,7 +67,7 @@ class _StarsState extends State<SuperLikesScreen> {
                           style: const TextStyle(
                               fontSize: 25, fontWeight: FontWeight.w800)),
                       subtitle: Text(
-                          '${p['currency_code']} ${p['amount_minor']} total · ${p['currency_code']} ${(p['amount_minor'] / p['quantity']).round()} each'),
+                          '${NumberFormat.currency(symbol: '${p['currency_code']} ', decimalDigits: p['currency_code'] == 'USD' ? 2 : 0).format((p['amount_minor'] as num) / (p['currency_code'] == 'USD' ? 100 : 1))} total · ${p['quantity']} Stars'),
                       trailing: const Icon(Icons.arrow_forward_rounded),
                       onTap: busy
                           ? null

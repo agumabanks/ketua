@@ -43,10 +43,12 @@ class _CustomMarkerState extends State<CustomMarker> {
                     image: widget.imageUrl,
                     fit: BoxFit.cover,
                     placeholderErrorBuilder: (context, error, stackTrace) {
-                      return CommonUI.profileImagePlaceHolder(name: widget.name, heightWidth: 75);
+                      return CommonUI.profileImagePlaceHolder(
+                          name: widget.name, heightWidth: 75);
                     },
                     imageErrorBuilder: (context, error, stackTrace) {
-                      return CommonUI.profileImagePlaceHolder(name: widget.name, heightWidth: 75);
+                      return CommonUI.profileImagePlaceHolder(
+                          name: widget.name, heightWidth: 75);
                     },
                   ),
                 ),

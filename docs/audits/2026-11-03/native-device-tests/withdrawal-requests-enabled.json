@@ -1,0 +1,23 @@
+{
+    "authorization": "Owner: platform 20%, creator 80%; user withdrawal request settled externally by admins",
+    "before": {
+        "id": 1,
+        "gift_creator_bps": 8000,
+        "content_creator_bps": 8000,
+        "withdrawals_enabled": 0,
+        "created_at": "2026-10-11 14:05:45",
+        "updated_at": "2026-11-02 22:53:36",
+        "host_creator_bps": 8000
+    },
+    "after": {
+        "id": 1,
+        "gift_creator_bps": 8000,
+        "content_creator_bps": 8000,
+        "withdrawals_enabled": 1,
+        "created_at": "2026-10-11 14:05:45",
+        "updated_at": "2026-11-02 22:54:21",
+        "host_creator_bps": 8000
+    },
+    "historical_released_amounts_modified": false,
+    "external_payment_sent": false
+}

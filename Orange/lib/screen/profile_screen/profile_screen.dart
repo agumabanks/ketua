@@ -8,6 +8,10 @@ import 'package:ketua_ui/screen/profile_screen/earn_screen.dart';
 import 'package:ketua_ui/screen/profile_screen/profile_screen_view_model.dart';
 import 'package:ketua_ui/screen/profile_screen/widget/profile_images_area.dart';
 import 'package:stacked/stacked.dart';
+import 'package:ketua_ui/screen/explore_screen/places_screen.dart';
+import 'package:ketua_ui/screen/explore_screen/experiences_screen.dart';
+import 'package:ketua_ui/screen/commerce/account_wallet_screen.dart';
+import 'provider_services_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -30,6 +34,10 @@ class ProfileScreen extends StatelessWidget {
                             fontSize: 28,
                             fontFamily: FontRes.bold,
                             fontWeight: FontWeight.w800))),
+                IconButton(
+                    tooltip: 'Settings & account',
+                    onPressed: model.onMoreBtnTap,
+                    icon: const Icon(Icons.settings_outlined)),
                 FilledButton.tonalIcon(
                     style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF282030),
@@ -38,6 +46,30 @@ class ProfileScreen extends StatelessWidget {
                     onPressed: () => Get.to(() => const EarnScreen()),
                     icon: const Icon(Icons.auto_awesome_rounded),
                     label: Text(KetuaCopy.text(context, 'Earn')))
+              ])),
+          SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(children: [
+                ActionChip(
+                    avatar: const Icon(Icons.account_balance_wallet_outlined,
+                        size: 18),
+                    label: Text(KetuaCopy.text(context, 'Wallet')),
+                    onPressed: () => Get.to(() => const AccountWalletScreen())),
+                const SizedBox(width: 8),
+                ActionChip(
+                    label: const Text('Reservations'),
+                    onPressed: () => Get.to(() => const ReservationsScreen())),
+                const SizedBox(width: 8),
+                ActionChip(
+                    label: const Text('My tickets'),
+                    onPressed: () => Get.to(
+                        () => const ExperiencesScreen(ticketsOnly: true))),
+                const SizedBox(width: 8),
+                ActionChip(
+                    label: const Text('My services'),
+                    onPressed: () =>
+                        Get.to(() => const ProviderServicesScreen())),
               ])),
           ProfileProgressCard(onEdit: model.onEditProfileTap),
           Padding(
@@ -59,16 +91,14 @@ class ProfileScreen extends StatelessWidget {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                  Text(
-                                      KetuaCopy.text(
-                                          context, 'Plans & upgrades'),
+                                  Text(KetuaCopy.text(context, 'Membership'),
                                       style: const TextStyle(
                                           fontSize: 18,
                                           fontFamily: FontRes.bold,
                                           fontWeight: FontWeight.w800)),
                                   Text(
-                                      KetuaCopy.text(context,
-                                          'Explore Free, Gold and Pro'),
+                                      KetuaCopy.text(
+                                          context, 'Gold and Pro benefits'),
                                       style: const TextStyle(
                                           color: Colors.white70, fontSize: 12))
                                 ])),

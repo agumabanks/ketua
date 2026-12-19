@@ -4,16 +4,17 @@
 @endsection
 @section('content')
 
-
-
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Gifts') }}</h4>
-               <a class="btn btn-primary addModalBtn ml-auto" data-bs-toggle="modal" data-bs-target="#addGift" href="">{{ __('app.Add_Gift') }}
-        </a>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Gifts') }}</h4>
+                <p>Gifts users can send during live streams and chats</p>
+            </div>
+            <a class="btn btn-light addModalBtn" data-bs-toggle="modal" data-bs-target="#addGift" href=""><i class="fas fa-plus mr-1"></i>{{ __('app.Add_Gift') }}
+            </a>
         </div>
-        <div class="card-body">
-            <table class="table table-striped w-100" id="giftTable">
+        <div class="card-body tierA-body">
+            <table class="table w-100" id="giftTable">
                 <thead>
                     <tr>
                         <th> {{ __('app.Image') }}</th>

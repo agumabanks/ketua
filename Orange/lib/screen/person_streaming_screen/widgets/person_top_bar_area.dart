@@ -17,7 +17,8 @@ class PersonTopBarArea extends StatelessWidget {
   final LiveStreamUser? liveStreamUser;
   final VoidCallback onUserTap;
 
-  const PersonTopBarArea({super.key,
+  const PersonTopBarArea(
+      {super.key,
       required this.onViewTap,
       required this.onExitTap,
       required this.onMoreBtnTap,

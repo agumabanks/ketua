@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Classes\AgoraDynamicKey\RtcTokenBuilder;
 use App\Models\Admin;
+use App\Models\AdminActivityLog;
 use App\Models\AppData;
 use App\Models\Gifts;
 use App\Models\GlobalFunction;
@@ -14,6 +15,7 @@ use App\Models\Post;
 use App\Models\RelationshipGoal;
 use App\Models\Religion;
 use App\Models\Users;
+use App\Services\AdminMfa;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
@@ -59,31 +61,39 @@ class SettingController extends Controller
       return json_encode(['status' => true, 'message' => "generated successfully", 'token' => $token]);
    }
 
-   function changeFromDatingAppToLivestreamApp($value)
+   function changeFromDatingAppToLivestreamApp(Request $request, $value)
    {
-      DB::table('appdata')->where('id', 1)->update([
-         'is_dating' => $value,
-      ]);
-
-      return json_encode(['status' => true, 'message' => __('app.Updatesuccessful')]);
+      return $this->updateFeatureToggle($request, 'is_dating', $value);
    }
 
-   function changeFromSocialMedia($value)
+   function changeFromSocialMedia(Request $request, $value)
    {
-      DB::table('appdata')->where('id', 1)->update([
-         'is_social_media' => $value,
-      ]);
-
-      return json_encode(['status' => true, 'message' => __('app.Updatesuccessful')]);
+      return $this->updateFeatureToggle($request, 'is_social_media', $value);
    }
 
-   function includeFakeUserInMatching($value)
+   function includeFakeUserInMatching(Request $request, $value)
    {
-      DB::table('appdata')->where('id', 1)->update([
-         'include_fake_user_in_matching' => $value,
-      ]);
+      return $this->updateFeatureToggle($request, 'include_fake_user_in_matching', $value);
+   }
 
-      return json_encode(['status' => true, 'message' => __('app.Updatesuccessful')]);
+   private function updateFeatureToggle(Request $request, string $column, $value)
+   {
+      abort_unless(in_array((int) $value, [0, 1], true), 422, 'Invalid feature state.');
+      abort_unless(AdminMfa::verified($request), 403, 'Fresh administrator MFA is required for feature changes.');
+      $reason = $request->validate(['reason' => 'required|string|min:5|max:255'])['reason'];
+      $change = DB::transaction(function () use ($column, $value, $reason) {
+         $setting = AppData::whereKey(1)->lockForUpdate()->firstOrFail();
+         $old = (int) ($setting->{$column} ?? 0);
+         $new = (int) $value;
+         if ($old === $new) return false;
+         $setting->{$column} = $new;
+         $setting->save();
+         AdminActivityLog::record('setting.feature.update', 'appdata', $setting->id, json_encode([
+            'field' => $column, 'from' => $old, 'to' => $new, 'reason' => $reason,
+         ], JSON_THROW_ON_ERROR));
+         return true;
+      });
+      return response()->json(['status' => true, 'message' => $change ? __('app.Updatesuccessful') : 'No change was needed.']);
    }
 
    function updateGift(Request $request)
@@ -92,6 +102,7 @@ class SettingController extends Controller
       $image=$request->hasFile('image') ? GlobalFunction::saveFileAndGivePath($request->file('image'), ['png','jpg','jpeg','gif','webp'], 5*1024*1024) : null;
       $old=DB::transaction(function()use($v,$image){$gift=Gifts::where('id',$v['id'])->lockForUpdate()->firstOrFail();$old=$gift->image;$gift->name=$v['name'];$gift->coin_price=$v['coin_price'];if($image)$gift->image=$image;$gift->save();return $old;});
       if($image && $old)GlobalFunction::deleteFile($old);
+      AdminActivityLog::record('gift.update', 'gift', $v['id'], 'Updated gift "'.$v['name'].'"');
       return response()->json(['status'=>true,'message'=>'Gift updated successfully.']);
    }
 
@@ -99,6 +110,7 @@ class SettingController extends Controller
    {
       $v=$request->validate(['name'=>'required|string|max:80','coin_price'=>'required|integer|min:1|max:1000000','image'=>'required|image|mimes:png,jpg,jpeg,gif,webp|max:5120']);
       $gift=new Gifts();$gift->name=$v['name'];$gift->coin_price=$v['coin_price'];$gift->image=GlobalFunction::saveFileAndGivePath($request->file('image'), ['png','jpg','jpeg','gif','webp'], 5*1024*1024);$gift->save();
+      AdminActivityLog::record('gift.create', 'gift', $gift->id, 'Created gift "'.$gift->name.'"');
       return response()->json(['status'=>true,'message'=>'Gift added successfully.','data'=>$gift]);
    }
 
@@ -106,8 +118,12 @@ class SettingController extends Controller
    {
       $request->validate(['gift_id'=>'required|integer|exists:gifts,id']);
       $gift = Gifts::where('id', $request->gift_id)->firstOrFail();
+      $giftName = $gift->name;
+      $giftId = $gift->id;
       GlobalFunction::deleteFile($gift->image);
       $gift->delete();
+
+      AdminActivityLog::record('gift.delete', 'gift', $giftId, 'Deleted gift "'.$giftName.'"');
 
       return response()->json([
          'status' => true,
@@ -232,13 +248,15 @@ class SettingController extends Controller
          }
       }
 
+      $controlDefinitions = \App\Services\SystemControl::DEFINITIONS;
+      $controls = \App\Services\SystemControl::all();
+      $controlHealth = \App\Services\SystemControl::snapshot();
+      $recentControlAudit = \Illuminate\Support\Facades\Schema::hasTable('admin_activity_logs')
+         ? DB::table('admin_activity_logs')->whereIn('action', ['system_control.update', 'setting.update'])
+            ->orderByDesc('id')->limit(12)->get() : collect();
       return view('setting', compact(
-         'appdata',
-         'packageName',
-         'sha256',
-         'iosAppId',
-         'iosPackageName',
-         'iosTeamId'
+         'appdata', 'packageName', 'sha256', 'iosAppId', 'iosPackageName', 'iosTeamId',
+         'controlDefinitions', 'controls', 'controlHealth', 'recentControlAudit'
       ));
    }
 
@@ -251,6 +269,50 @@ class SettingController extends Controller
             'status' => false,
             'message' => 'Setting Not Found',
          ]);
+      }
+
+      // K23: validate the numeric economy/limit fields before they are saved.
+      // These values are read live by the mobile app (coin prices, rates,
+      // thresholds, post limits); a non-numeric or negative value here corrupts
+      // the in-app economy. Validate only the keys actually present so partial
+      // updates still work.
+      $numericRules = [
+         'app_name' => 'string|max:80',
+         'currency' => ['string','size:3','regex:/^[A-Z]{3}$/'],
+         'admob_int_ios' => 'nullable|string|max:500',
+         'admob_banner_ios' => 'nullable|string|max:500',
+         'admob_int' => 'nullable|string|max:500',
+         'admob_banner' => 'nullable|string|max:500',
+         'app_store_download_link' => 'nullable|url:https|max:500',
+         'play_store_download_link' => 'nullable|url:https|max:500',
+         'uri_scheme' => 'nullable|string|max:64|regex:/^[a-z][a-z0-9+.-]*$/',
+         'is_dating' => 'boolean',
+         'is_social_media' => 'boolean',
+         'include_fake_user_in_matching' => 'boolean',
+         'sms_otp_enabled' => 'boolean',
+         'min_threshold' => 'integer|min:0',
+         'min_user_live' => 'integer|min:0',
+         'max_minute_live' => 'integer|min:0',
+         'message_price' => 'integer|min:0',
+         'new_user_free_coins' => 'integer|min:0',
+         'reverse_swipe_price' => 'integer|min:0',
+         'coin_rate' => 'integer|min:1',
+         'star_price' => 'integer|min:0',
+         'boost_price' => 'integer|min:0',
+         'milestone_days' => 'integer|min:1',
+         'live_watching_price' => 'integer|min:0',
+         'post_description_limit' => 'integer|min:1',
+         'post_upload_image_limit' => 'integer|min:1|max:20',
+         'stream_and_gift_commission' => 'integer|min:0|max:100',
+      ];
+      $request->validate(['reason' => 'sometimes|string|min:5|max:255']);
+      $before = $setting->only(array_keys($numericRules));
+      $present = array_intersect_key($numericRules, $request->all());
+      if (!empty($present)) {
+         $v = Validator::make($request->only(array_keys($present)), $present);
+         if ($v->fails()) {
+            return response()->json(['status' => false, 'message' => $v->errors()->first()], 422);
+         }
       }
 
       if ($request->has('app_name')) {
@@ -314,7 +376,21 @@ class SettingController extends Controller
       if ($request->has('uri_scheme')) {
          $setting->uri_scheme = $request->uri_scheme;
       }
+      if ($request->has('sms_otp_enabled')) $setting->sms_otp_enabled = $request->boolean('sms_otp_enabled');
+      foreach (['is_dating', 'is_social_media', 'include_fake_user_in_matching'] as $feature) {
+         if ($request->has($feature)) $setting->{$feature} = $request->boolean($feature);
+      }
       $setting->save();
+
+      $changed = [];
+      foreach (array_keys($numericRules) as $key) {
+         if (array_key_exists($key, $before) && (string) ($before[$key] ?? '') !== (string) ($setting->{$key} ?? '')) {
+            $changed[$key] = ['from' => $before[$key], 'to' => $setting->{$key}];
+         }
+      }
+      AdminActivityLog::record('setting.update', 'appdata', $setting->id, json_encode([
+         'changed' => $changed, 'reason' => $request->input('reason', 'settings panel update'),
+      ], JSON_THROW_ON_ERROR));
 
       return response()->json([
          'status' => true,
@@ -324,10 +400,12 @@ class SettingController extends Controller
 
    public function androidDeepLinking(Request $request)
    {
+      abort_unless(AdminMfa::verified($request), 403, 'Fresh administrator MFA is required for link changes.');
       $request->validate([
          'sha_256' => 'required|array',
-         'sha_256.*' => 'string', // each element must be a string
-         'package_name' => 'required|string',
+         'sha_256.*' => ['required','string','regex:/^[A-Fa-f0-9]{64}$/'],
+         'package_name' => ['required','string','max:200','regex:/^[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+$/'],
+         'reason' => 'required|string|min:5|max:255',
       ]);
 
       $filePath = public_path('asset/assetlinks.json');
@@ -350,7 +428,8 @@ class SettingController extends Controller
       ];
 
       // Save file (pretty JSON)
-      File::put($filePath, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+      $this->atomicPublicJson($filePath, $data);
+      AdminActivityLog::record('setting.android-links.update', 'file', 'assetlinks.json', json_encode(['package_name' => $request->package_name, 'fingerprints' => count($shaArray), 'reason' => $request->reason], JSON_THROW_ON_ERROR));
 
       return response()->json([
          'status' => true,
@@ -361,9 +440,11 @@ class SettingController extends Controller
 
    public function iOSDeepLinking(Request $request)
    {
+       abort_unless(AdminMfa::verified($request), 403, 'Fresh administrator MFA is required for link changes.');
        $validator = Validator::make($request->all(), [
-           'team_id' => 'required|string',
-           'package_name' => 'required|string',
+           'team_id' => ['required','string','regex:/^[A-Z0-9]{6,12}$/i'],
+           'package_name' => ['required','string','max:200','regex:/^[A-Za-z0-9.-]+$/'],
+           'reason' => 'required|string|min:5|max:255',
        ]);
 
        if ($validator->fails()) {
@@ -423,7 +504,8 @@ class SettingController extends Controller
 
        // Save to root public folder (no extension for iOS)
        $filePath = public_path('asset/apple-app-site-association');
-       File::put($filePath, json_encode($aasaData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+       $this->atomicPublicJson($filePath, $aasaData);
+       AdminActivityLog::record('setting.ios-links.update', 'file', 'apple-app-site-association', json_encode(['app_id' => $appId, 'reason' => $request->reason], JSON_THROW_ON_ERROR));
 
        return response()->json([
            'status' => true,
@@ -431,15 +513,31 @@ class SettingController extends Controller
        ]);
    }
 
+   private function atomicPublicJson(string $path, array $data): void
+   {
+      $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+      $tmp = tempnam(dirname($path), '.ketua-link-');
+      if ($tmp === false || file_put_contents($tmp, $json, LOCK_EX) === false) throw new \RuntimeException('Unable to write link configuration.');
+      @chmod($tmp, 0644);
+      if (!rename($tmp, $path)) { @unlink($tmp); throw new \RuntimeException('Unable to publish link configuration.'); }
+   }
+
    function getSettingData(Request $req)
    {
       $data['appdata'] = DB::table('appdata')->first();
+      if ($data['appdata']) $data['appdata']->live_enabled = (bool)config('ketua.live_enabled') && (bool)config('ketua.agora_app_id') && (bool)config('ketua.agora_app_certificate');
       $data['gifts'] = Gifts::all();
       $data['interests'] = Interest::orderByDesc('id')->get();
       $data['relationship_goals'] = RelationshipGoal::orderByDesc('id')->get();
       $data['religions'] = Religion::orderByDesc('id')->get();
       $data['language'] = Language::orderByDesc('id')->get();
       $data['onboarding_screen'] = OnboardingScreen::get();
+      $data['system'] = [
+         'support_banner' => \App\Services\SystemControl::get('support_banner', ''),
+         'maintenance_mode' => \App\Services\SystemControl::enabled('maintenance_mode'),
+         'new_registrations_enabled' => \App\Services\SystemControl::get('new_registrations_enabled', true),
+         'new_topups_enabled' => \App\Services\SystemControl::get('new_topups_enabled', true),
+      ];
 
       return response()->json([
          'status' => true,
@@ -450,12 +548,7 @@ class SettingController extends Controller
 
    public function storeFileGivePath(Request $request)
    {
-      $path = GlobalFunction::saveFileAndGivePath($request->file);
-      return response()->json([
-         'status' => true,
-         'message' => __('app.Updatesuccessful'),
-         'path' => $path,
-      ]);
+      return response()->json(['status'=>false,'code'=>'upgrade_required','message'=>'Update KETUA to send private chat attachments. Public chat uploads are no longer accepted.'],426);
    }
 
    // fetchChartData
@@ -489,32 +582,44 @@ class SettingController extends Controller
    {
       $validator = Validator::make($request->all(), [
          'user_password' => 'required|string',
-         'new_password' => 'required|string', // requires new_password_confirmation
+         'new_password' => 'required|string|min:8|confirmed', // requires new_password_confirmation
       ]);
 
       if ($validator->fails()) {
          return GlobalFunction::sendSimpleResponse(false, $validator->errors()->first());
       }
 
-      $admin = Admin::where('user_type', 1)->first();
+      $admin = Admin::where('user_name', \Illuminate\Support\Facades\Session::get('user_name'))->first()
+         ?? Admin::where('user_type', 1)->first();
       if (!$admin) {
          return GlobalFunction::sendSimpleResponse(false, 'Admin not found.');
       }
 
-      try {
-         $decryptedPassword = Crypt::decrypt($admin->user_password);
-
-         if ($request->user_password !== $decryptedPassword) {
-            return GlobalFunction::sendSimpleResponse(false, 'Old password does not match.');
+      // K22: verify with the dual-mode helper (bcrypt OR legacy Crypt), then
+      // ALWAYS store the new password as a bcrypt hash. The previous version
+      // used Crypt::decrypt to check and Crypt::encrypt to store, which both
+      // failed on bcrypt hashes and silently downgraded the password back to
+      // a reversible blob.
+      $stored = $admin->user_password;
+      $ok = false;
+      if (is_string($stored) && str_starts_with($stored, '$2y$')) {
+         $ok = \Illuminate\Support\Facades\Hash::check($request->user_password, $stored);
+      } else {
+         try {
+            $ok = hash_equals((string) \Illuminate\Support\Facades\Crypt::decrypt($stored), (string) $request->user_password);
+         } catch (\Throwable $e) {
+            $ok = false;
          }
-
-         // Encrypt and save new password
-         $admin->user_password = Crypt::encrypt($request->new_password);
-         $admin->save();
-
-         return GlobalFunction::sendSimpleResponse(true, 'Password changed successfully.');
-      } catch (\Exception $e) {
-         return GlobalFunction::sendSimpleResponse(false, 'Password decryption failed.');
       }
+      if (!$ok) {
+         return GlobalFunction::sendSimpleResponse(false, 'Old password does not match.');
+      }
+
+      $admin->user_password = \Illuminate\Support\Facades\Hash::make($request->new_password);
+      $admin->save();
+
+      AdminActivityLog::record('admin.password', 'admin', $admin->id, 'Admin changed own password');
+
+      return GlobalFunction::sendSimpleResponse(true, 'Password changed successfully.');
    }
 }

@@ -10,7 +10,8 @@ class SubscriptionController extends Controller
     public function status(Request $request)
     {
         $me=auth('app_users')->user();
-        $sub=Subscription::where('user_id',$me->id)->active()->latest('expires_at')->first();
+        $plan=\App\Services\PremiumAccess::plan($me->id);
+        $sub=$plan==='free'?null:Subscription::where('user_id',$me->id)->where('plan',$plan)->active()->latest('expires_at')->first();
         return response()->json(['status'=>true,'active'=>$sub !== null,'plan'=>$sub->plan ?? null,
             'expires_at'=>$sub && $sub->expires_at ? $sub->expires_at->toIso8601String() : null]);
     }
@@ -45,7 +46,14 @@ class SubscriptionController extends Controller
         if (!$user) return response()->json(['status'=>false,'message'=>'Unknown account.'],422);
         $eventMs=(int)$event['event_timestamp_ms'];
         if ($eventMs > (int)(microtime(true)*1000)+300000) return response()->json(['status'=>false,'message'=>'Invalid event time.'],422);
+        // K19: clamp the provider-supplied expiry to a sane window before it
+        // reaches a MySQL datetime column. A malformed/absurd expiration_at_ms
+        // (e.g. year 2286) otherwise crashes the insert with SQLSTATE 22007 and
+        // drops the whole subscription event. Cap at +10 years, floor at now.
         $expires=\Illuminate\Support\Carbon::createFromTimestampMs((int)$event['expiration_at_ms']);
+        $now=\Illuminate\Support\Carbon::now();
+        if ($expires->gt($now->copy()->addYears(10))) $expires=$now->copy()->addYears(10);
+        if ($expires->lt($now)) $expires=$now;
         // Hash exact provider payload: conflicting reuse of an event ID is rejected.
         $hash=hash('sha256',json_encode($event));
         $result=DB::transaction(function () use ($user,$plan,$event,$type,$eventMs,$expires,$hash) {

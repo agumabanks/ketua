@@ -80,8 +80,10 @@ class ChatScreenViewModel extends BaseViewModel {
   Future<void> getPrefData() async {
     registrationUserData = SessionManager.instance.getUser();
 
-    blockUnblock = conversation.block == true ? S.current.unBlock : S.current.block;
-    isAutoPayEnable = SessionManager.instance.getBool(key: SessionKeys.isMessageDialog);
+    blockUnblock =
+        conversation.block == true ? S.current.unBlock : S.current.block;
+    isAutoPayEnable =
+        SessionManager.instance.getBool(key: SessionKeys.isMessageDialog);
     isBlock = conversation.block == true;
     isBlockOther = conversation.blockFromOther == true;
 
@@ -98,13 +100,19 @@ class ChatScreenViewModel extends BaseViewModel {
       notifyListeners();
     });
 
-    ApiProvider().getProfile(userID: registrationUserData?.id).then((value) async {
+    ApiProvider()
+        .getProfile(userID: registrationUserData?.id)
+        .then((value) async {
       registrationUserData = value.data;
       walletCoin = value.data?.wallet ?? 0;
-      blockUnblock = value.data?.blockedUsers?.contains('${conversation.user?.userid}') == true
-          ? S.current.unBlock
-          : S.current.block;
-      isBlock = value.data?.blockedUsers?.contains('${conversation.user?.userid}') == true;
+      blockUnblock =
+          value.data?.blockedUsers?.contains('${conversation.user?.userid}') ==
+                  true
+              ? S.current.unBlock
+              : S.current.block;
+      isBlock =
+          value.data?.blockedUsers?.contains('${conversation.user?.userid}') ==
+              true;
       notifyListeners();
       SessionManager.instance.setUser(value.data);
     });
@@ -128,7 +136,8 @@ class ChatScreenViewModel extends BaseViewModel {
   Future<void> getChat() async {
     if (conversationID.isEmpty) return;
     try {
-      final res = await ApiProvider().chatMessages(conversationID, count: startingNumber);
+      final res = await ApiProvider()
+          .chatMessages(conversationID, count: startingNumber);
       if (res['status'] == true) {
         final data = res['data'];
         final list = data is List ? data : [];
@@ -138,12 +147,15 @@ class ChatScreenViewModel extends BaseViewModel {
         Map<String, List<ChatMessage>> customGrouped = {};
         for (var message in chatData) {
           if (message.time != null) {
-            final time = DateTime.fromMillisecondsSinceEpoch(message.time!.toInt());
+            final time =
+                DateTime.fromMillisecondsSinceEpoch(message.time!.toInt());
             final formattedDate = DateFormat(AppRes.dMY).format(time);
             String groupKey;
             if (formattedDate == DateFormat(AppRes.dMY).format(now)) {
               groupKey = S.current.today;
-            } else if (formattedDate == DateFormat(AppRes.dMY).format(now.subtract(const Duration(days: 1)))) {
+            } else if (formattedDate ==
+                DateFormat(AppRes.dMY)
+                    .format(now.subtract(const Duration(days: 1)))) {
               groupKey = S.current.yesterday;
             } else {
               groupKey = formattedDate;
@@ -187,12 +199,15 @@ class ChatScreenViewModel extends BaseViewModel {
         Map<String, List<ChatMessage>> customGrouped = {};
         for (var message in chatData) {
           if (message.time != null) {
-            final time = DateTime.fromMillisecondsSinceEpoch(message.time!.toInt());
+            final time =
+                DateTime.fromMillisecondsSinceEpoch(message.time!.toInt());
             final formattedDate = DateFormat(AppRes.dMY).format(time);
             String groupKey;
             if (formattedDate == DateFormat(AppRes.dMY).format(now)) {
               groupKey = S.current.today;
-            } else if (formattedDate == DateFormat(AppRes.dMY).format(now.subtract(const Duration(days: 1)))) {
+            } else if (formattedDate ==
+                DateFormat(AppRes.dMY)
+                    .format(now.subtract(const Duration(days: 1)))) {
               groupKey = S.current.yesterday;
             } else {
               groupKey = formattedDate;
@@ -239,9 +254,10 @@ class ChatScreenViewModel extends BaseViewModel {
   // Soft-delete selected messages via REST
   Future<void> onDeleteBtnClick() async {
     for (int i = 0; i < timeStamp.length; i++) {
-      final msg = chatData.firstWhereOrNull((m) => '${m.time?.round()}' == timeStamp[i]);
+      final msg = chatData
+          .firstWhereOrNull((m) => '${m.time?.round()}' == timeStamp[i]);
       if (msg?.id != null) {
-        await ApiProvider().chatDeleteMessage(msg!.id! as int);
+        await ApiProvider().chatDeleteMessage(msg!.id!);
       }
     }
     timeStamp = [];
@@ -281,7 +297,10 @@ class ChatScreenViewModel extends BaseViewModel {
 
   void unblockDialog() {
     Get.dialog(ConfirmationDialog(
-      onTap: () { Get.back(); unBlockUser(); },
+      onTap: () {
+        Get.back();
+        unBlockUser();
+      },
       description: S.current.areYouSureYouWantToUnblockThisUser,
       textButton: S.current.unBlock,
       heading: "${S.current.unBlock} ${conversation.user?.username} ?",
@@ -314,23 +333,34 @@ class ChatScreenViewModel extends BaseViewModel {
     final textMessage = textMsgController.text.trim();
     textMsgController.clear();
 
-    if (isBlockOther) { CommonUI.snackBarWidget(S.current.thisUserBlockYou); return; }
+    if (isBlockOther) {
+      CommonUI.snackBarWidget(S.current.thisUserBlockYou);
+      return;
+    }
 
     // Free for fake/subscribed/zero-price
-    if (registrationUserData?.isFake == 1 || isSubscribe.value || messagePrice <= 0) {
+    if (registrationUserData?.isFake == 1 ||
+        isSubscribe.value ||
+        messagePrice <= 0) {
       await sendMessage(msgType: 'msg', textMessage: textMessage);
       return;
     }
 
     if ((registrationUserData?.wallet ?? 0) >= messagePrice) {
       if (isAutoPayEnable) {
-        minusCoinApi(() async { await sendMessage(msgType: 'msg', textMessage: textMessage); });
+        minusCoinApi(() async {
+          await sendMessage(msgType: 'msg', textMessage: textMessage);
+        });
       } else {
         getChatMsgDialog(
           onContinueTap: (isSelected) {
             isAutoPayEnable = isSelected;
-            SessionManager.instance.setBool(key: SessionKeys.isMessageDialog, value: isSelected);
-            minusCoinApi(() { Get.back(); sendMessage(msgType: 'msg', textMessage: textMessage); });
+            SessionManager.instance
+                .setBool(key: SessionKeys.isMessageDialog, value: isSelected);
+            minusCoinApi(() {
+              Get.back();
+              sendMessage(msgType: 'msg', textMessage: textMessage);
+            });
           },
           onCancelTap: () {},
         );
@@ -341,26 +371,48 @@ class ChatScreenViewModel extends BaseViewModel {
   }
 
   void onPlusButtonClick(int type) {
-    if (registrationUserData?.isFake == 1 || isSubscribe.value) { openMediaPicker(type); return; }
-    if (messagePrice == 0) { openMediaPicker(type); }
-    else if (walletCoin >= messagePrice) { openMediaPicker(type); }
-    else { emptyDialog(); }
+    if (registrationUserData?.isFake == 1 || isSubscribe.value) {
+      openMediaPicker(type);
+      return;
+    }
+    if (messagePrice == 0) {
+      openMediaPicker(type);
+    } else if (walletCoin >= messagePrice) {
+      openMediaPicker(type);
+    } else {
+      emptyDialog();
+    }
   }
 
-  void payAndOpenMediaPicker(int type) { minusCoinApi(() => openMediaPicker(type)); }
+  void payAndOpenMediaPicker(int type) {
+    minusCoinApi(() => openMediaPicker(type));
+  }
 
   void onAutoPaySelected(bool isSelected, int type, Function onCompletion) {
     isAutoPayEnable = isSelected;
-    SessionManager.instance.setBool(key: SessionKeys.isMessageDialog, value: isSelected);
-    minusCoinApi(() { Get.back(); onCompletion.call(); });
+    SessionManager.instance
+        .setBool(key: SessionKeys.isMessageDialog, value: isSelected);
+    minusCoinApi(() {
+      Get.back();
+      onCompletion.call();
+    });
   }
 
   void openMediaPicker(int type) {
-    if (isBlockOther) { CommonUI.snackBarWidget(S.current.thisUserBlockYou); return; }
+    if (isBlockOther) {
+      CommonUI.snackBarWidget(S.current.thisUserBlockYou);
+      return;
+    }
     Get.bottomSheet(
       ItemSelectionDialogAndroid(
-        onImageBtnClick: () { Get.back(); pickImage(type); },
-        onVideoBtnClick: () { Get.back(); pickVideo(type); },
+        onImageBtnClick: () {
+          Get.back();
+          pickImage(type);
+        },
+        onVideoBtnClick: () {
+          Get.back();
+          pickVideo(type);
+        },
       ),
       backgroundColor: ColorRes.transparent,
       isScrollControlled: true,
@@ -371,32 +423,53 @@ class ChatScreenViewModel extends BaseViewModel {
     selectedItem = S.current.image;
     final picked = await picker.pickImage(
       source: type == 0 ? ImageSource.gallery : ImageSource.camera,
-      imageQuality: AppRes.quality, maxHeight: AppRes.maxHeight, maxWidth: AppRes.maxWidth,
+      imageQuality: AppRes.quality,
+      maxHeight: AppRes.maxHeight,
+      maxWidth: AppRes.maxWidth,
     );
     if (picked == null || picked.path.isEmpty) return;
     final imageFile = File(picked.path);
     Get.bottomSheet(
       ImageVideoSendSheet(
-        image: imageFile, selectedItem: selectedItem,
+        image: imageFile,
+        selectedItem: selectedItem,
         onSendBtnClick: (msg, _) async {
           CommonUI.lottieLoader();
           isAutoPayEnable
               ? minusCoinApi(() async {
-                  final response = await ApiProvider().getStoreFileGivePath(image: imageFile);
+                  final response = await ApiProvider()
+                      .getStoreFileGivePath(image: imageFile);
                   Get.back();
                   if (response.status == true) {
                     Get.back();
-                    await sendMessage(msgType: 'image', textMessage: msg, image: response.path);
-                  } else { CommonUI.snackBarWidget(response.message); }
+                    await sendMessage(
+                        msgType: 'image',
+                        textMessage: msg,
+                        image: response.path);
+                  } else {
+                    CommonUI.snackBarWidget(response.message);
+                  }
                 })
               : getChatMsgDialog(
-                  onContinueTap: (isSelected) => onAutoPaySelected(isSelected, type, () async {
-                    final response = await ApiProvider().getStoreFileGivePath(image: imageFile);
+                  onContinueTap: (isSelected) =>
+                      onAutoPaySelected(isSelected, type, () async {
+                    final response = await ApiProvider()
+                        .getStoreFileGivePath(image: imageFile);
                     Get.back();
-                    if (response.status == true) { Get.back(); await sendMessage(msgType: 'image', textMessage: msg, image: response.path); }
-                    else { CommonUI.snackBarWidget(response.message); }
+                    if (response.status == true) {
+                      Get.back();
+                      await sendMessage(
+                          msgType: 'image',
+                          textMessage: msg,
+                          image: response.path);
+                    } else {
+                      CommonUI.snackBarWidget(response.message);
+                    }
                   }),
-                  onCancelTap: () { Get.back(); Get.back(); },
+                  onCancelTap: () {
+                    Get.back();
+                    Get.back();
+                  },
                 );
         },
       ),
@@ -414,13 +487,17 @@ class ChatScreenViewModel extends BaseViewModel {
     final videoFile = File(picked.path);
     final sizeInMb = videoFile.lengthSync() / (1024 * 1024);
     if (sizeInMb > AppRes.maxVideoUploadSize) {
-      Get.dialog(VideoUploadDialog(selectAnother: () { Get.back(); pickVideo(type); }));
+      Get.dialog(VideoUploadDialog(selectAnother: () {
+        Get.back();
+        pickVideo(type);
+      }));
       return;
     }
     final thumbnail = await CommonFun.getFileThumbnail(picked.path);
     Get.bottomSheet(
       ImageVideoSendSheet(
-        image: thumbnail, selectedItem: selectedItem,
+        image: thumbnail,
+        selectedItem: selectedItem,
         onSendBtnClick: (msg, _) async {
           CommonUI.lottieLoader();
           isAutoPayEnable
@@ -432,20 +509,40 @@ class ChatScreenViewModel extends BaseViewModel {
                   Get.back();
                   if (thumbRes.status == true && videoRes.status == true) {
                     Get.back();
-                    await sendMessage(msgType: 'video', textMessage: msg, video: videoRes.path, image: thumbRes.path);
-                  } else { CommonUI.snackBarWidget(thumbRes.message ?? videoRes.message); }
+                    await sendMessage(
+                        msgType: 'video',
+                        textMessage: msg,
+                        video: videoRes.path,
+                        image: thumbRes.path);
+                  } else {
+                    CommonUI.snackBarWidget(
+                        thumbRes.message ?? videoRes.message);
+                  }
                 })
               : getChatMsgDialog(
-                  onContinueTap: (isSelected) => onAutoPaySelected(isSelected, type, () async {
+                  onContinueTap: (isSelected) =>
+                      onAutoPaySelected(isSelected, type, () async {
                     final [thumbRes, videoRes] = await Future.wait([
                       ApiProvider().getStoreFileGivePath(image: thumbnail),
                       ApiProvider().getStoreFileGivePath(image: videoFile),
                     ]);
                     Get.back();
-                    if (thumbRes.status == true && videoRes.status == true) { Get.back(); await sendMessage(msgType: 'video', textMessage: msg, video: videoRes.path, image: thumbRes.path); }
-                    else { CommonUI.snackBarWidget(thumbRes.message ?? videoRes.message); }
+                    if (thumbRes.status == true && videoRes.status == true) {
+                      Get.back();
+                      await sendMessage(
+                          msgType: 'video',
+                          textMessage: msg,
+                          video: videoRes.path,
+                          image: thumbRes.path);
+                    } else {
+                      CommonUI.snackBarWidget(
+                          thumbRes.message ?? videoRes.message);
+                    }
                   }),
-                  onCancelTap: () { Get.back(); Get.back(); },
+                  onCancelTap: () {
+                    Get.back();
+                    Get.back();
+                  },
                 );
         },
       ),
@@ -454,7 +551,8 @@ class ChatScreenViewModel extends BaseViewModel {
   }
 
   void onVideoItemClick(ChatMessage? data) {
-    Get.to(() => VideoPreviewScreen(videoUrl: data?.video, type: VideoType.other));
+    Get.to(
+        () => VideoPreviewScreen(videoUrl: data?.video, type: VideoType.other));
   }
 
   void onImageTap(ChatMessage? imageData) {
@@ -473,24 +571,38 @@ class ChatScreenViewModel extends BaseViewModel {
 
   void emptyDialog() {
     Get.dialog(EmptyWalletDialog(
-      onCancelTap: () { Get.back(); },
-      onContinueTap: () { Get.back(); Get.bottomSheet(const BottomDiamondShop()); },
+      onCancelTap: () {
+        Get.back();
+      },
+      onContinueTap: () {
+        Get.back();
+        Get.bottomSheet(const BottomDiamondShop());
+      },
       walletCoin: walletCoin,
     ));
   }
 
-  void getChatMsgDialog({required Function(bool isSelected) onContinueTap, required Function onCancelTap}) {
+  void getChatMsgDialog(
+      {required Function(bool isSelected) onContinueTap,
+      required Function onCancelTap}) {
     Get.dialog(ReverseSwipeDialog(
       onContinueTap: onContinueTap,
-      isCheckBoxVisible: true, walletCoin: walletCoin,
-      title1: S.current.message.toUpperCase(), title2: S.current.priceCap,
+      isCheckBoxVisible: true,
+      walletCoin: walletCoin,
+      title1: S.current.message.toUpperCase(),
+      title2: S.current.priceCap,
       dialogDisc: AppRes.messageDisc(settingAppData?.messagePrice),
       coinPrice: '${settingAppData?.messagePrice ?? 0}',
-      onCancelTap: () { Get.back(); onCancelTap.call(); },
+      onCancelTap: () {
+        Get.back();
+        onCancelTap.call();
+      },
     )).then((_) => getProfileAPi());
   }
 
-  void updateDataLocalUser(UserData? data) { SessionManager.instance.setUser(data); }
+  void updateDataLocalUser(UserData? data) {
+    SessionManager.instance.setUser(data);
+  }
 
   @override
   void dispose() {
@@ -510,7 +622,7 @@ class ChatScreenViewModel extends BaseViewModel {
         final data = res['data'];
         if (data is List && data.isNotEmpty) {
           final lastMsg = ChatMessage.fromJson(data.first);
-          await ApiProvider().chatMarkRead(conversationID, lastMsg.id! as int);
+          await ApiProvider().chatMarkRead(conversationID, lastMsg.id!);
         }
       }
     } catch (_) {}

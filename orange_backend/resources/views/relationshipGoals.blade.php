@@ -3,15 +3,18 @@
 <script src="{{ asset('asset/script/relationshipGoal.js') }}"></script>
 @endsection
 @section('content')
-<div class="card">
-    <div class="card-header">
-        <h4>{{ __('app.RelationshipGoals') }}</h4>
-        <a class="btn btn-primary addModalBtn ml-auto" data-bs-toggle="modal" data-bs-target="#addRelationshipGoalModal"
-            href="">{{ __('app.AddRelationshipGoal') }}
+<div class="card tierA-card">
+    <div class="tierA-hero">
+        <div>
+            <h4>{{ __('app.RelationshipGoals') }}</h4>
+            <p>Options users pick to signal what they're looking for</p>
+        </div>
+        <a class="btn btn-light addModalBtn" data-bs-toggle="modal" data-bs-target="#addRelationshipGoalModal"
+            href=""><i class="fas fa-plus mr-1"></i>{{ __('app.AddRelationshipGoal') }}
         </a>
     </div>
-    <div class="card-body">
-        <table class="table table-striped w-100" id="relationshipGoalTable">
+    <div class="card-body tierA-body">
+        <table class="table w-100" id="relationshipGoalTable">
             <thead>
                 <tr>
                     <th class="w-100"> {{ __('app.Info') }}</th>

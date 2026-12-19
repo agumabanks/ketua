@@ -1,0 +1,63 @@
+name: Application checks
+on:
+  push:
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: fixture-only
+          MYSQL_DATABASE: ketua_fixture
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pfixture-only"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    defaults:
+      run:
+        working-directory: orange_backend
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      CACHE_DRIVER: array
+      SESSION_DRIVER: array
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_mysql, pdo_sqlite, mbstring, dom, xml, fileinfo
+          coverage: none
+      - run: mkdir -p bootstrap/cache storage/framework/{cache/data,views,sessions} storage/logs
+      - run: composer install --prefer-dist --no-interaction --no-scripts
+      - run: vendor/bin/phpunit
+      - run: php tests/smoke/payment_reconciliation.php
+      - run: php tests/smoke/mission_mysql.php
+        env:
+          KETUA_MYSQL_FIXTURE: '1'
+          DB_CONNECTION: mysql
+          DB_DATABASE: ketua_fixture
+          DB_HOST: 127.0.0.1
+          DB_USERNAME: root
+          DB_PASSWORD: fixture-only
+      - run: composer audit --locked --no-dev
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Orange
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test

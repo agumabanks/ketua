@@ -12,8 +12,12 @@ class TopBarArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = Scaffold.maybeOf(context)?.widget.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
-    final textColor = ThemeData.estimateBrightnessForColor(background) == Brightness.dark ? ColorRes.textPrimaryDark : ColorRes.black;
+    final background = Scaffold.maybeOf(context)?.widget.backgroundColor ??
+        Theme.of(context).scaffoldBackgroundColor;
+    final textColor =
+        ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+            ? ColorRes.textPrimaryDark
+            : ColorRes.black;
     return SafeArea(
       bottom: false,
       minimum: const EdgeInsets.symmetric(vertical: 10),
@@ -50,7 +54,7 @@ class TopBarArea extends StatelessWidget {
                     maxLines: 1,
                   ),
                 ),
-                const SizedBox(width: 37),
+                const SizedBox(width: 56),
               ],
             ),
             const CustomBorder(

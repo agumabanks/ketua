@@ -1,3 +1,4 @@
+import 'package:ketua_ui/common/button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ketua_ui/common/common_ui.dart';
@@ -37,23 +38,24 @@ class FollowFollowingScreen extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.centerLeft,
                     children: [
-                      InkWell(
-                          onTap: () {
-                            Get.back();
-                          },
-                          child: const Icon(Icons.arrow_back,
-                              color: ColorRes.davyGrey)),
+                      AppBackButton(
+                          onPressed: () => Get.back(),
+                          color: ColorRes.davyGrey),
                       Align(
                         alignment: Alignment.center,
-                        child: Text(
-                          FollowFollowingType.following == followFollowingType
-                              ? S.of(context).followingList
-                              : S.of(context).followerList,
-                          style: const TextStyle(
-                              color: ColorRes.davyGrey,
-                              fontFamily: FontRes.semiBold,
-                              fontSize: 18),
-                        ),
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 64),
+                            child: Text(
+                                FollowFollowingType.following ==
+                                        followFollowingType
+                                    ? S.of(context).followingList
+                                    : S.of(context).followerList,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    color: ColorRes.davyGrey,
+                                    fontFamily: FontRes.semiBold,
+                                    fontSize: 18))),
                       ),
                     ],
                   ),

@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.sanyu.ketua/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.sanyu.ketua/.MainActivity
+TotalTime: 1490
+WaitTime: 1497
+Complete

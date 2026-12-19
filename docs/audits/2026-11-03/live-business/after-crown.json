@@ -1,0 +1,216 @@
+{
+    "at": "2026-11-03T01:41:02+00:00",
+    "room": {
+        "id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+        "host_id": 50,
+        "title": "QA appreciation live",
+        "private": 1,
+        "experience_id": null,
+        "status": "open",
+        "ends_at": "2026-11-03 03:36:42",
+        "host_seen_at": "2026-11-03 01:40:52",
+        "created_at": "2026-11-03 01:36:42",
+        "updated_at": "2026-11-03 01:40:52",
+        "comments_enabled": 1,
+        "cover_path": "private/event-covers/b871114b-7f4c-419a-9ff6-cc543affd17e.jpg",
+        "cover_status": "approved",
+        "show_viewer_count": 0,
+        "moderation_note": null
+    },
+    "members": [
+        {
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 50,
+            "invited": 0,
+            "created_at": "2026-11-03 01:36:43",
+            "updated_at": "2026-11-03 01:36:43",
+            "admitted_at": "2026-11-03 01:36:43",
+            "chat_muted": 0,
+            "removed": 0,
+            "arrival_notified_at": null
+        },
+        {
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "invited": 1,
+            "created_at": "2026-11-03 01:37:49",
+            "updated_at": "2026-11-03 01:39:03",
+            "admitted_at": "2026-11-03 01:39:03",
+            "chat_muted": 0,
+            "removed": 0,
+            "arrival_notified_at": "2026-11-03 01:39:01"
+        }
+    ],
+    "events": [
+        {
+            "id": 6,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "type": "arrival",
+            "body": null,
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": "{\"vip\": true}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:39:01",
+            "updated_at": "2026-11-03 01:39:01"
+        },
+        {
+            "id": 7,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "type": "gift",
+            "body": null,
+            "gift_transaction_id": 11,
+            "request_state": null,
+            "payload": "{\"coins\": 10, \"quantity\": 1, \"gift_name\": \"Rose\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:39:46",
+            "updated_at": "2026-11-03 01:39:46"
+        },
+        {
+            "id": 8,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "type": "comment",
+            "body": "Great stage",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:22",
+            "updated_at": "2026-11-03 01:40:22"
+        },
+        {
+            "id": 9,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 50,
+            "type": "comment",
+            "body": "Love this moment",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:22",
+            "updated_at": "2026-11-03 01:40:22"
+        },
+        {
+            "id": 10,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "type": "comment",
+            "body": "A crown for the host",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:22",
+            "updated_at": "2026-11-03 01:40:22"
+        },
+        {
+            "id": 11,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 50,
+            "type": "comment",
+            "body": "A shout-out for QA",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:22",
+            "updated_at": "2026-11-03 01:40:22"
+        },
+        {
+            "id": 12,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "type": "comment",
+            "body": "Thanks for the show",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:22",
+            "updated_at": "2026-11-03 01:40:22"
+        },
+        {
+            "id": 13,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 50,
+            "type": "comment",
+            "body": "Keep the music coming",
+            "gift_transaction_id": null,
+            "request_state": null,
+            "payload": null,
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:22",
+            "updated_at": "2026-11-03 01:40:22"
+        },
+        {
+            "id": 14,
+            "room_id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "user_id": 51,
+            "type": "gift",
+            "body": null,
+            "gift_transaction_id": 12,
+            "request_state": null,
+            "payload": "{\"coins\": 250, \"quantity\": 1, \"gift_name\": \"Crown\"}",
+            "deleted_at": null,
+            "created_at": "2026-11-03 01:40:48",
+            "updated_at": "2026-11-03 01:40:48"
+        }
+    ],
+    "gifts": [
+        {
+            "id": 11,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 1,
+            "coin_price": "10",
+            "context": "live:4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "created_at": "2026-11-03 01:39:46",
+            "updated_at": "2026-11-03 01:39:46",
+            "client_key": "8c66a8c3-1664-4c40-8021-55101a564493",
+            "quantity": 1,
+            "request_text": null
+        },
+        {
+            "id": 12,
+            "sender_id": 51,
+            "receiver_id": 50,
+            "gift_id": 5,
+            "coin_price": "250",
+            "context": "live:4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "created_at": "2026-11-03 01:40:48",
+            "updated_at": "2026-11-03 01:40:48",
+            "client_key": "249eaf7a-c8e9-4530-862f-9a681a8c7011",
+            "quantity": 1,
+            "request_text": null
+        }
+    ],
+    "wallets": [
+        {
+            "id": 50,
+            "wallet": "1440",
+            "total_collected": "440",
+            "qa_coin_mode": 1
+        },
+        {
+            "id": 51,
+            "wallet": "660",
+            "total_collected": null,
+            "qa_coin_mode": 1
+        }
+    ],
+    "tickets": [],
+    "qa_cash": [
+        {
+            "user_id": 50,
+            "pending_minor": 0
+        },
+        {
+            "user_id": 51,
+            "pending_minor": 0
+        }
+    ]
+}

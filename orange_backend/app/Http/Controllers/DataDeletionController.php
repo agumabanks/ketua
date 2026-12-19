@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\DataDeletionRequest;
+use App\Models\AdminActivityLog;
 use App\Models\Users;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -119,6 +120,8 @@ class DataDeletionController extends Controller
         }
 
         $deletion->save();
+
+        AdminActivityLog::record('deletion.' . $request->status, 'deletion_request', $id, "Request #{$id} updated to \"{$request->status}\".");
 
         return response()->json([
             'status'  => true,

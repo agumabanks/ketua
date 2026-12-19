@@ -24,6 +24,12 @@ class CheckLogin
             return redirect(url('/admin/login'));
         }
 
+        if (config('security.admin_mfa_required', true) && !\App\Services\AdminMfa::verified($request)) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('admin.login');
+        }
+
         $response = $next($request);
 
         // No-store headers on authenticated responses.

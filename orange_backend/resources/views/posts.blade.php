@@ -3,12 +3,15 @@
     <script src="{{ asset('asset/script/post.js') }}"></script>
 @endsection
 @section('content')
-    <div class="card">
-        <div class="card-header">
-            <h4>{{ __('app.Posts') }}</h4>
+    <div class="card tierA-card">
+        <div class="tierA-hero">
+            <div>
+                <h4>{{ __('app.Posts') }}</h4>
+                <p>User posts — moderate and review content</p>
+            </div>
         </div>
-        <div class="card-body">
-           <table class="table table-striped w-100" id="postsTable">
+        <div class="card-body tierA-body">
+           <table class="table w-100" id="postsTable">
                 <thead>
                     <tr>
                         <th style="width: 150px"> {{ __('Content') }} </th>

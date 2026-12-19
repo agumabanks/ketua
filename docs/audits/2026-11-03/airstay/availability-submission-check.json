@@ -1,0 +1,61 @@
+{
+    "at": "2026-11-03T06:00:25+00:00",
+    "services": [
+        {
+            "id": 2,
+            "category": "creator",
+            "status": "approved"
+        },
+        {
+            "id": 3,
+            "category": "live_host",
+            "status": "approved"
+        },
+        {
+            "id": 6,
+            "category": "airstay",
+            "status": "approved"
+        }
+    ],
+    "listings": [
+        {
+            "id": 999999002,
+            "owner_id": 50,
+            "title": "QA Garden Stay",
+            "category": "stay",
+            "description": "Test accommodation only. Quiet room with WiFi and parking.",
+            "country": "Uganda",
+            "district": "Kampala",
+            "town": "Kampala",
+            "address": "QA test address",
+            "latitude": "0.3476000",
+            "longitude": "32.5825000",
+            "currency_code": "UGX",
+            "price_min": 10000,
+            "price_max": 10000,
+            "price_unit": "night",
+            "includes": "WiFi and parking",
+            "image_url": null,
+            "status": "approved",
+            "published": 1,
+            "review_note": "Owner-authorized QA AirStay listing review; not a real property.",
+            "created_at": "2026-11-03 02:40:39",
+            "updated_at": "2026-11-03 02:41:25"
+        }
+    ],
+    "reservations": [],
+    "slots": [],
+    "orders": [],
+    "wallets": [
+        {
+            "user_id": 50,
+            "currency_code": "UGX",
+            "balance_minor": 90000
+        },
+        {
+            "user_id": 51,
+            "currency_code": "UGX",
+            "balance_minor": 95000
+        }
+    ]
+}

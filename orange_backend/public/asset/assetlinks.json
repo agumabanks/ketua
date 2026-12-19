@@ -1,15 +1,27 @@
 [
-    {
-        "relation": [
-            "delegate_permission/common.handle_all_urls"
-        ],
-        "target": {
-            "namespace": "android_app",
-            "package_name": "com.retrytech.apps.orange",
-            "sha256_cert_fingerprints": [
-                "15:CC:90:34:89:C8:35:3D:96:6D:9C:52:6F:74:13:F9:7E:42:85:E0:2B:D6:57:DC:53:7F:32:C1:DB:5E:50:E5",
-                "17:92:61:50:90:28:AF:DE:DD:D2:4B:C8:83:DD:CE:EE:C6:32:E8:A7:F3:D9:DE:DE:39:86:D3:47:C2:AB:EC:C1"
-            ]
-        }
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sanyu.ketua",
+      "sha256_cert_fingerprints": [
+        "A0:48:9B:3A:5C:16:98:EB:26:E7:A6:A9:B5:58:50:40:B7:6C:DF:91:51:04:76:F9:72:6F:1E:14:D2:A1:E8:62",
+        "B9:77:1D:8D:CF:9A:A4:5A:69:E0:C9:DB:80:9C:A7:4E:FE:EC:89:FE:8A:2C:E5:D9:A4:3A:8B:88:D7:33:44:50"
+      ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sanyu.ketua.qa",
+      "sha256_cert_fingerprints": [
+        "83:A1:76:03:30:64:9B:8D:E6:34:58:3D:DE:0A:3E:C8:53:75:1F:CD:DD:EA:41:FB:F2:CF:02:63:15:96:07:29"
+      ]
+    }
+  }
 ]

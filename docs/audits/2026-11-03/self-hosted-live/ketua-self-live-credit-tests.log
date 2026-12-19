@@ -1,0 +1,10 @@
+PHPUnit 11.5.57 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.34
+Configuration: /var/www/ketua.sanaa.co/orange_backend/phpunit.xml
+
+...................                                               19 / 19 (100%)
+
+Time: 00:01.639, Memory: 74.52 MB
+
+OK (19 tests, 103 assertions)

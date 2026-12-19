@@ -1,0 +1,43 @@
+{
+    "at": "2026-11-03T02:27:24+00:00",
+    "qa_rooms": [
+        {
+            "id": "4b3f9163-2396-42a7-a1a2-804e0315fcd4",
+            "status": "banned",
+            "ends_at": "2026-11-03 03:36:42"
+        },
+        {
+            "id": "67b969f8-6699-4178-9088-e421dc87fb40",
+            "status": "ended",
+            "ends_at": "2026-11-03 00:23:45"
+        },
+        {
+            "id": "78680376-f4de-4884-b65b-3ca97e5d97b3",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:10:32"
+        },
+        {
+            "id": "bd431f06-c9be-4cb8-8d59-eca0cfe99d32",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:42:55"
+        },
+        {
+            "id": "c2938a01-f935-4f43-a698-6d261b95cfd6",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:58:49"
+        },
+        {
+            "id": "ccc7372e-e2db-4188-8481-4c5c9e33a2ff",
+            "status": "ended",
+            "ends_at": "2026-11-03 00:35:04"
+        },
+        {
+            "id": "fdcd7a30-6a59-4624-b577-632efc72b1dd",
+            "status": "ended",
+            "ends_at": "2026-11-03 02:58:35"
+        }
+    ],
+    "qa_media_rooms": {
+        "rooms": []
+    }
+}

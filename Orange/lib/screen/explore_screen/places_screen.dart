@@ -1,3 +1,4 @@
+import 'package:ketua_ui/screen/profile_screen/earnings_withdrawal_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:ketua_ui/service/session_manager.dart';
 import 'package:ketua_ui/common/common_fun.dart';
@@ -164,8 +165,12 @@ class _PlacesState extends State<PlacesScreen> {
                     const SizedBox(height: 12),
                     const Text('No places available for this search yet.'),
                     TextButton(
-                        onPressed: () =>
-                            Get.to(() => const ListingRequestScreen()),
+                        onPressed: () => Get.to(() => EarningsWithdrawalScreen(
+                                initialCategory: {
+                              'stay': 'airstay',
+                              'spa': 'spa',
+                              'date': 'date_venues'
+                            }[widget.category])),
                         child: const Text('Have a place? Submit it for review'))
                   ])),
             for (final p in items)
@@ -269,7 +274,7 @@ class _DetailState extends State<PlaceDetailScreen> {
         builder: (c) => AlertDialog(
                 title: const Text('Request reservation?'),
                 content: Text(
-                    '${currentPlace['title']}\n${placeMoney(total, currentPlace['currency_code'])} total for $quantity ${currentPlace['price_unit']}(s).\n\nNo payment is taken. Wait for venue confirmation before traveling.'),
+                    '${currentPlace['title']}\n${placeMoney(total, currentPlace['currency_code'])} total for $quantity ${currentPlace['price_unit']}(s).\n\nAfter venue confirmation, pay from your KETUA wallet before arrival. Eligible pre-arrival cancellations return payment to your wallet.'),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(c, false),
@@ -397,7 +402,7 @@ class _DetailState extends State<PlaceDetailScreen> {
                   child: Text(busy ? 'Sending…' : 'Request reservation')),
               const SizedBox(height: 12),
               const Text(
-                  'No online payment taken. Your request holds selected capacity for up to 24 hours while the venue reviews it.',
+                  'Your request holds capacity for up to 24 hours. Pay from your KETUA wallet once the venue confirms. Gift coins cannot pay for a booking.',
                   style: TextStyle(color: ColorRes.textSecondaryDark))
             ]));
   }
@@ -413,6 +418,7 @@ class _ReservationsState extends State<ReservationsScreen> {
   List<dynamic>? items;
   String? error;
   bool busy = false;
+  final paymentKeys = <int, String>{};
   @override
   void initState() {
     super.initState();
@@ -433,6 +439,27 @@ class _ReservationsState extends State<ReservationsScreen> {
     }
   }
 
+  Future<void> pay(Map<String, dynamic> reservation) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      final ok = await confirmAccountPurchase(context,
+          title: 'Reservation · ${reservation['title']}',
+          kind: 'reservation',
+          itemId: '${reservation['id']}',
+          currency: '${reservation['currency_code']}',
+          amount: (reservation['total_minor'] as num).toInt(),
+          idempotencyKey: paymentKeys.putIfAbsent(
+              (reservation['id'] as num).toInt(), purchaseKey));
+      if (ok) {
+        paymentKeys.remove(reservation['id']);
+        await load();
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> cancel(int id) async {
     if (busy) return;
     final confirmed = await showDialog<bool>(
@@ -440,7 +467,7 @@ class _ReservationsState extends State<ReservationsScreen> {
         builder: (c) => AlertDialog(
                 title: const Text('Cancel this reservation?'),
                 content: const Text(
-                    'This releases your reserved capacity. You can make a new request if availability remains.'),
+                    'This releases your reserved capacity. Eligible payments return to your KETUA wallet before arrival. Started services require support review.'),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(c, false),
@@ -453,10 +480,11 @@ class _ReservationsState extends State<ReservationsScreen> {
     setState(() => busy = true);
     try {
       final r = await commerceRequest('reservations/cancel', body: {'id': id});
-      if (r['status'] != true) throw StateError('Unavailable');
+      if (r['status'] != true)
+        throw StateError('${r['message'] ?? 'Cancellation unavailable'}');
       await load();
-    } catch (_) {
-      if (mounted) setState(() => error = 'Cancellation failed. Retry.');
+    } catch (e) {
+      if (mounted) setState(() => error = '$e');
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -503,6 +531,22 @@ class _ReservationsState extends State<ReservationsScreen> {
                                 Text('Reference: ${r['reference']}'),
                                 if (r['review_note'] != null)
                                   Text(r['review_note']),
+                                Text(
+                                    'Payment: ${r['payment_status'] ?? 'unpaid'}'),
+                                if (r['payment_due_at'] != null &&
+                                    r['payment_status'] == 'unpaid')
+                                  Text(
+                                      'Pay by ${localServiceTime(r['payment_due_at'])} or the reservation expires.'),
+                                if (r['status'] == 'confirmed' &&
+                                    (r['payment_status'] ?? 'unpaid') ==
+                                        'unpaid' &&
+                                    (r['total_minor'] as num) > 0)
+                                  FilledButton(
+                                      onPressed: busy
+                                          ? null
+                                          : () =>
+                                              pay(Map<String, dynamic>.from(r)),
+                                      child: const Text('Pay from my account')),
                                 if (r['status'] == 'requested')
                                   const Text(
                                       'Waiting for venue confirmation. No payment taken.'),
@@ -517,7 +561,10 @@ class _ReservationsState extends State<ReservationsScreen> {
 }
 
 class ListingRequestScreen extends StatefulWidget {
-  const ListingRequestScreen({super.key});
+  final Map<String, dynamic>? place;
+  final String initialCategory;
+  const ListingRequestScreen(
+      {super.key, this.place, this.initialCategory = 'stay'});
   @override
   State<ListingRequestScreen> createState() => _ListingState();
 }
@@ -540,6 +587,7 @@ class _ListingState extends State<ListingRequestScreen> {
     ])
       key: TextEditingController()
   };
+  final submission = SubmissionIdentity();
   String category = 'stay';
   bool busy = false;
   String? message;
@@ -548,7 +596,13 @@ class _ListingState extends State<ListingRequestScreen> {
   @override
   void initState() {
     super.initState();
+    category = widget.initialCategory;
     fields['country']!.text = 'Uganda';
+    if (widget.place != null) {
+      category = '${widget.place!['category']}';
+      for (final entry in fields.entries)
+        entry.value.text = '${widget.place![entry.key] ?? ''}';
+    }
     load();
   }
 
@@ -649,7 +703,8 @@ class _ListingState extends State<ListingRequestScreen> {
     }
     setState(() => busy = true);
     try {
-      final r = await commerceRequest('places/submit', body: {
+      final payload = <String, dynamic>{
+        if (widget.place != null) 'id': widget.place!['id'],
         for (final f in fields.entries)
           if (f.value.text.trim().isNotEmpty) f.key: f.value.text.trim(),
         'category': category,
@@ -658,13 +713,17 @@ class _ListingState extends State<ListingRequestScreen> {
             : category == 'date'
                 ? 'person'
                 : 'session',
-        'currency_code': 'UGX'
-      });
+        'currency_code': widget.place?['currency_code'] ?? 'UGX'
+      };
+      final r = await commerceRequest('places/submit',
+          body: {...payload, 'request_key': submission.forPayload(payload)});
       if (mounted)
         setState(() => message = r['status'] == true
             ? 'Submitted for review. It is not public yet.'
             : r['message'] ?? 'Check your listing details.');
-      if (r['status'] == true) await load();
+      if (r['status'] == true && mounted) {
+        Navigator.pop(context, true);
+      }
     } catch (_) {
       if (mounted)
         setState(() => message =
@@ -677,7 +736,10 @@ class _ListingState extends State<ListingRequestScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: ColorRes.bgDark,
-      appBar: AppBar(title: const Text('List your place')),
+      appBar: AppBar(
+          title: Text(widget.place == null
+              ? 'List your place'
+              : 'Edit & resubmit place')),
       body: ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: EdgeInsets.fromLTRB(
@@ -717,9 +779,16 @@ class _ListingState extends State<ListingRequestScreen> {
                           : TextInputType.text,
                       decoration: InputDecoration(
                           labelText: {
-                                'price_min': 'From price · UGX',
-                                'price_max': 'To price · UGX',
+                                'price_min':
+                                    'Lowest price · ${widget.place?['currency_code'] == 'USD' ? 'USD cents' : widget.place?['currency_code'] ?? 'UGX'}',
+                                'price_max':
+                                    'Highest price · ${widget.place?['currency_code'] == 'USD' ? 'USD cents' : widget.place?['currency_code'] ?? 'UGX'}',
                                 'includes': 'What’s included',
+                                'title': 'Place name',
+                                'description': 'Description',
+                                'district': 'District',
+                                'town': 'Town',
+                                'address': 'Street address',
                                 'image_url': 'Photo URL · HTTPS (optional)',
                                 'latitude': 'Map latitude',
                                 'longitude': 'Map longitude'
@@ -762,7 +831,7 @@ class _ListingState extends State<ListingRequestScreen> {
             const Text('Reservations at your places',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             const Text(
-                'Admin confirms these requests with your venue. No online payment has been taken.'),
+                'Admin confirms bookings. Guests pay confirmed reservations from their KETUA wallet; paid bookings create pending host earnings.'),
             if (ownerBookings.isEmpty)
               const Text('No reservation requests yet.'),
             for (final booking in ownerBookings)
@@ -779,4 +848,14 @@ class _ListingState extends State<ListingRequestScreen> {
                   subtitle: Text(
                       '${p['status']}${p['review_note'] == null ? '' : ' · ${p['review_note']}'}'))
           ]));
+}
+
+String localServiceTime(dynamic value) {
+  if (value == null) return '';
+  final raw = '$value';
+  final iso = raw.contains('T') ? raw : '${raw.replaceFirst(' ', 'T')}Z';
+  final time = DateTime.tryParse(iso)?.toLocal();
+  return time == null
+      ? 'Date unavailable'
+      : DateFormat('EEE d MMM yyyy · HH:mm').format(time);
 }

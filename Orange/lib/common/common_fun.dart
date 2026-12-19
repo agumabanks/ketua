@@ -162,8 +162,13 @@ class CommonFun {
 
   static void showDatePicker(BuildContext context, DateTime selectedDob,
       {required Function(DateTime time) onDateSelected}) {
-    final eighteenYearsAgo =
-        DateTime.now().subtract(const Duration(days: 365 * 18));
+    final now = DateTime.now();
+    final eighteenYearsAgo = DateTime(
+        now.year - 18,
+        now.month,
+        now.day > DateTime(now.year - 18, now.month + 1, 0).day
+            ? DateTime(now.year - 18, now.month + 1, 0).day
+            : now.day);
 
     showCalendarDatePicker2Dialog(
       context: context,
@@ -171,10 +176,14 @@ class CommonFun {
           selectedDayHighlightColor: ColorRes.themeColor,
           lastDate: eighteenYearsAgo),
       dialogSize: Size(Get.width - 50, 300),
-      value: [selectedDob],
+      value: [
+        selectedDob.isAfter(eighteenYearsAgo) ? eighteenYearsAgo : selectedDob
+      ],
       borderRadius: BorderRadius.circular(15),
     ).then((value) {
-      onDateSelected.call(value?.first ?? selectedDob);
+      if (value != null && value.isNotEmpty && value.first != null) {
+        onDateSelected.call(value.first!);
+      }
     });
   }
 

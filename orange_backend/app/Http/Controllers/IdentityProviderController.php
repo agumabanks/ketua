@@ -68,6 +68,9 @@ class IdentityProviderController extends Controller
                 'email'    => $payload['email'] ?? null,
                 'name'     => $payload['name'] ?? null,
                 'uid'      => $payload['sub'] ?? null,
+                'phone_number' => $payload['phone_number'] ?? null,
+                'auth_time' => $authTime,
+                'sign_in_provider' => $payload['firebase']->sign_in_provider ?? null,
             ];
         } catch (\Throwable $e) {
             \Log::warning('Firebase ID token verification failed: ' . $e->getMessage());

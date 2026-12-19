@@ -51,7 +51,8 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.sanyu.ketua"
+        applicationId project.hasProperty("ketuaQa") ? "com.sanyu.ketua.qa" : "com.sanyu.ketua"
+        manifestPlaceholders["ketuaAppLabel"] = project.hasProperty("ketuaQa") ? "KETUA QA" : "KETUA"
         minSdkVersion 24
         targetSdkVersion 36
         multiDexEnabled true
@@ -87,4 +88,58 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.3.0')
     implementation 'com.android.support:multidex:1.0.3'
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+}
+
+def bannedReleasePermissions = [
+    'android.permission.READ_MEDIA_IMAGES',
+    'android.permission.READ_MEDIA_VIDEO',
+    'android.permission.READ_EXTERNAL_STORAGE',
+    'android.permission.WRITE_EXTERNAL_STORAGE',
+    'android.permission.MANAGE_EXTERNAL_STORAGE'
+]
+
+tasks.register('verifyReleaseManifestPermissions') {
+    group = 'verification'
+    description = 'Fails if the merged release manifest declares broad photo or storage permissions.'
+    dependsOn('processReleaseManifest')
+
+    doLast {
+        def mergedManifest = layout.buildDirectory
+            .file('intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml')
+            .get().asFile
+        if (!mergedManifest.isFile()) {
+            throw new GradleException("Merged release manifest not found: ${mergedManifest}")
+        }
+
+        def factory = javax.xml.parsers.DocumentBuilderFactory.newInstance()
+        factory.setNamespaceAware(true)
+        factory.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true)
+        factory.setFeature('http://apache.org/xml/features/disallow-doctype-decl', true)
+        def document = factory.newDocumentBuilder().parse(mergedManifest)
+        def androidNamespace = 'http://schemas.android.com/apk/res/android'
+        def foundPermissions = []
+
+        def nodes = document.getElementsByTagName('*')
+        for (int index = 0; index < nodes.length; index++) {
+            def node = nodes.item(index)
+            def elementName = node.getLocalName() ?: node.getNodeName()
+            if (elementName.startsWith('uses-permission')) {
+                def permissionName = node.getAttributeNS(androidNamespace, 'name')
+                if (bannedReleasePermissions.contains(permissionName)) {
+                    foundPermissions << permissionName
+                }
+            }
+        }
+
+        if (!foundPermissions.isEmpty()) {
+            foundPermissions.unique().each { logger.error("BANNED RELEASE PERMISSION: ${it}") }
+            throw new GradleException('Merged release manifest contains banned photo/storage permissions.')
+        }
+
+        logger.lifecycle('Verified merged release manifest: no banned photo/storage permissions.')
+    }
+}
+
+tasks.matching { it.name == 'bundleRelease' }.configureEach {
+    dependsOn('verifyReleaseManifestPermissions')
 }

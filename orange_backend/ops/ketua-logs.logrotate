@@ -1,0 +1,11 @@
+/var/www/ketua.sanaa.co/orange_backend/storage/logs/*.log {
+    su www-data www-data
+    daily
+    maxsize 50M
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    create 0640 www-data www-data
+}

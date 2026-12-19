@@ -178,7 +178,7 @@ $("#table-22").on("click",".delete-cat",function(event) {
                     var cat_id = $(this).attr("rel");
                     var delete_cat_url = `${domainUrl}deletePackage`+"/"+cat_id;
 
-                    $.getJSON(delete_cat_url).done(function(data) {
+                    $.ajax({url: delete_cat_url, type: 'POST', dataType: 'json'}).done(function(data) {
                         console.log(data);
                         $('#table-22').DataTable().ajax.reload(null, false);
                     });

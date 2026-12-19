@@ -22,14 +22,18 @@ import 'package:ketua_ui/utils/app_res.dart';
 import 'package:stacked/stacked.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ExploreScreenViewModel extends BaseViewModel {
+class ExploreScreenViewModel extends BaseViewModel with WidgetsBindingObserver {
   ExploreScreenViewModel(
-      {Future<Map<String, dynamic>> Function(int, bool)? saveSwipe})
-      : _saveSwipeRequest = saveSwipe;
+      {Future<Map<String, dynamic>> Function(int, bool)? saveSwipe,
+      int? initialLikesRemaining})
+      : _saveSwipeRequest = saveSwipe,
+        _likesRemaining = initialLikesRemaining;
   final Future<Map<String, dynamic>> Function(int, bool)? _saveSwipeRequest;
   final Set<int> _pendingSwipes = {};
   final Map<int, bool> _failedSwipes = {};
+  final Set<int> _reservedLikes = {};
   final Map<int, UserData> _swipeProfiles = {};
+  int? get likesRemaining => _likesRemaining;
   int get pendingSwipeCount => _pendingSwipes.length;
   int get failedSwipeCount => _failedSwipes.length;
   bool _disposed = false;
@@ -37,19 +41,53 @@ class ExploreScreenViewModel extends BaseViewModel {
   bool _allowanceBusy = false;
   bool _adsSuppressed = false;
   int _profileGeneration = 0;
+  final int _viewer = SessionManager.instance.getUserID();
+  int? _revision, _replayRevision, _dismissedRevision;
+  bool _available = false;
+  bool get canReplay =>
+      _available &&
+      _revision != null &&
+      _revision != _replayRevision &&
+      _revision != _dismissedRevision &&
+      discoveryError == null;
+  bool needsLocation = false;
+  bool get _sameViewer => _viewer == SessionManager.instance.getUserID();
+
+  void replayPassedProfiles() {
+    if (!canReplay || !_sameViewer || _actionInFlight) return;
+    _replayRevision = _revision;
+    resetDiscovery();
+  }
+
+  void dismissReplay() {
+    _dismissedRevision = _revision;
+    notifyListeners();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _activated();
+  }
+
   String? _savedPreferences;
   String _preferences() {
     final u = SessionManager.instance.getUser();
-    return '${u?.genderPreferred.value}|${u?.agePreferredMin}|${u?.agePreferredMax}|${u?.distancePreference}';
+    return '${u?.genderPreferred.value}|${u?.agePreferredMin}|${u?.agePreferredMax}|${u?.distancePreference}|${u?.latitude}|${u?.longitude}';
   }
 
   void _activated() {
     if (SessionManager.instance.activeTab.value != 0 || _disposed) return;
-    if (_savedPreferences != _preferences()) resetDiscovery();
+    if (!_sameViewer) return;
+    if (_savedPreferences != _preferences()) {
+      resetDiscovery();
+    } else {
+      unawaited(exploreScreenApiCall());
+    }
     unawaited(_refreshAllowance());
   }
 
   void resetDiscovery() {
+    if (_disposed || !_sameViewer) return;
     _savedPreferences = _preferences();
     _profileGeneration++;
     combinedList.clear();
@@ -67,7 +105,7 @@ class ExploreScreenViewModel extends BaseViewModel {
     try {
       final r = await commerceRequest('premium/status');
       if (_disposed || r['status'] != true) return;
-      if (_pendingSwipes.isEmpty)
+      if (_pendingSwipes.isEmpty && _reservedLikes.isEmpty)
         _likesRemaining = r['data']?['session_likes_remaining'];
       if (r['data']?['hide_ads'] != true && _adsSuppressed) {
         _adsLoaded = false;
@@ -102,6 +140,7 @@ class ExploreScreenViewModel extends BaseViewModel {
   bool deckExhausted = false;
   int deckRevision = 0;
 
+  String? discoveryError;
   bool isLoading = false;
   int walletCoin = 0;
   UserData? userData;
@@ -110,6 +149,7 @@ class ExploreScreenViewModel extends BaseViewModel {
   int? _likesRemaining;
   List<Map<String, dynamic>> _catalogAds = [];
   bool _adsLoaded = false;
+  bool _adsBusy = false;
   int suggestSwipeStatus = 0;
   int suggestPhotoTapStatus = 0;
   bool isSwipeDisable = true;
@@ -175,6 +215,7 @@ class ExploreScreenViewModel extends BaseViewModel {
 
   void init() {
     _savedPreferences = _preferences();
+    WidgetsBinding.instance.addObserver(this);
     SessionManager.instance.activeTab.addListener(_activated);
     initialCalling();
   }
@@ -227,42 +268,75 @@ class ExploreScreenViewModel extends BaseViewModel {
     }
   }
 
+  Future<void> _loadSwipeAds() async {
+    if (_adsBusy) return;
+    _adsBusy = true;
+    try {
+      final r = await commerceRequest('ads?placement=swipe');
+      if (!_disposed && !_adsSuppressed && r['status'] == true) {
+        _catalogAds = List<Map<String, dynamic>>.from(r['data'] ?? []);
+        _adsLoaded = true;
+      }
+    } catch (_) {
+    } finally {
+      _adsBusy = false;
+    }
+  }
+
   Future<void> exploreScreenApiCall() async {
-    if (_fetchingProfiles || _disposed) return;
+    if (_fetchingProfiles || _disposed || !_sameViewer) return;
     _fetchingProfiles = true;
+    discoveryError = null;
     final generation = _profileGeneration;
     if (combinedList.isEmpty) isLoading = true;
     try {
       final value = await ApiProvider()
           .getExplorePageProfileList(
-              excludeIds: combinedList
-                  .where((p) => (p.id ?? 0) > 0)
-                  .map((p) => p.id!)
-                  .toList())
+              replayRevision: _replayRevision,
+              excludeIds: <int>{
+                ..._pendingSwipes,
+                ..._failedSwipes.keys,
+                ...combinedList
+                    .skip(currentCombinedIndex)
+                    .where((p) => (p.id ?? 0) > 0)
+                    .map((p) => p.id!),
+              }.take(1000).toList())
           .timeout(const Duration(seconds: 15));
-      if (_disposed || generation != _profileGeneration) return;
-      final known = combinedList.map((p) => p.id).toSet();
+      if (_disposed || generation != _profileGeneration || !_sameViewer) return;
+      needsLocation = value.emptyReason == 'location_required';
+      final next = value.discoveryRevision;
+      final revoked = _replayRevision != null && !value.replayAvailable;
+      final changed = next != null &&
+          next != _revision &&
+          (_revision != null || combinedList.isNotEmpty);
+      _revision = next ?? _revision;
+      _available = value.replayAvailable;
+      if (changed || revoked) {
+        // Drop stale card exclusions and undo history. Pending/failed actions
+        // live outside the deck and remain excluded from the next request.
+        _replayRevision = null;
+        resetDiscovery();
+        return;
+      }
+      if (value.status != true)
+        throw StateError(value.message ?? 'Discovery unavailable');
+      final known = <int?>{
+        ...combinedList.map((p) => p.id),
+        ..._pendingSwipes,
+        ..._failedSwipes.keys,
+      };
       final newData = (value.data ?? [])
-          .where((p) =>
-              p.id != null &&
-              p.id != SessionManager.instance.getUserID() &&
-              known.add(p.id))
+          .where((p) => p.id != null && p.id != _viewer && known.add(p.id))
           .toList();
       if (deckExhausted && newData.isNotEmpty) {
         currentCombinedIndex = combinedList.length;
         deckExhausted = false;
         deckRevision++;
       }
-      List<Map<String, dynamic>> ads = _catalogAds;
-      if (!_adsLoaded)
-        try {
-          final r = await commerceRequest('ads?placement=swipe');
-          ads = List<Map<String, dynamic>>.from(r['data'] ?? []);
-          _catalogAds = ads;
-          _adsLoaded = true;
-        } catch (_) {}
+      final ads = _catalogAds;
+      if (!_adsLoaded && !_adsSuppressed) unawaited(_loadSwipeAds());
       if (_disposed || generation != _profileGeneration) return;
-      var realCount = combinedList.where((p) => p.id != -1).length;
+      var realCount = combinedList.where((p) => (p.id ?? 0) > 0).length;
       for (final profile in newData) {
         combinedList.add(profile);
         realCount++;
@@ -276,15 +350,16 @@ class ExploreScreenViewModel extends BaseViewModel {
             !isSubscribe.value &&
             realCount % 5 == 0) combinedList.add(UserData(id: -1));
       }
-    } catch (_) {
-      if (!_disposed && combinedList.isEmpty)
-        CommonUI.snackBarWidget('Unable to load profiles. Try again.');
+    } catch (error) {
+      if (!_disposed && generation == _profileGeneration)
+        discoveryError = error is StateError
+            ? '${error.message}'
+            : 'Unable to load profiles. Check your connection and profile setup, then retry.';
     } finally {
       _fetchingProfiles = false;
-      if (!_disposed && generation != _profileGeneration)
-        unawaited(exploreScreenApiCall());
       if (!_disposed) {
         isLoading = false;
+        if (generation != _profileGeneration) unawaited(exploreScreenApiCall());
         notifyListeners();
       }
     }
@@ -297,12 +372,21 @@ class ExploreScreenViewModel extends BaseViewModel {
 
   Future<void> _saveOrdinarySwipe(UserData profile, bool like) async {
     final id = profile.id!;
+    if (like && !_reservedLikes.contains(id)) {
+      if (_likesRemaining != null && _likesRemaining! <= 0) {
+        _swipeProfiles[id] = profile;
+        _failedSwipes[id] = like;
+        return;
+      }
+      if (_likesRemaining != null) _likesRemaining = _likesRemaining! - 1;
+      _reservedLikes.add(id);
+    }
     _swipeProfiles[id] = profile;
     _pendingSwipes.add(id);
     _failedSwipes.remove(id);
     try {
       final result = await (_saveSwipeRequest != null
-              ? _saveSwipeRequest!(id, like)
+              ? _saveSwipeRequest(id, like)
               : _requestOrdinarySwipe(id, like))
           .timeout(const Duration(seconds: 15));
       if (result['status'] != true &&
@@ -310,10 +394,17 @@ class ExploreScreenViewModel extends BaseViewModel {
           !(!like && result['message'] == 'Already Disliked Profile!')) {
         if (!_disposed && result['limit_reached'] == true) {
           _likesRemaining = 0;
+          _reservedLikes.remove(id);
           CommonUI.snackBarWidget('${result['message']}');
+        }
+        if (result['limit_reached'] != true &&
+            _reservedLikes.remove(id) &&
+            _likesRemaining != null) {
+          _likesRemaining = _likesRemaining! + 1;
         }
         throw StateError('Swipe rejected');
       }
+      _reservedLikes.remove(id);
       profile.isLiked = like;
       if (!_disposed && result['matched'] == true)
         CommonUI.snackBarWidget(S.current.itsAMatch);
@@ -333,6 +424,7 @@ class ExploreScreenViewModel extends BaseViewModel {
   }
 
   void retryFailedSwipes() {
+    if (!_sameViewer || _disposed) return;
     for (final entry in _failedSwipes.entries.toList()) {
       final profile = _swipeProfiles[entry.key];
       if (profile != null && !_pendingSwipes.contains(entry.key)) {
@@ -365,7 +457,11 @@ class ExploreScreenViewModel extends BaseViewModel {
           SessionManager.instance
               .setBool(key: SessionKeys.hasOpenedLocationSheet, value: true);
         } else {
-          await CommonFun.getUserCurrentLocation(requestPermission: false);
+          final location =
+              await CommonFun.getUserCurrentLocation(requestPermission: false);
+          if (!_disposed &&
+              location != null &&
+              _savedPreferences != _preferences()) resetDiscovery();
         }
       }
     });
@@ -375,7 +471,10 @@ class ExploreScreenViewModel extends BaseViewModel {
 
   void locationSheet() {
     Get.bottomSheet(const LocationSheet(),
-        isScrollControlled: true, enableDrag: false);
+            isScrollControlled: true, enableDrag: false)
+        .then((_) {
+      if (!_disposed && _savedPreferences != _preferences()) resetDiscovery();
+    });
   }
 
   bool isSocialBtnVisible(String? socialLink) {
@@ -432,6 +531,8 @@ class ExploreScreenViewModel extends BaseViewModel {
         currentCombinedIndex > combinedList.length ||
         _actionInFlight ||
         _pendingSwipes.isNotEmpty) return;
+    if (!_sameViewer) return;
+    final generation = _profileGeneration;
     final target = combinedList[currentCombinedIndex - 1];
     if ((target.id ?? 0) < 0) {
       cardController.undo();
@@ -442,7 +543,7 @@ class ExploreScreenViewModel extends BaseViewModel {
     try {
       final r =
           await commerceRequest('match/rewind', body: {'user_id': target.id});
-      if (_disposed) return;
+      if (_disposed || !_sameViewer || generation != _profileGeneration) return;
       if (r['status'] == true) {
         target.isLiked = false;
         cardController.undo();
@@ -495,8 +596,11 @@ class ExploreScreenViewModel extends BaseViewModel {
 
   Future<bool> onSwipe(int previousIndex, int? currentIndex,
       CardSwiperDirection direction) async {
-    if (_actionInFlight ||
+    final generation = _profileGeneration;
+    if (!_sameViewer ||
+        _actionInFlight ||
         userData?.isBlock == 1 ||
+        previousIndex < 0 ||
         previousIndex >= combinedList.length) return false;
     final profile = combinedList[previousIndex];
     if ((profile.id ?? 0) > 0 && direction != CardSwiperDirection.top) {
@@ -507,8 +611,6 @@ class ExploreScreenViewModel extends BaseViewModel {
             'Session like limit reached. Upgrade for unlimited likes.');
         return false;
       }
-      if (direction == CardSwiperDirection.right && _likesRemaining != null)
-        _likesRemaining = _likesRemaining! - 1;
       if (profile.id == null ||
           _pendingSwipes.contains(profile.id) ||
           _pendingSwipes.length >= 8) return false;
@@ -523,7 +625,8 @@ class ExploreScreenViewModel extends BaseViewModel {
           final result = await ApiProvider()
               .starProfile(profile.id)
               .timeout(const Duration(seconds: 15));
-          if (result['status'] != true) {
+          if (result['status'] != true &&
+              result['message'] != 'Already liked.') {
             CommonUI.snackBarWidget(
                 result['message']?.toString() ?? 'Could not send Super Like.');
             if ('${result['message']}'.contains('Get Super Likes'))
@@ -531,9 +634,11 @@ class ExploreScreenViewModel extends BaseViewModel {
             return false;
           }
           walletCoin = int.tryParse('${result['wallet']}') ?? walletCoin;
-          CommonUI.snackBarWidget(result['matched'] == true
-              ? S.current.itsAMatch
-              : 'Super Like sent!');
+          CommonUI.snackBarWidget(result['status'] != true
+              ? 'Already liked. No additional Star was used.'
+              : result['matched'] == true
+                  ? S.current.itsAMatch
+                  : 'Super Like sent!');
         }
       } catch (_) {
         CommonUI.snackBarWidget('Connection interrupted. Try again.');
@@ -543,9 +648,12 @@ class ExploreScreenViewModel extends BaseViewModel {
         if (!_disposed) notifyListeners();
       }
     }
+    if (_disposed || !_sameViewer || generation != _profileGeneration)
+      return false;
     currentCombinedIndex = currentIndex ?? combinedList.length;
     notifyListeners();
-    if (combinedList.length - currentCombinedIndex <= 3) exploreScreenApiCall();
+    if (combinedList.length - currentCombinedIndex <= 10)
+      exploreScreenApiCall();
     return true;
   }
 
@@ -605,6 +713,7 @@ class ExploreScreenViewModel extends BaseViewModel {
   @override
   void dispose() {
     _disposed = true;
+    WidgetsBinding.instance.removeObserver(this);
     SessionManager.instance.activeTab.removeListener(_activated);
     cardController.dispose();
     disposePageControllers();
