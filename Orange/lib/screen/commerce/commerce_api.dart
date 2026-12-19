@@ -85,7 +85,7 @@ Future<bool> confirmAccountPurchase(BuildContext context,
       builder: (c) => AlertDialog(
               title: Text(title),
               content: Text(
-                  'Pay $currency ${currency == 'USD' ? (amount / 100).toStringAsFixed(2) : amount} from your Wallet${periodDays == null ? '' : ' for $periodDays days'}. This is a one-time purchase.'),
+                  'Pay $currency ${currency == 'USD' ? (amount / 100).toStringAsFixed(2) : amount} from your Wallet${periodDays == null ? '' : ' for $periodDays days'}. ${kind == 'plan' && currency == 'UGX' ? 'A 6.75% Service Fee is added to plan upgrades. ' : ''}This is a one-time purchase.'),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(c, false),
