@@ -52,7 +52,9 @@ final class SystemControlCenterController extends Controller
                 'key' => $key, 'from' => $old, 'to' => $new, 'reason' => $data['reason'],
             ], JSON_THROW_ON_ERROR));
         });
-        return response()->json(['status' => true, 'message' => self::FEATURES[$key] . ' updated.', 'enabled' => $new]);
+        $message = self::FEATURES[$key] . ' updated.';
+        if (!$request->expectsJson()) return back()->with('success', $message);
+        return response()->json(['status' => true, 'message' => $message, 'enabled' => $new]);
     }
 
     public function health() { return response()->json(['status' => true, 'data' => $this->snapshot()]); }

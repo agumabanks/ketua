@@ -23,6 +23,12 @@ $(document).ready(function () {
         });
     });
 
+    function settingChangeReason(label) {
+        var reason = window.prompt("Reason for changing " + label + " (at least 5 characters):", "");
+        reason = reason ? reason.trim() : "";
+        return reason.length >= 5 ? reason : null;
+    }
+
     $(".sideBarli").removeClass("activeLi");
     $(".otherSideA").addClass("activeLi");
 
@@ -35,12 +41,12 @@ $(document).ready(function () {
             value = 0;
         }
         console.log(value);
+        var reason = settingChangeReason("the dating/live experience");
+        if (!reason) { $(this).prop("checked", !value); return; }
 
         var updateEventStatusUrl =
             `${domainUrl}changeFromDatingAppToLivestreamApp` + "/" + value;
 
-        var reason = window.prompt('Reason for this system change');
-        if (!reason || reason.trim().length < 5) { $(this).prop('checked', !value); return; }
         $.ajax({url: updateEventStatusUrl, type: 'POST', data: {reason: reason.trim()}, dataType: 'json'}).done(function (data) {
             if (data.status) {
                 iziToast.success({
@@ -67,11 +73,11 @@ $(document).ready(function () {
             value = 0;
         }
 
+        var reason = settingChangeReason("the social experience");
+        if (!reason) { $(this).prop("checked", !value); return; }
+
         var updateEventStatusUrl =
             `${domainUrl}changeFromSocialMedia` + "/" + value;
-
-        var reason = window.prompt('Reason for this system change');
-        if (!reason || reason.trim().length < 5) { $(this).prop('checked', !value); return; }
         $.ajax({url: updateEventStatusUrl, type: 'POST', data: {reason: reason.trim()}, dataType: 'json'}).done(function (data) {
             if (data.status) {
                 iziToast.success({
@@ -101,11 +107,11 @@ $(document).ready(function () {
                 value = 0;
             }
 
+            var reason = settingChangeReason("test profiles in matching");
+            if (!reason) { $(this).prop("checked", !value); return; }
+
             var updateEventStatusUrl =
                 `${domainUrl}includeFakeUserInMatching` + "/" + value;
-
-            var reason = window.prompt('Reason for this system change');
-        if (!reason || reason.trim().length < 5) { $(this).prop('checked', !value); return; }
         $.ajax({url: updateEventStatusUrl, type: 'POST', data: {reason: reason.trim()}, dataType: 'json'}).done(function (data) {
                 if (data.status) {
                     iziToast.success({
