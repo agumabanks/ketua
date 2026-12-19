@@ -91,6 +91,8 @@ class _WalletState extends State<AccountWalletScreen>
   int _loadVersion = 0;
   bool get _active => mounted && SessionManager.instance.getUserID() == _owner;
   String get route => data?['payment_provider'] ?? 'pesapal';
+  int _serviceFee(int base) { final bps = (data?['service_fee_bps'] as num?)?.toInt() ?? 0; return ((base * bps + 5000) ~/ 10000); }
+  String _serviceRateLabel() { final bps = (data?['service_fee_bps'] as num?)?.toInt() ?? 0; return '${(bps / 100).toStringAsFixed(2)}%'; }
   bool get _newObPay => pendingKey == null && route == 'obpay';
   String? _currentProvider;
   String? _phoneLast4;
@@ -283,7 +285,7 @@ class _WalletState extends State<AccountWalletScreen>
           builder: (context) => AlertDialog(
             title: const Text('Confirm mobile money'),
             content: Text(
-                'Request UGX ${UgxAmountFormatter.format(value)} on +$phone for $name? Only enter your PIN in the network prompt.'),
+                'Request UGX ${UgxAmountFormatter.format(value + _serviceFee(value))} on +$phone for $name? This includes a ${_serviceRateLabel()} Service Fee. Only enter your PIN in the network prompt.'),
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(context, false),

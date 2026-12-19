@@ -10,4 +10,5 @@ return [
         'approved' => (bool) env('OBPAY_ROLLOUT_APPROVED', false),
         'callback_url' => env('OBPAY_CALLBACK_URL', 'https://ketua.sanaa.co/api/payments/obpay/webhook'),
     ],
+    'fees' => ['obpay_provider_bps' => 450, 'sanaa_share_bps' => 225, 'obpay_service_bps' => 675],
 ];
