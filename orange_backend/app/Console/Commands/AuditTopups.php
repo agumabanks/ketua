@@ -29,6 +29,9 @@ final class AuditTopups extends Command
                 'u.id as current_user','u.qa_coin_mode','u.is_fake',
                 'c.user_id as c_user','c.kind as c_kind','c.currency_code as c_currency','c.amount_minor as c_amount',
                 'r.user_id as r_user','r.kind as r_kind','r.currency_code as r_currency','r.amount_minor as r_amount']);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('commerce_orders', 'subtotal_minor')) {
+            $orders->addSelect('o.subtotal_minor', 'o.service_fee_minor');
+        }
         if ($routed) $orders->addSelect('o.payment_provider','o.payment_review','o.provider_fee_minor');
         if ($date !== null) {
             $start = new \DateTimeImmutable($date, new \DateTimeZone('UTC'));
@@ -46,16 +49,16 @@ final class AuditTopups extends Command
                 'known_fees_minor'=>0,'missing_fees'=>0,'ledger_mismatches'=>0,'review'=>0,
             ];
             $g = &$groups[$key];
-            $amount = (int)$o->amount_minor;
+            $amount = (int)($o->subtotal_minor ?? $o->amount_minor);
             $credited = in_array($o->status, ['settled','reversed'], true);
             $reversed = $o->status === 'reversed';
             $creditOk = $credited ? $o->c_kind === 'topup' && $o->c_user == $o->user_id
                 && $o->c_currency === $o->currency_code && (int)$o->c_amount === $amount : $o->c_amount === null;
             $reverseOk = $reversed ? $o->r_kind === 'reversal' && $o->r_user == $o->user_id
                 && $o->r_currency === $o->currency_code && (int)$o->r_amount === -$amount : $o->r_amount === null;
-            $mismatch = !$creditOk || !$reverseOk;
+            $mismatch = !$creditOk || !$reverseOk || $amount + (int)($o->service_fee_minor ?? 0) !== (int)$o->amount_minor;
             $g['orders']++;
-            $g['ordered_minor'] += $amount;
+            $g['ordered_minor'] += (int)$o->amount_minor;
             // Keep amounts in their own currency even when a ledger row has drifted.
             if ($o->c_currency === $o->currency_code) $g['credits_minor'] += (int)$o->c_amount;
             if ($o->r_currency === $o->currency_code) $g['reversals_minor'] += (int)$o->r_amount;

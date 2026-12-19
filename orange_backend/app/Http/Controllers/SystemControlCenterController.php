@@ -32,7 +32,9 @@ final class SystemControlCenterController extends Controller
             'systemControls' => \App\Services\SystemControl::all(),
             'systemDefinitions' => \App\Services\SystemControl::DEFINITIONS,
             'controlHealth' => \App\Services\SystemControl::snapshot(),
-            'paymentChecks' => app(\App\Services\ObPay::class)->checks(false),
+            'paymentChecks' => app(\App\Services\ObPay::class)->checks(),
+            'paymentAllowed' => PaymentRoutingController::permitted($request),
+            'paymentFresh' => time() - (int)$request->session()->get('admin_mfa_at') <= 600,
         ]);
     }
 

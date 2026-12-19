@@ -24,6 +24,7 @@ abstract class ExploreOperationsFixture extends ProfileFixture {
   DB::table('currencies')->insert(['code'=>'UGX','decimals'=>0,'enabled'=>1]);
   DB::statement('CREATE TABLE commerce_orders (id TEXT PRIMARY KEY, user_id INTEGER, idempotency_key TEXT, kind TEXT, item_id TEXT, period_days INTEGER, currency_code TEXT, amount_minor INTEGER, snapshot TEXT, status TEXT DEFAULT "pending", tracking_id TEXT, checkout_url TEXT, created_at TEXT, updated_at TEXT, UNIQUE(user_id,idempotency_key))');
   (require database_path('migrations/2026_12_19_010000_payment_routing.php'))->up();
+  (require database_path('migrations/2026_12_20_030000_add_service_fee_to_orders.php'))->up();
   DB::statement('CREATE TABLE cash_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, order_id TEXT UNIQUE, user_id INTEGER, currency_code TEXT, amount_minor INTEGER, kind TEXT, created_at TEXT, updated_at TEXT)');
   DB::statement('DROP TABLE cash_wallets');
   DB::statement('CREATE TABLE cash_wallets (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, currency_code TEXT, balance_minor INTEGER DEFAULT 0, frozen INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT, UNIQUE(user_id,currency_code))');

@@ -43,9 +43,9 @@ class PaymentRoutingTest extends ExploreOperationsFixture
             '*/ping'=>Http::response(['success'=>true,'data'=>['merchant_id'=>'merchant','live'=>true]]),
             '*/collect'=>fn ($request) => $uncertain ? Http::response(['submission_state'=>'uncertain'],202) :
                 Http::response(['success'=>true,'data'=>['reference'=>$request['reference'],'type'=>'collection',
-                    'amount'=>10000,'currency'=>'UGX','status'=>'pending','prompt_sent'=>true,'checkout_url'=>null]]),
+                    'amount'=>10675,'currency'=>'UGX','status'=>'pending','prompt_sent'=>true,'checkout_url'=>null]]),
             '*/transactions/*'=>fn ($request) => Http::response(['success'=>true,'data'=>[
-                'reference'=>basename($request->url()),'currency'=>'UGX','type'=>'collection','amount'=>10000,'status'=>'success']]),
+                'reference'=>basename($request->url()),'currency'=>'UGX','type'=>'collection','amount'=>10675,'status'=>'success']]),
         ]);
     }
 
@@ -95,6 +95,9 @@ class PaymentRoutingTest extends ExploreOperationsFixture
         DB::table('commerce_orders')->update(['next_check_at'=>now()->subMinute()]);
         $this->artisan('payments:reconcile')->assertExitCode(0);
         $this->assertSame(2, DB::table('cash_ledger')->count());
+        $this->assertSame(10675, $prompt['amount_minor']);
+        $this->assertSame(10000, DB::table('cash_ledger')->where('order_id',$prompt['order_id'])->value('amount_minor'));
+        $this->artisan('payments:audit-topups')->assertExitCode(0);
         $this->assertSame(520000, DB::table('cash_wallets')->where('user_id',1)->value('balance_minor'));
         $this->assertSame('settled',$api->status(Request::create('/','POST',['idempotency_key'=>$key2]))->getData(true)['data']['status']);
         Http::assertSentCount(3);
