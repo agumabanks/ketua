@@ -505,6 +505,7 @@ class _WalletState extends State<AccountWalletScreen>
                       key: const ValueKey('wallet-amount'),
                       controller: amount,
                       readOnly: busy || pendingAmount != null,
+                      onChanged: (_) => setState(() {}),
                       keyboardType: TextInputType.number,
                       inputFormatters: [UgxAmountFormatter()],
                       style: const TextStyle(
@@ -513,6 +514,15 @@ class _WalletState extends State<AccountWalletScreen>
                           labelText: 'Amount',
                           prefixText: 'UGX  ',
                           helperText: 'Min 1,000 · Max 1,000,000')),
+                  if (route == 'obpay' && pendingAmount == null) ...[
+                    const SizedBox(height: 8),
+                    Builder(builder: (_) {
+                      final base = int.tryParse(amount.text.replaceAll(',', '')) ?? 0;
+                      final fee = _serviceFee(base);
+                      return Text('Service Fee (${_serviceRateLabel()}): UGX ${UgxAmountFormatter.format(fee)}\nTotal charged: UGX ${UgxAmountFormatter.format(base + fee)}',
+                          style: const TextStyle(color: ColorRes.textSecondaryDark));
+                    }),
+                  ],
                   const SizedBox(height: 12),
                   if (pendingAmount == null)
                     Wrap(spacing: 8, runSpacing: 4, children: [
